@@ -236,7 +236,7 @@ position = Vector2(0, -220)
 visible = false
 
 [node name="Interior" type="Polygon2D" parent="DoorOpen" unique_id=1016054044]
-position = Vector2(-10, 4)
+position = Vector2(-7, 6)
 color = Color(0.035, 0.025, 0.02, 1)
 polygon = PackedVector2Array(49, 209, 143, 235, 143, 638, 49, 663)
 

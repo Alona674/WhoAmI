@@ -1,26 +1,30 @@
+
 extends CanvasLayer
 
 const PICKABLE_ITEM_SCENE: PackedScene = preload("res://scenes/Item/PickableItem.tscn")
 
-@onready var items_list: ItemList = $PanelContainer/MainLayout/ItemsList
-@onready var description_label: Label = $PanelContainer/MainLayout/DescriptionLabel
+@onready var items_grid: GridContainer = $PanelContainer/MainLayout/ItemsScroll/MarginContainer/ItemsGrid
+@onready var description_label: Label = $PanelContainer/MainLayout/DescriptionMargin/DescriptionLabel
 @onready var drop_button: Button = $PanelContainer/MainLayout/DropButton
 
-# Переменная, чтобы помнить, какой предмет сейчас выбран
 var selected_index: int = -1
+
 
 func _ready() -> void:
 	hide()
+
 	InventoryManager.inventory_updated.connect(refresh_ui)
-	items_list.item_selected.connect(_on_item_selected)
-	drop_button.pressed.connect(_on_drop_button_pressed) # Подключаем кнопку выброса
-	
-	drop_button.disabled = true # Кнопка отключена, пока ничего не выбрано
+	drop_button.pressed.connect(_on_drop_button_pressed)
+
+	drop_button.disabled = true
 	refresh_ui()
 
 
 func _input(event: InputEvent) -> void:
-	if visible and not event.is_echo() and (event.is_action_pressed("inventory") or event.is_action_pressed("ui_cancel")):
+	if visible and not event.is_echo() and (
+		event.is_action_pressed("inventory")
+		or event.is_action_pressed("ui_cancel")
+	):
 		get_viewport().set_input_as_handled()
 		toggle_inventory()
 
@@ -28,11 +32,14 @@ func _input(event: InputEvent) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if visible or get_tree().paused or event.is_echo():
 		return
+
 	if not event.is_action_pressed("inventory"):
 		return
+
 	var player = get_tree().get_first_node_in_group("player")
 	if player == null or not player.can_move:
 		return
+
 	get_viewport().set_input_as_handled()
 	toggle_inventory()
 
@@ -43,72 +50,134 @@ func toggle_inventory() -> void:
 		get_tree().paused = false
 	else:
 		refresh_ui()
+
 		var player = get_tree().get_first_node_in_group("player")
 		if player != null and is_instance_valid(player.interaction_prompt):
 			player.interaction_prompt.hide()
+
 		show()
 		get_tree().paused = true
 
 
 func refresh_ui() -> void:
-	items_list.clear()
+	for child in items_grid.get_children():
+		child.queue_free()
+	
+	items_grid.add_theme_constant_override("h_separation", 14)
+	items_grid.add_theme_constant_override("v_separation", 14)
+
 	description_label.text = "Выберите предмет, чтобы прочитать описание."
 	drop_button.disabled = true
 	selected_index = -1
-	
-	# Принудительно задаем размер для ВСЕХ иконок в списке (например, 32 на 32 пикселя)
-	items_list.fixed_icon_size = Vector2i(32, 32)
-	
-	for item in InventoryManager.items:
-		var icon_texture: Texture2D = null
-		
-		if item.get("icon_path", "") != "":
-			icon_texture = load(item["icon_path"])
-		
-		# Передаем и имя, и текстуру
-		items_list.add_item(item["name"], icon_texture)
 
-
-
-func _on_item_selected(index: int) -> void:
-	selected_index = index
 	var current_items = InventoryManager.items
+
+	for i in range(current_items.size()):
+		var item: Dictionary = current_items[i]
+		_create_item_card(item, i)
+
+
+func _create_item_card(item: Dictionary, index: int) -> void:
+	var card := Button.new()
+	card.custom_minimum_size = Vector2(150, 175)
+	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	card.size_flags_vertical = Control.SIZE_FILL
+	card.focus_mode = Control.FOCUS_NONE
+
+	var layout := VBoxContainer.new()
+	layout.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	layout.add_theme_constant_override("separation", 5)
+	card.add_child(layout)
+
+	var icon := TextureRect.new()
+	icon.custom_minimum_size = Vector2(130, 125)
+	icon.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+
+	var icon_path: String = str(item.get("icon_path", ""))
+
+	if not icon_path.is_empty() and ResourceLoader.exists(icon_path):
+		icon.texture = load(icon_path)
+
+	layout.add_child(icon)
+
+	var item_label := Label.new()
+	var inventory_font = load("res://assets/fonts/21063.otf")
+	item_label.add_theme_font_override("font", inventory_font)
+	item_label.text = str(item.get("name", "Предмет"))
+	item_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	item_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	item_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	item_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+
+	layout.add_child(item_label)
+
+	card.pressed.connect(_on_item_card_pressed.bind(index))
+	card.gui_input.connect(_on_item_card_gui_input.bind(index))
+
+	items_grid.add_child(card)
+
+
+func _on_item_card_pressed(index: int) -> void:
+	selected_index = index
+
+	var current_items = InventoryManager.items
+
 	if index >= 0 and index < current_items.size():
 		description_label.text = current_items[index]["description"]
-		drop_button.disabled = false # Активируем кнопку выброса при выборе предмета
+		drop_button.disabled = false
 
 
-# Логика выбрасывания предмета под ноги Михаилу
+func _on_item_card_gui_input(event: InputEvent, index: int) -> void:
+	if event is InputEventMouseButton:
+		if event.button_index == MOUSE_BUTTON_LEFT and event.double_click:
+			selected_index = index
+			_on_drop_button_pressed()
+
+
 func _on_drop_button_pressed() -> void:
 	if selected_index < 0:
 		return
+
 	var current_room := get_tree().current_scene
 	var player := get_tree().get_first_node_in_group("player") as CharacterBody2D
+
 	if current_room == null or player == null:
 		return
+
 	var item_to_drop: Dictionary = InventoryManager.remove_item_at(selected_index)
+
 	if item_to_drop.is_empty():
 		return
 
 	var drop_node := PICKABLE_ITEM_SCENE.instantiate() as Area2D
+
 	drop_node.set("item_id", item_to_drop.get("id", ""))
 	drop_node.set("item_name", item_to_drop.get("name", "Предмет"))
 	drop_node.set("item_description", item_to_drop.get("description", ""))
 	drop_node.set("icon_path", item_to_drop.get("icon_path", ""))
+
 	var sprite := drop_node.get_node("Sprite2D") as Sprite2D
 	var icon_path: String = str(item_to_drop.get("icon_path", ""))
+
 	if not icon_path.is_empty() and ResourceLoader.exists(icon_path):
 		sprite.texture = load(icon_path)
+
 	sprite.scale = Vector2(0.08, 0.08)
 
 	var drop_direction := 1.0
+
 	if player.global_position.x + 90.0 > float(player.get("right_limit")):
 		drop_direction = -1.0
+
 	var drop_x := clampf(
 		player.global_position.x + 90.0 * drop_direction,
 		float(player.get("left_limit")) + 30.0,
 		float(player.get("right_limit")) - 30.0
 	)
+
 	current_room.add_child(drop_node)
-	drop_node.global_position = Vector2(drop_x, player.global_position.y - 10.0)
+	drop_node.global_position = Vector2(drop_x, player.global_position.y - 50.00)
+
 	refresh_ui()

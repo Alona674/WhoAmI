@@ -1,13 +1,14 @@
 [gd_scene format=3 uid="uid://cdoxcy5lujkgc"]
 
 [ext_resource type="Script" uid="uid://by74u50nabq3q" path="res://scripts/Inventory/inventory_ui.gd" id="1_ylgii"]
+[ext_resource type="FontFile" uid="uid://c6nq3oblim1n3" path="res://assets/fonts/21063.otf" id="2_3yx1j"]
 
 [node name="InventoryUI" type="CanvasLayer" unique_id=219274552]
 process_mode = 3
 script = ExtResource("1_ylgii")
 
 [node name="PanelContainer" type="PanelContainer" parent="." unique_id=1442664152]
-custom_minimum_size = Vector2(500, 400)
+custom_minimum_size = Vector2(1000, 500)
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
@@ -21,24 +22,53 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="MainLayout" type="VBoxContainer" parent="PanelContainer" unique_id=1674296963]
+custom_minimum_size = Vector2(950, 450)
 layout_mode = 2
 
 [node name="TitleLabel" type="Label" parent="PanelContainer/MainLayout" unique_id=308351034]
 layout_mode = 2
-theme_override_font_sizes/font_size = 26
+theme_override_fonts/font = ExtResource("2_3yx1j")
+theme_override_font_sizes/font_size = 30
 text = "ИНВЕНТАРЬ"
 horizontal_alignment = 1
 
-[node name="ItemsList" type="ItemList" parent="PanelContainer/MainLayout" unique_id=2047265236]
+[node name="DescriptionMargin" type="MarginContainer" parent="PanelContainer/MainLayout" unique_id=1662245871]
 layout_mode = 2
-theme_override_font_sizes/font_size = 24
-auto_height = true
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 2
 
-[node name="DescriptionLabel" type="Label" parent="PanelContainer/MainLayout" unique_id=1155790115]
+[node name="DescriptionLabel" type="Label" parent="PanelContainer/MainLayout/DescriptionMargin" unique_id=1155790115]
 layout_mode = 2
-theme_override_font_sizes/font_size = 24
+theme_override_fonts/font = ExtResource("2_3yx1j")
+theme_override_font_sizes/font_size = 20
 autowrap_mode = 2
 
-[node name="DropButton" type="Button" parent="PanelContainer/MainLayout" unique_id=21559982]
+[node name="ItemsScroll" type="ScrollContainer" parent="PanelContainer/MainLayout" unique_id=1509735688]
+custom_minimum_size = Vector2(950, 360)
 layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+horizontal_scroll_mode = 0
+
+[node name="MarginContainer" type="MarginContainer" parent="PanelContainer/MainLayout/ItemsScroll" unique_id=613945542]
+custom_minimum_size = Vector2(950, 360)
+layout_mode = 2
+theme_override_constants/margin_left = 15
+theme_override_constants/margin_top = 15
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 10
+
+[node name="ItemsGrid" type="GridContainer" parent="PanelContainer/MainLayout/ItemsScroll/MarginContainer" unique_id=947586753]
+layout_mode = 2
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 12
+columns = 4
+
+[node name="DropButton" type="Button" parent="PanelContainer/MainLayout" unique_id=21559982]
+custom_minimum_size = Vector2(200, 45)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_fonts/font = ExtResource("2_3yx1j")
+theme_override_font_sizes/font_size = 20
 text = "Выбросить"
