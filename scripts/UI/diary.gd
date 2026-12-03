@@ -13,6 +13,7 @@ signal diary_closed
 @onready var page_turn: TextureRect = $Background/LeftPage/PageTurn
 @onready var page_turn_back: TextureRect = $Background/RightPage/PageTurnBack
 
+const TEAR_SHADER := preload("res://scripts/effects/diary_tear.gdshader")
 const DIARY_MICHAEL: Texture2D = preload("res://art/items/bedroom/diary_blank.png")
 const DIARY_BLANK: Texture2D = preload("res://art/items/bedroom/diary_michael.png")
 
@@ -221,56 +222,22 @@ func turn_quests() -> void:
 func play_svetik_page_scene() -> void:
 	page_scene_playing = true
 
+	# The blank book stays in place while the two illustrated sheets lift off.
 	spread.texture = DIARY_BLANK
-
-	torn_pages.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	torn_pages.position = spread.position
 	torn_pages.size = spread.size
 	torn_pages.texture = DIARY_MICHAEL
-	torn_pages.rotation = 0.0
-	torn_pages.scale = Vector2.ONE
-	torn_pages.modulate.a = 1.0
+	var paper := ShaderMaterial.new()
+	paper.shader = TEAR_SHADER
+	paper.set_shader_parameter("progress", 0.0)
+	torn_pages.material = paper
 	torn_pages.show()
-
-	await get_tree().create_timer(0.12).timeout
-
-	var tween := create_tween()
-	tween.set_parallel(true)
-
-	tween.tween_property(
-		torn_pages,
-		"position",
-		torn_pages.position + Vector2(500, -1100),
-		0.28
-	).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_IN)
-
-	tween.tween_property(
-		torn_pages,
-		"rotation_degrees",
-		35.0,
-		0.28
-	).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_IN)
-
-	tween.tween_property(
-		torn_pages,
-		"scale",
-		Vector2(0.75, 0.75),
-		0.28
-	).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
-
-	tween.tween_property(
-		torn_pages,
-		"modulate:a",
-		0.0,
-		0.18
-	).set_delay(0.08)
-
-	await tween.finished
-
+	var tear := create_tween()
+	tear.tween_interval(0.18)
+	tear.tween_property(paper, "shader_parameter/progress", 1.0, 1.35).from(0.0)
+	await tear.finished
 	torn_pages.hide()
-	torn_pages.rotation = 0.0
-	torn_pages.scale = Vector2.ONE
-	torn_pages.modulate.a = 1.0
+	torn_pages.material = null
 
 	GameState.diary_svetik_intro_seen = true
 	page_scene_playing = false
