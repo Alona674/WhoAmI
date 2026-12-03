@@ -14,6 +14,7 @@ var can_move: bool = true
 @export var floor_y: float = 630.0
 
 @onready var sprite: Sprite2D = $Sprite2D
+@onready var walk_sprite: AnimatedSprite2D = $WalkSprite
 @onready var interaction_area: Area2D = $InteractionArea
 var interaction_prompt: InteractionPrompt
 var current_interactable: Area2D = null
@@ -27,6 +28,8 @@ var right_texture = preload("res://art/characters/Michael_right.png")
 
 func _ready() -> void:
 	global_position.y = floor_y
+	walk_sprite.hide()
+	sprite.show()
 	var current_scene = get_parent()
 	interaction_prompt = current_scene.find_child("InteractionPrompt", true, false) as InteractionPrompt
 	if interaction_prompt == null:
@@ -57,6 +60,7 @@ func _physics_process(_delta: float) -> void:
 	if not can_move:
 		interaction_prompt.hide()
 		velocity = Vector2.ZERO
+		_update_mikhail_animation(0)
 		move_and_slide()
 		return
 
@@ -74,16 +78,24 @@ func _physics_process(_delta: float) -> void:
 		right_limit
 	)
 
-	# Меняем направление взгляда
-	if direction < 0:
-		sprite.texture = left_texture
-	elif direction > 0:
-		sprite.texture = right_texture
-	else:
-		sprite.texture = front_texture
-	
+	_update_mikhail_animation(direction)
 	_update_interaction_target()
+	
+func _update_mikhail_animation(direction: float) -> void:
+	if absf(direction) > 0.01:
+		sprite.hide()
+		walk_sprite.show()
 
+		walk_sprite.flip_h = direction < 0
+
+		if not walk_sprite.is_playing():
+			walk_sprite.play("walk_right")
+	else:
+		walk_sprite.stop()
+		walk_sprite.hide()
+
+		sprite.show()
+		sprite.texture = front_texture
 
 
 func _input(event: InputEvent) -> void:
