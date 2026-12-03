@@ -1,13 +1,25 @@
 [gd_scene format=3 uid="uid://blpaawsoj6qqk"]
 
-[ext_resource type="Texture2D" uid="uid://bpw04vs8l7dub" path="res://art/rooms/corridor/lobby.png" id="1_l4eda"]
+[ext_resource type="Texture2D" uid="uid://c2ru4dlqycga6" path="res://art/rooms/corridor/lobby.png" id="1_l4eda"]
 [ext_resource type="Script" uid="uid://c1bt346yx8dph" path="res://scripts/core/corridor.gd" id="1_u6nsy"]
 [ext_resource type="PackedScene" uid="uid://bu8vxbbtt4e44" path="res://scenes/characters/player.tscn" id="2_u6nsy"]
 [ext_resource type="PackedScene" uid="uid://hisq1d0ohn27" path="res://scenes/ui/PauseMenu.tscn" id="4_a5ngl"]
 [ext_resource type="Script" uid="uid://cs47lryboowoa" path="res://scripts/transitions/doors.gd" id="4_jf14u"]
+[ext_resource type="Texture2D" uid="uid://b70wm3x1upr1b" path="res://art/characters/mikhail_walk/mikhail_walk_07.png" id="4_nyj86"]
 [ext_resource type="PackedScene" uid="uid://b1d7m4myvd8ma" path="res://scenes/ui/DialogueManager.tscn" id="4_xm07l"]
 [ext_resource type="Script" uid="uid://ceu0h1yy7x0j0" path="res://scripts/dialogue/dialogue_manager.gd" id="5_bnshd"]
-[ext_resource type="Script" uid="uid://chq0pxa2r7lxq" path="res://scripts/interaction/corridor_item.gd" id="8_0bt2f"]
+[ext_resource type="Texture2D" uid="uid://dpkrqpugn4bxw" path="res://art/characters/mikhail_walk/mikhail_walk_08.png" id="5_mwn1g"]
+[ext_resource type="Texture2D" uid="uid://ydh3abdxk5rl" path="res://art/characters/mikhail_walk/mikhail_walk_09.png" id="6_fdypv"]
+[ext_resource type="Texture2D" uid="uid://rlx3wkmfw223" path="res://art/characters/mikhail_walk/mikhail_walk_02.png" id="7_di4b6"]
+[ext_resource type="Texture2D" uid="uid://bwn4atv47ltmc" path="res://art/characters/mikhail_walk/mikhail_walk_04.png" id="8_p1swp"]
+[ext_resource type="Texture2D" uid="uid://dhn73k7m11jhe" path="res://art/characters/mikhail_walk/mikhail_walk_01.png" id="9_inq4i"]
+[ext_resource type="Texture2D" uid="uid://0qnboxc7xjm8" path="res://art/characters/mikhail_walk/mikhail_walk_03.png" id="10_rtyor"]
+[ext_resource type="Texture2D" uid="uid://ehybgvmm0uk7" path="res://art/characters/mikhail_walk/mikhail_walk_05.png" id="11_se7pk"]
+[ext_resource type="Texture2D" uid="uid://c8mrulclpbeg5" path="res://art/characters/mikhail_walk/mikhail_walk_06.png" id="12_msjcg"]
+[ext_resource type="Texture2D" uid="uid://c1l2f4ci0xcd1" path="res://art/rooms/corridor/chear.png" id="18_di4b6"]
+[ext_resource type="Texture2D" uid="uid://foeeqoxplsr6" path="res://art/rooms/corridor/flowers.png" id="19_p1swp"]
+[ext_resource type="Texture2D" uid="uid://bdn7w0e011aa2" path="res://art/rooms/corridor/globe.png" id="20_inq4i"]
+[ext_resource type="Texture2D" uid="uid://bm3py0inux8pk" path="res://art/rooms/corridor/paiting.png" id="21_rtyor"]
 [ext_resource type="PackedScene" path="res://scenes/characters/svetik.tscn" id="svetik_companion"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_a5ngl"]
@@ -16,37 +28,61 @@ size = Vector2(1982, 724)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_u6nsy"]
 size = Vector2(2172, 724)
 
+[sub_resource type="SpriteFrames" id="SpriteFrames_fdfr2"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("4_nyj86")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5_mwn1g")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6_fdypv")
+}, {
+"duration": 1.0,
+"texture": ExtResource("7_di4b6")
+}, {
+"duration": 1.0,
+"texture": ExtResource("8_p1swp")
+}, {
+"duration": 1.0,
+"texture": ExtResource("9_inq4i")
+}, {
+"duration": 1.0,
+"texture": ExtResource("10_rtyor")
+}, {
+"duration": 1.0,
+"texture": ExtResource("11_se7pk")
+}, {
+"duration": 1.0,
+"texture": ExtResource("12_msjcg")
+}],
+"loop": true,
+"name": &"walk_right",
+"speed": 10.0
+}]
+
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_xm07l"]
 size = Vector2(137, 530)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_jf14u"]
-size = Vector2(361, 514)
+size = Vector2(361, 536.92957)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_bnshd"]
-size = Vector2(331, 497)
+size = Vector2(259.43958, 504.8208)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_7eq0f"]
-size = Vector2(305, 490)
+size = Vector2(275.96338, 509.37274)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_0bt2f"]
-size = Vector2(219, 609)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_bv60p"]
-size = Vector2(67.5, 44.5)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_i1mj0"]
-size = Vector2(80, 77)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_fmv67"]
-size = Vector2(97, 79)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_4ij01"]
-size = Vector2(67, 52)
+size = Vector2(172.5737, 609)
 
 [node name="corridor" type="Node2D" unique_id=2065673051]
 script = ExtResource("1_u6nsy")
 
 [node name="background" type="Sprite2D" parent="." unique_id=1464366112]
+scale = Vector2(1, 1.0801105)
 texture = ExtResource("1_l4eda")
 centered = false
 
@@ -66,9 +102,24 @@ shape = SubResource("RectangleShape2D_u6nsy")
 debug_color = Color(0, 0.6, 0.69803923, 0)
 
 [node name="Player" parent="." unique_id=32208314 groups=["player"] instance=ExtResource("2_u6nsy")]
-position = Vector2(2070, 630)
+position = Vector2(2069.6455, 605.59235)
 unified_interactions = true
 right_limit = 2077.0
+
+[node name="Sprite2D" parent="Player" index="0" unique_id=110808135]
+position = Vector2(-22.645506, -86.592354)
+
+[node name="CollisionShape2D" parent="Player" index="1" unique_id=1510550749]
+position = Vector2(-22.645508, -79.59235)
+
+[node name="CollisionShape2D" parent="Player/InteractionArea" parent_id_path=PackedInt32Array(32208314, 1163850667) index="0" unique_id=206142140]
+position = Vector2(37.5, -126)
+
+[node name="WalkSprite" type="AnimatedSprite2D" parent="Player" unique_id=1345791670]
+position = Vector2(-20.64547, -88.272026)
+scale = Vector2(0.32812494, 0.30531308)
+sprite_frames = SubResource("SpriteFrames_fdfr2")
+animation = &"walk_right"
 
 [node name="Svetik" parent="." unique_id=1889357327 instance=ExtResource("svetik_companion")]
 
@@ -78,7 +129,7 @@ script = ExtResource("5_bnshd")
 [node name="InteractionUI" type="CanvasLayer" parent="." unique_id=1506566674]
 
 [node name="BedroomDoor" type="Area2D" parent="." unique_id=556585023]
-position = Vector2(2103.957, 250.90553)
+position = Vector2(2103.6025, 226.49788)
 scale = Vector2(0.74516, 0.74516)
 script = ExtResource("4_jf14u")
 interaction_name = "Спальня"
@@ -87,7 +138,7 @@ target_scene = "uid://cdhvfv8s0fewa"
 target_spawn_point = "BedroomEntryPoint"
 
 [node name="bedroomdoor_collision" type="CollisionShape2D" parent="BedroomDoor" unique_id=1081347064]
-position = Vector2(7, 227)
+position = Vector2(5.4257126, 343.67715)
 shape = SubResource("RectangleShape2D_xm07l")
 debug_color = Color(2.4065375e-07, 0.6440524, 0.29436648, 0.41960785)
 
@@ -95,7 +146,7 @@ debug_color = Color(2.4065375e-07, 0.6440524, 0.29436648, 0.41960785)
 position = Vector2(2067.0193, 630)
 
 [node name="KitchenDoor" type="Area2D" parent="." unique_id=1411205589]
-position = Vector2(1785.7736, 240.4733)
+position = Vector2(1785.4191, 216.06564)
 scale = Vector2(0.74516, 0.74516)
 script = ExtResource("4_jf14u")
 interaction_name = "Кухня"
@@ -104,7 +155,7 @@ target_scene = "uid://7nwoaa0r2m0v"
 target_spawn_point = "KitchEntryPoint"
 
 [node name="kitchendoor_collision" type="CollisionShape2D" parent="KitchenDoor" unique_id=1015289749]
-position = Vector2(0, 211)
+position = Vector2(2.987793, 280.45465)
 shape = SubResource("RectangleShape2D_jf14u")
 debug_color = Color(0.6698354, 0.50982684, 3.85046e-07, 0.41960785)
 
@@ -112,7 +163,7 @@ debug_color = Color(0.6698354, 0.50982684, 3.85046e-07, 0.41960785)
 position = Vector2(1777, 630)
 
 [node name="BathroomDoor" type="Area2D" parent="." unique_id=1631621531]
-position = Vector2(1257.4552, 255.3765)
+position = Vector2(1257.1007, 230.96884)
 scale = Vector2(0.74516, 0.74516)
 script = ExtResource("4_jf14u")
 interaction_name = "Ванная"
@@ -121,7 +172,7 @@ target_scene = "res://scenes/rooms/bathroom.tscn"
 target_spawn_point = "BathroomEntryPoint"
 
 [node name="bathroomdoor_collision" type="CollisionShape2D" parent="BathroomDoor" unique_id=844787338]
-position = Vector2(15, 200)
+position = Vector2(6.5527344, 273.37704)
 shape = SubResource("RectangleShape2D_bnshd")
 debug_color = Color(0.1480253, 0.51938385, 0.99999994, 0.41960785)
 
@@ -129,14 +180,14 @@ debug_color = Color(0.1480253, 0.51938385, 0.99999994, 0.41960785)
 position = Vector2(1229.1936, 630)
 
 [node name="HallDoor" type="Area2D" parent="." unique_id=930822168]
-position = Vector2(700.822, 255.3756)
+position = Vector2(700.4675, 230.96794)
 scale = Vector2(0.74516, 0.74516)
 script = ExtResource("4_jf14u")
 interaction_name = "Гостинная"
 dialogue_text = "Пока заперто."
 
 [node name="halldoor_collision" type="CollisionShape2D" parent="HallDoor" unique_id=2088473966]
-position = Vector2(1, 214)
+position = Vector2(-4.0307007, 264.9183)
 shape = SubResource("RectangleShape2D_7eq0f")
 debug_color = Color(0.9319053, 0.13653532, 0.55656636, 0.41960785)
 
@@ -144,63 +195,43 @@ debug_color = Color(0.9319053, 0.13653532, 0.55656636, 0.41960785)
 position = Vector2(698, 630)
 
 [node name="Door" type="Area2D" parent="." unique_id=1711530445]
-position = Vector2(79.35447, 173.40765)
+position = Vector2(79, 149)
 scale = Vector2(0.74516, 0.74516)
 script = ExtResource("4_jf14u")
 interaction_name = "Выход"
 dialogue_text = "Пока рано выходить на улицу."
 
 [node name="door_collision" type="CollisionShape2D" parent="Door" unique_id=89497929]
-position = Vector2(32, 280)
+position = Vector2(12.544991, 364.47528)
 shape = SubResource("RectangleShape2D_0bt2f")
 debug_color = Color(0.9281145, 0.2626459, 0.14572746, 0.41960785)
 
 [node name="CorridordoorEntryPoint" type="Marker2D" parent="." unique_id=1444339798]
 position = Vector2(100, 630)
 
-[node name="chair" type="Area2D" parent="." unique_id=1875688007]
-script = ExtResource("8_0bt2f")
-item_id = "chair"
-interaction_name = "Стул"
-metadata/_custom_type_script = "uid://da2hcuymja0xp"
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="chair" unique_id=1961344955]
-position = Vector2(860, 504)
-shape = SubResource("RectangleShape2D_bv60p")
-debug_color = Color(6.738305e-07, 0.6382308, 0.38574415, 0.41960785)
-
-[node name="flowers" type="Area2D" parent="." unique_id=184117277]
-script = ExtResource("8_0bt2f")
-item_id = "flowers"
-interaction_name = "Цветы"
-metadata/_custom_type_script = "uid://da2hcuymja0xp"
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="flowers" unique_id=878695902]
-position = Vector2(1447, 413)
-shape = SubResource("RectangleShape2D_i1mj0")
-
-[node name="picture" type="Area2D" parent="." unique_id=980771264]
-script = ExtResource("8_0bt2f")
-item_id = "picture"
-interaction_name = "Картина"
-metadata/_custom_type_script = "uid://da2hcuymja0xp"
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="picture" unique_id=1972194093]
-position = Vector2(478, 306)
-shape = SubResource("RectangleShape2D_fmv67")
-
-[node name="globe" type="Area2D" parent="." unique_id=957525706]
-script = ExtResource("8_0bt2f")
-interaction_name = "Глобус"
-metadata/_custom_type_script = "uid://da2hcuymja0xp"
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="globe" unique_id=64447008]
-position = Vector2(934, 406)
-shape = SubResource("RectangleShape2D_4ij01")
-
 [node name="UILayer" type="CanvasLayer" parent="." unique_id=351881992]
 
 [node name="PauseMenu" parent="UILayer" unique_id=1871684007 instance=ExtResource("4_a5ngl")]
 visible = false
+
+[node name="chear" type="Sprite2D" parent="." unique_id=2116134955]
+position = Vector2(845.6455, 594.5924)
+scale = Vector2(0.09, 0.06656756)
+texture = ExtResource("18_di4b6")
+
+[node name="flowers" type="Sprite2D" parent="." unique_id=1733519487]
+position = Vector2(1406.6455, 449.59235)
+scale = Vector2(0.059832323, 0.05984153)
+texture = ExtResource("19_p1swp")
+
+[node name="globe" type="Sprite2D" parent="." unique_id=1828192961]
+position = Vector2(911.6455, 443.59235)
+scale = Vector2(0.10005711, 0.0861853)
+texture = ExtResource("20_inq4i")
+
+[node name="painting" type="Sprite2D" parent="." unique_id=1560313164]
+position = Vector2(469.64554, 347.59235)
+scale = Vector2(0.0933206, 0.0933597)
+texture = ExtResource("21_rtyor")
 
 [editable path="Player"]

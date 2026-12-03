@@ -7,9 +7,22 @@
 [ext_resource type="Script" uid="uid://ceu0h1yy7x0j0" path="res://scripts/dialogue/dialogue_manager.gd" id="5_dialogue"]
 [ext_resource type="PackedScene" uid="uid://hisq1d0ohn27" path="res://scenes/ui/PauseMenu.tscn" id="6_pause"]
 [ext_resource type="Script" uid="uid://cs47lryboowoa" path="res://scripts/transitions/doors.gd" id="7_door"]
+[ext_resource type="Texture2D" uid="uid://b70wm3x1upr1b" path="res://art/characters/mikhail_walk/mikhail_walk_07.png" id="7_hb8xb"]
+[ext_resource type="Texture2D" uid="uid://dpkrqpugn4bxw" path="res://art/characters/mikhail_walk/mikhail_walk_08.png" id="8_3vyd3"]
 [ext_resource type="Script" uid="uid://cl60y6ik7qf02" path="res://scripts/interaction/bathroom_item.gd" id="8_item"]
 [ext_resource type="Script" uid="uid://brukema3215em" path="res://scripts/interaction/bathroom_mirror.gd" id="9_mirror"]
+[ext_resource type="Texture2D" uid="uid://ydh3abdxk5rl" path="res://art/characters/mikhail_walk/mikhail_walk_09.png" id="9_s1iaf"]
+[ext_resource type="Texture2D" uid="uid://rlx3wkmfw223" path="res://art/characters/mikhail_walk/mikhail_walk_02.png" id="10_eklwh"]
 [ext_resource type="Script" uid="uid://cq5n3p3fpew13" path="res://scripts/player/bathroom_player.gd" id="10_player"]
+[ext_resource type="Texture2D" uid="uid://bwn4atv47ltmc" path="res://art/characters/mikhail_walk/mikhail_walk_04.png" id="11_fws4r"]
+[ext_resource type="Texture2D" uid="uid://dhn73k7m11jhe" path="res://art/characters/mikhail_walk/mikhail_walk_01.png" id="12_mg5fj"]
+[ext_resource type="Texture2D" uid="uid://0qnboxc7xjm8" path="res://art/characters/mikhail_walk/mikhail_walk_03.png" id="13_xv5l2"]
+[ext_resource type="Texture2D" uid="uid://ehybgvmm0uk7" path="res://art/characters/mikhail_walk/mikhail_walk_05.png" id="14_mej02"]
+[ext_resource type="Texture2D" uid="uid://c8mrulclpbeg5" path="res://art/characters/mikhail_walk/mikhail_walk_06.png" id="15_0gpa2"]
+[ext_resource type="Texture2D" uid="uid://cgfcoqwmbc7lx" path="res://art/rooms/bathroom/brush.png" id="25_fws4r"]
+[ext_resource type="Texture2D" uid="uid://ctbkqb2fb47qu" path="res://art/rooms/bathroom/paper.png" id="26_mg5fj"]
+[ext_resource type="Texture2D" uid="uid://bfncgyb0jbjil" path="res://art/rooms/bathroom/towel.png" id="27_xv5l2"]
+[ext_resource type="Texture2D" uid="uid://dnramiaxj5ldj" path="res://art/rooms/bathroom/wisp.png" id="28_mej02"]
 [ext_resource type="Shader" uid="uid://dgiiuc6i8reih" path="res://scripts/effects/mirror_blood.gdshader" id="blood"]
 [ext_resource type="Script" uid="uid://dmooqdafx4ejb" path="res://scripts/interaction/cabinet.gd" id="cabinet"]
 [ext_resource type="Script" uid="uid://byku8vb135aw5" path="res://scripts/UI/container_panel.gd" id="container"]
@@ -20,6 +33,41 @@
 resource_local_to_scene = true
 shader = ExtResource("blood")
 shader_parameter/blood = false
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_vdg82"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("7_hb8xb")
+}, {
+"duration": 1.0,
+"texture": ExtResource("8_3vyd3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("9_s1iaf")
+}, {
+"duration": 1.0,
+"texture": ExtResource("10_eklwh")
+}, {
+"duration": 1.0,
+"texture": ExtResource("11_fws4r")
+}, {
+"duration": 1.0,
+"texture": ExtResource("12_mg5fj")
+}, {
+"duration": 1.0,
+"texture": ExtResource("13_xv5l2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("14_mej02")
+}, {
+"duration": 1.0,
+"texture": ExtResource("15_0gpa2")
+}],
+"loop": true,
+"name": &"walk_right",
+"speed": 10.0
+}]
 
 [sub_resource type="RectangleShape2D" id="door_shape"]
 size = Vector2(130, 340)
@@ -54,6 +102,12 @@ polygon = PackedVector2Array(1386, 217, 1400, 217, 1353, 305, 1353, 280)
 position = Vector2(1080, 630)
 script = ExtResource("10_player")
 unified_interactions = true
+
+[node name="WalkSprite" type="AnimatedSprite2D" parent="Player" unique_id=296767651]
+position = Vector2(5.0000343, -154.71875)
+scale = Vector2(0.3515624, 0.3130493)
+sprite_frames = SubResource("SpriteFrames_vdg82")
+animation = &"walk_right"
 
 [node name="BathroomEntryPoint" type="Marker2D" parent="." unique_id=1065003386]
 position = Vector2(1080, 630)
@@ -137,5 +191,25 @@ shape = SubResource("item_shape")
 
 [node name="InteractionPromptAnchor" type="Marker2D" parent="BathCabinet" unique_id=132343542]
 position = Vector2(0, -155)
+
+[node name="brush" type="Sprite2D" parent="." unique_id=1423148086]
+position = Vector2(1731, 556)
+scale = Vector2(0.07604983, 0.05371097)
+texture = ExtResource("25_fws4r")
+
+[node name="paper" type="Sprite2D" parent="." unique_id=511508973]
+position = Vector2(1949.0001, 426)
+scale = Vector2(0.061018117, 0.06392435)
+texture = ExtResource("26_mg5fj")
+
+[node name="towel" type="Sprite2D" parent="." unique_id=1116668010]
+position = Vector2(836, 329)
+scale = Vector2(0.13940424, 0.09712729)
+texture = ExtResource("27_xv5l2")
+
+[node name="wisp" type="Sprite2D" parent="." unique_id=239217302]
+position = Vector2(464, 355.00003)
+scale = Vector2(0.053524043, 0.033889268)
+texture = ExtResource("28_mej02")
 
 [editable path="Player"]

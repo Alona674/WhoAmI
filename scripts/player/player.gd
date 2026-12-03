@@ -28,7 +28,9 @@ var right_texture = preload("res://art/characters/Michael_right.png")
 
 func _ready() -> void:
 	global_position.y = floor_y
-	walk_sprite.hide()
+	if walk_sprite != null:
+		walk_sprite.hide()
+
 	sprite.show()
 	var current_scene = get_parent()
 	interaction_prompt = current_scene.find_child("InteractionPrompt", true, false) as InteractionPrompt
@@ -82,10 +84,22 @@ func _physics_process(_delta: float) -> void:
 	_update_interaction_target()
 	
 func _update_mikhail_animation(direction: float) -> void:
+	# Если в комнате нет WalkSprite, используем старые изображения
+	if walk_sprite == null:
+		sprite.show()
+
+		if direction < 0:
+			sprite.texture = left_texture
+		elif direction > 0:
+			sprite.texture = right_texture
+		else:
+			sprite.texture = front_texture
+
+		return
+
 	if absf(direction) > 0.01:
 		sprite.hide()
 		walk_sprite.show()
-
 		walk_sprite.flip_h = direction < 0
 
 		if not walk_sprite.is_playing():
@@ -93,10 +107,8 @@ func _update_mikhail_animation(direction: float) -> void:
 	else:
 		walk_sprite.stop()
 		walk_sprite.hide()
-
 		sprite.show()
 		sprite.texture = front_texture
-
 
 func _input(event: InputEvent) -> void:
 	if unified_interactions:
