@@ -3,6 +3,7 @@ extends Control
 
 signal diary_closed
 
+@onready var open_button := get_node_or_null("../DiaryButton") as Button
 @onready var spread: TextureRect = $Background/Spread
 @onready var torn_pages: TextureRect = $Background/TornPages
 @onready var left_page: Control = $Background/LeftPage
@@ -11,11 +12,6 @@ signal diary_closed
 @onready var quest_text: RichTextLabel = $Background/RightPage/QuestText
 @onready var page_turn: TextureRect = $Background/LeftPage/PageTurn
 @onready var page_turn_back: TextureRect = $Background/RightPage/PageTurnBack
-@onready var navigation: Control = $Background/Navigation
-@onready var history_previous: Button = $Background/Navigation/History/Previous
-@onready var history_next: Button = $Background/Navigation/History/Next
-@onready var history_counter: Label = $Background/Navigation/History/Counter
-@onready var quests_toggle: Button = $Background/Navigation/QuestsToggle
 
 const DIARY_MICHAEL: Texture2D = preload("res://art/items/bedroom/diary_blank.png")
 const DIARY_BLANK: Texture2D = preload("res://art/items/bedroom/diary_michael.png")
@@ -55,9 +51,6 @@ func _ready() -> void:
 
 	history_text.bbcode_enabled = true
 	quest_text.bbcode_enabled = true
-	history_previous.pressed.connect(func(): animate_page_turn(false, -1))
-	history_next.pressed.connect(func(): animate_page_turn(false, 1))
-	quests_toggle.pressed.connect(func(): animate_page_turn(true))
 
 	if GameState.diary_svetik_intro_seen:
 		spread.texture = DIARY_BLANK
@@ -84,6 +77,10 @@ func open_diary() -> void:
 		if is_instance_valid(locked_player.interaction_prompt):
 			locked_player.interaction_prompt.hide()
 
+	if open_button != null:
+		open_button.hide()
+	history_page_index = maxi(0, history_pages.size() - 1)
+	quest_page_index = 0
 	show()
 	_update_pages()
 
@@ -134,6 +131,8 @@ func close_diary() -> void:
 		return
 
 	hide()
+	if open_button != null:
+		open_button.show()
 	_release_player()
 	diary_closed.emit()
 
@@ -180,7 +179,6 @@ func complete_quest(title: String) -> void:
 func _update_pages() -> void:
 	if history_pages.is_empty():
 		history_pages.append("")
-	_update_navigation()
 
 	history_text.text = ""
 	quest_text.text = ""
@@ -198,20 +196,12 @@ func _update_pages() -> void:
 			quest_text.text += "[b]" + quest["title"] + "[/b]\n"
 			quest_text.text += quest["description"] + "\n\n"
 	else:
-		quest_text.text = "[center][b]ВЫПОЛНЕННЫЕ ЗАДАНИЯ[/b][/center]\n\n"
+		quest_text.text = "[center][b]ЗАВЕРШЕННОЕ ЗАДАНИЕ[/b][/center]\n\n"
 
 		for quest in completed_quests:
 			quest_text.text += "[b]" + quest["title"] + "[/b]\n"
 			quest_text.text += quest["description"] + "\n\n"
 
-
-func _update_navigation() -> void:
-	navigation.visible = GameState.diary_svetik_intro_seen
-	history_previous.disabled = turning_page or history_page_index <= 0
-	history_next.disabled = turning_page or history_page_index >= history_pages.size() - 1
-	history_counter.text = "%d / %d" % [history_page_index + 1, history_pages.size()]
-	quests_toggle.disabled = turning_page
-	quests_toggle.text = "Выполненные задания →" if quest_page_index == 0 else "← Активные задания"
 
 func turn_history(direction: int) -> void:
 	var new_index: int = history_page_index + direction
@@ -321,37 +311,41 @@ func _input(event: InputEvent) -> void:
 		if not GameState.diary_svetik_intro_seen:
 			return
 
-		if event.keycode == KEY_LEFT:
-			animate_page_turn(false, -1)
+		if event.keycode == KEY_LEFT or event.keycode == KEY_RIGHT:
+			_turn_towards(event.keycode == KEY_RIGHT)
 			get_viewport().set_input_as_handled()
 
-		elif event.keycode == KEY_RIGHT:
-			animate_page_turn(false, 1)
-			get_viewport().set_input_as_handled()
-
-	# Перелистывание мышью
-	if event is InputEventMouseButton:
-		if not event.pressed or event.button_index != MOUSE_BUTTON_LEFT:
-			return
-
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		if not GameState.diary_svetik_intro_seen:
 			return
-
-		# Leave scrollbars and navigation buttons to the GUI.
-		for label in [history_text, quest_text]:
-			var scrollbar = label.get_v_scroll_bar()
+		var left_edge := left_page.get_global_rect()
+		var right_edge := right_page.get_global_rect()
+		var edge_width := left_edge.size.x * 0.15
+		left_edge.size.x = edge_width
+		right_edge.position.x = right_edge.end.x - edge_width
+		right_edge.size.x = edge_width
+		if left_edge.has_point(event.position):
+			_turn_towards(false)
+		elif right_edge.has_point(event.position):
+			var scrollbar := quest_text.get_v_scroll_bar()
 			if scrollbar.is_visible_in_tree() and scrollbar.get_global_rect().has_point(event.position):
 				return
-		var history_rect := left_page.get_global_rect()
-		if history_rect.has_point(event.position):
-			animate_page_turn(false, -1 if event.position.x < history_rect.get_center().x else 1)
-		elif right_page.get_global_rect().has_point(event.position):
-			animate_page_turn(true)
+			_turn_towards(true)
 		else:
 			return
-
 		get_viewport().set_input_as_handled()
-			
+
+
+func _turn_towards(forward: bool) -> void:
+	# Старые записи ← свежая запись и активные задания → завершённые задания.
+	if quest_page_index == 1:
+		if not forward:
+			animate_page_turn(true)
+	elif forward and history_page_index == history_pages.size() - 1:
+		animate_page_turn(true)
+	else:
+		animate_page_turn(false, 1 if forward else -1)
+
 
 func animate_page_turn(is_right: bool, history_direction: int = -1) -> void:
 	if turning_page or not GameState.diary_svetik_intro_seen:
@@ -362,7 +356,6 @@ func animate_page_turn(is_right: bool, history_direction: int = -1) -> void:
 			return
 
 	turning_page = true
-	_update_navigation()
 
 	# Transform the page and its text together around the book spine.
 	var page: Control = right_page if is_right else left_page
@@ -401,4 +394,3 @@ func animate_page_turn(is_right: bool, history_direction: int = -1) -> void:
 
 	overlay.hide()
 	turning_page = false
-	_update_navigation()
