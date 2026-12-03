@@ -163,7 +163,13 @@ func add_quest(title: String, description: String) -> void:
 
 	quest_page_index = 0
 	_update_pages()
-
+	
+func update_quest(title: String, description: String) -> void:
+	for quest in active_quests:
+		if quest["title"] == title:
+			quest["description"] = description
+			_update_pages()
+			return
 
 # Завершить задание и переместить его в архив
 func complete_quest(title: String) -> void:

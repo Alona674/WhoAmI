@@ -3,6 +3,7 @@ extends Control
 
 signal item_taken(item_id: String)
 signal panel_closed
+var selected_item_id: String = ""
 
 const MAX_ITEMS := 8
 
@@ -50,7 +51,7 @@ func open_container(items: Array[Dictionary]) -> void:
 			item.get("texture", null)
 		)
 
-		card.item_double_clicked.connect(_on_item_double_clicked)
+		card.item_selected.connect(_on_item_selected)
 
 	_update_empty_state()
 	show()
@@ -89,7 +90,7 @@ func _on_item_double_clicked(item_id: String) -> void:
 			break
 
 	_update_empty_state()
-
+	selected_item_id = ""
 
 func _update_empty_state() -> void:
 	take_all_button.disabled = contents.is_empty()
@@ -131,7 +132,20 @@ func close_panel() -> void:
 	panel_closed.emit()
 
 
+func _on_item_selected(item_id: String) -> void:
+	selected_item_id = item_id
+
+
 func _input(event: InputEvent) -> void:
-	if visible and (event.is_action_pressed("ui_cancel") or event.is_action_pressed("interact")) and not event.is_echo():
+	if not visible or event.is_echo():
+		return
+
+	if event.is_action_pressed("interact"):
+		if not selected_item_id.is_empty():
+			_on_item_double_clicked(selected_item_id)
+		
 		get_viewport().set_input_as_handled()
+
+	elif event.is_action_pressed("ui_cancel"):
 		close_panel()
+		get_viewport().set_input_as_handled()

@@ -9,7 +9,10 @@ const KNOWN_ITEMS := {
 	"super_weapon": {"name": "Супероружие", "description": "Сокровище из шкафа.", "icon_path": "res://art/items/bedroom/вилка из шкафа.png"},
 	"evil_blaster": {"name": "Супер-пупер бластер", "description": "Сокровище из шкафа.", "icon_path": "res://art/items/bedroom/Палка из шкафа.png"},
 	"lighter": {"name": "Зажигалка", "description": "Зажигалка из шкафа.", "icon_path": "res://art/items/bedroom/Зажигалка из шкафа.png"},
-	"dirty_sock": {"name": "Грязный носок", "description": "Носок из корзины с бельём.", "icon_path": "res://art/items/bathroom/dirty_sock.png"}
+	"dirty_sock": {"name": "Грязный носок", "description": "Носок из корзины с бельём.", "icon_path": "res://art/items/bathroom/dirty_sock.png"},
+	"old_key": {"name": "Старый ключ","description": "Старый ключ, найденный в хлебнице. Интересно, от чего он?","icon_path": "res://art/items/kitchen/key.png"},
+	"kitchen_salt": {"name": "Соль","description": "Обычная соль. Мама искала её для ужина.","icon_path": "res://art/items/kitchen/salt.png"},
+	"kitchen_sugar": {"name": "Сахар","description": "Сахар. Светик считает, что с ним ужин будет интереснее.","icon_path": "res://art/items/kitchen/sugar.png"}
 }
 
 var items: Array[Dictionary]:
