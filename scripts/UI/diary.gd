@@ -240,6 +240,19 @@ func play_svetik_page_scene() -> void:
 	torn_pages.hide()
 	torn_pages.material = null
 
+	var dialogue = get_tree().current_scene.get_node_or_null("DialogueManager")
+	if dialogue != null:
+		var previous_layer: int = dialogue.layer
+		dialogue.layer = get_canvas_layer_node().layer + 1
+		dialogue.show_dialogue("Михаил", "Куда делись мои записи?")
+		await dialogue.dialogue_closed
+		dialogue.show_dialogue("Светик", "Фу, у тебя там скука смертная! Теперь дневник буду вести я. Со мной будет куда веселее!")
+		await dialogue.dialogue_closed
+		dialogue.layer = previous_layer
+		# The dialogue releases movement, but the diary is still open.
+		if is_instance_valid(locked_player):
+			locked_player.can_move = false
+
 	GameState.diary_svetik_intro_seen = true
 	page_scene_playing = false
 	_update_pages()
@@ -260,6 +273,9 @@ func _input(event: InputEvent) -> void:
 		close_diary()
 		# Also consume Esc during an animation, while closing is blocked.
 		get_viewport().set_input_as_handled()
+		return
+
+	if page_scene_playing and event.is_action("interact") and _is_dialogue_active():
 		return
 
 	# Keep gameplay windows from taking control while the diary owns movement.
