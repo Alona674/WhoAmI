@@ -79,6 +79,8 @@ func open_diary() -> void:
 
 	if open_button != null:
 		open_button.hide()
+	history_page_index = maxi(0, history_pages.size() - 1)
+	quest_page_index = 0
 	show()
 	_update_pages()
 
@@ -194,7 +196,7 @@ func _update_pages() -> void:
 			quest_text.text += "[b]" + quest["title"] + "[/b]\n"
 			quest_text.text += quest["description"] + "\n\n"
 	else:
-		quest_text.text = "[center][b]ВЫПОЛНЕННЫЕ ЗАДАНИЯ[/b][/center]\n\n"
+		quest_text.text = "[center][b]ЗАВЕРШЕННОЕ ЗАДАНИЕ[/b][/center]\n\n"
 
 		for quest in completed_quests:
 			quest_text.text += "[b]" + quest["title"] + "[/b]\n"
