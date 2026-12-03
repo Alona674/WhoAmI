@@ -8,7 +8,7 @@ float sheet_distance(vec2 p, float side) {
 	float spine = mix(0.493, 0.488, y);
 	float outer = side < 0.0 ? mix(0.125, 0.102, y) : mix(0.874, 0.900, y);
 	float fibers = 0.002 * sin(p.y * 391.0) + 0.0014 * sin(p.y * 1171.0);
-	float inside = side * (p.x - spine) - 0.019 - fibers;
+	float inside = side * (p.x - spine) - 0.023 - fibers;
 	float top = 0.103 + 0.014 * pow(abs(p.x - 0.49) * 2.5, 2.0);
 	return min(min(inside, side * (outer - p.x)), min(p.y - top, 0.798 - p.y));
 }
@@ -23,7 +23,8 @@ void vertex() {
 
 void fragment() {
 	float side = UV.x < 0.49 ? -1.0 : 1.0;
-	float t = progress - (side > 0.0 ? 0.035 : 0.0);
+	// The right sheet stays flat until the left sheet has cleared the book.
+	float t = clamp((progress - (side > 0.0 ? 0.53 : 0.0)) / 0.47, 0.0, 1.0);
 	float pull = smoothstep(0.0, 0.24, t);
 	float front = mix(0.04, 1.08, smoothstep(0.18, 0.74, t));
 	float flight = pow(max(0.0, (t - 0.68) / 0.28), 2.0);
@@ -42,5 +43,5 @@ void fragment() {
 	float torn = 1.0 - smoothstep(0.0, 0.0035, dist);
 	paper.rgb = mix(paper.rgb, vec3(1.0, 0.93, 0.78), torn * released);
 	vec4 layer = vec4(mix(vec3(0.15, 0.065, 0.02), paper.rgb, mask), max(mask, shadow * 0.46));
-	COLOR = mix(texture(TEXTURE, UV), layer, smoothstep(0.0, 0.14, t));
+	COLOR = mix(texture(TEXTURE, UV), layer, smoothstep(0.0, 0.075, progress));
 }

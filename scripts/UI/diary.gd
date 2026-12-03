@@ -13,6 +13,7 @@ signal diary_closed
 @onready var page_turn: TextureRect = $Background/LeftPage/PageTurn
 @onready var page_turn_back: TextureRect = $Background/RightPage/PageTurnBack
 
+const CURL_SHADER := preload("res://scripts/effects/diary_curl.gdshader")
 const TEAR_SHADER := preload("res://scripts/effects/diary_tear.gdshader")
 const DIARY_MICHAEL: Texture2D = preload("res://art/items/bedroom/diary_blank.png")
 const DIARY_BLANK: Texture2D = preload("res://art/items/bedroom/diary_michael.png")
@@ -234,7 +235,7 @@ func play_svetik_page_scene() -> void:
 	torn_pages.show()
 	var tear := create_tween()
 	tear.tween_interval(0.18)
-	tear.tween_property(paper, "shader_parameter/progress", 1.0, 1.35).from(0.0)
+	tear.tween_property(paper, "shader_parameter/progress", 1.0, 2.1).from(0.0)
 	await tear.finished
 	torn_pages.hide()
 	torn_pages.material = null
@@ -324,40 +325,31 @@ func animate_page_turn(is_right: bool, history_direction: int = -1) -> void:
 
 	turning_page = true
 
-	# Transform the page and its text together around the book spine.
 	var page: Control = right_page if is_right else left_page
 	var overlay: TextureRect = page_turn_back if is_right else page_turn
-	page.pivot_offset = Vector2(0 if is_right else page.size.x, page.size.y / 2.0)
-	page.scale.x = 1.0
+	var paper := ShaderMaterial.new()
+	paper.shader = CURL_SHADER
+	paper.set_shader_parameter("right_page", is_right)
+	var origin := (page.position - spread.position) / spread.size
+	var extent := page.size / spread.size
+	paper.set_shader_parameter("paper_rect", Vector4(origin.x, origin.y, extent.x, extent.y))
+	overlay.material = paper
 	overlay.show()
 
-	# Страница складывается.
-	var tween := create_tween()
-	tween.tween_property(
-		page,
-		"scale:x",
-		0.05,
-		0.22
-	).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
-
-	await tween.finished
-
-	# Обновляем содержимое дневника.
+	# Fold away the old text, then uncover the new text on the return stroke.
+	var turn := create_tween()
+	turn.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	turn.tween_method(_set_curl.bind(paper), 0.0, 1.0, 0.26)
 	if is_right:
-		turn_quests()
+		turn.tween_callback(turn_quests)
 	else:
-		turn_history(history_direction)
-
-	# Страница раскрывается обратно.
-	var tween_back := create_tween()
-	tween_back.tween_property(
-		page,
-		"scale:x",
-		1.0,
-		0.22
-	).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-
-	await tween_back.finished
-
+		turn.tween_callback(turn_history.bind(history_direction))
+	turn.tween_method(_set_curl.bind(paper), 1.0, 0.0, 0.20)
+	await turn.finished
 	overlay.hide()
+	overlay.material = null
 	turning_page = false
+
+
+func _set_curl(value: float, paper: ShaderMaterial) -> void:
+	paper.set_shader_parameter("progress", value)
