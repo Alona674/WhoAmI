@@ -5,8 +5,8 @@ extends Node2D
 @onready var dinner_transition: Control = $UILayer/DinnerTransition
 @onready var dinner_overlay: ColorRect = $UILayer/DinnerTransition/Background
 @onready var dinner_image: TextureRect = $UILayer/DinnerTransition/DinnerImage
-var dinner_salt_texture = preload("res://art/rooms/kutchen/dinner_salt.png")
-var dinner_sugar_texture = preload("res://art/rooms/kutchen/dinner_sugar.png")
+var dinner_salt_texture = preload("res://art/rooms/kutchen/dinner_sugar.png")
+var dinner_sugar_texture = preload("res://art/rooms/kutchen/dinner_salt.png")
 
 
 @onready var dialogue_manager = $DialogueManager

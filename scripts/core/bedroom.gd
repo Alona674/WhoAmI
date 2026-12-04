@@ -5,7 +5,6 @@ extends Node2D
 @onready var dialogue_manager = $DialogueManager
 @onready var prompt: InteractionPrompt = $UILayer/InteractionPrompt
 @onready var diary = $UILayer/Diary
-@onready var diary_button: Button = $UILayer/DiaryButton
 var scene_stage: int = 0
 var busy: bool = false
 
@@ -26,7 +25,6 @@ func _ready() -> void:
 		intro_fade.queue_free()
 		
 	SvetikWorld.restore_room(self)
-	diary_button.pressed.connect(_on_diary_button_pressed)
 	
 	mama.hide()
 	svetik.visible = GameState.bedroom_intro_completed
@@ -134,5 +132,3 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_tree().paused = true
 		get_viewport().set_input_as_handled()
 		
-func _on_diary_button_pressed() -> void:
-	diary.toggle_diary()

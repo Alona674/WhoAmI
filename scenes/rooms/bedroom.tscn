@@ -1,6 +1,5 @@
 [gd_scene format=3 uid="uid://cdhvfv8s0fewa"]
 
-[ext_resource type="Shader" path="res://scripts/effects/room_floor.gdshader" id="room_floor"]
 [ext_resource type="Script" uid="uid://bvnst66gtk202" path="res://scripts/core/bedroom.gd" id="1_thvn2"]
 [ext_resource type="Texture2D" uid="uid://bilqve8uwhj5u" path="res://art/rooms/bedroom/bedroom.png" id="2_1wu2a"]
 [ext_resource type="PackedScene" uid="uid://bu8vxbbtt4e44" path="res://scenes/characters/player.tscn" id="3_thvn2"]
@@ -34,6 +33,7 @@
 [ext_resource type="Texture2D" uid="uid://dtbvh5uaokt80" path="res://art/items/bedroom/lamp.png" id="lamp_texture"]
 [ext_resource type="Texture2D" uid="uid://ckuhsrn88jl4w" path="res://art/items/bedroom/map.png" id="map_texture"]
 [ext_resource type="Texture2D" uid="uid://nwvhex7g6qgq" path="res://art/rooms/bedroom/dver (2).png" id="open_door"]
+[ext_resource type="Shader" uid="uid://b75gx3h2ff0cv" path="res://scripts/effects/room_floor.gdshader" id="room_floor"]
 [ext_resource type="PackedScene" path="res://scenes/characters/svetik.tscn" id="svetik_companion"]
 [ext_resource type="Texture2D" uid="uid://g2wyjg1jcghb" path="res://art/items/bedroom/bear.png" id="teddy_texture"]
 [ext_resource type="Script" uid="uid://bshjoqphy5l4k" path="res://scripts/interaction/window_view.gd" id="window_script"]
@@ -135,6 +135,7 @@ shape = SubResource("RectangleShape2D_b2v72")
 script = ExtResource("7_v47ap")
 
 [node name="Mama" type="Area2D" parent="." unique_id=1098316269]
+visible = false
 position = Vector2(750, 706)
 script = ExtResource("8_ohr7v")
 
@@ -214,18 +215,6 @@ horizontal_alignment = 1
 
 [node name="Diary" parent="UILayer" unique_id=156815132 instance=ExtResource("15_ykv2i")]
 visible = false
-
-[node name="DiaryButton" type="Button" parent="UILayer" unique_id=1455249297]
-custom_minimum_size = Vector2(160, 55)
-anchors_preset = 1
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -170.0
-offset_top = 9.0
-offset_right = -10.0
-offset_bottom = 64.0
-grow_horizontal = 0
-text = "Дневник"
 
 [node name="TutorialOverlay" type="Control" parent="UILayer" unique_id=762446194]
 layout_mode = 3

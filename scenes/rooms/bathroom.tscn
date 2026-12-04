@@ -1,6 +1,5 @@
 [gd_scene format=3 uid="uid://bp70bp8c6owfi"]
 
-[ext_resource type="Shader" path="res://scripts/effects/room_floor.gdshader" id="room_floor"]
 [ext_resource type="Script" uid="uid://0jthas5v584n" path="res://scripts/core/bathroom.gd" id="1_room"]
 [ext_resource type="Texture2D" uid="uid://c68isjtt0fwyb" path="res://art/rooms/bathroom/bathroom.png" id="2_bg"]
 [ext_resource type="PackedScene" uid="uid://bu8vxbbtt4e44" path="res://scenes/characters/player.tscn" id="3_player"]
@@ -28,6 +27,7 @@
 [ext_resource type="Script" uid="uid://dmooqdafx4ejb" path="res://scripts/interaction/cabinet.gd" id="cabinet"]
 [ext_resource type="Script" uid="uid://byku8vb135aw5" path="res://scripts/UI/container_panel.gd" id="container"]
 [ext_resource type="PackedScene" uid="uid://bpngtabee34q0" path="res://scenes/ui/interaction_prompt.tscn" id="interaction_prompt"]
+[ext_resource type="Shader" uid="uid://b75gx3h2ff0cv" path="res://scripts/effects/room_floor.gdshader" id="room_floor"]
 [ext_resource type="PackedScene" path="res://scenes/characters/svetik.tscn" id="svetik"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_room_floor"]
