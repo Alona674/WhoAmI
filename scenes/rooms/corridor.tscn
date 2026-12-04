@@ -107,16 +107,16 @@ unified_interactions = true
 right_limit = 2077.0
 
 [node name="Sprite2D" parent="Player" index="0" unique_id=110808135]
-position = Vector2(-22.645506, -86.592354)
+position = Vector2(-18.645506, -100.592354)
 
 [node name="CollisionShape2D" parent="Player" index="1" unique_id=1510550749]
-position = Vector2(-22.645508, -79.59235)
+position = Vector2(-20.645508, -97.59235)
 
 [node name="CollisionShape2D" parent="Player/InteractionArea" parent_id_path=PackedInt32Array(32208314, 1163850667) index="0" unique_id=206142140]
 position = Vector2(37.5, -126)
 
 [node name="WalkSprite" type="AnimatedSprite2D" parent="Player" unique_id=1345791670]
-position = Vector2(-20.64547, -88.272026)
+position = Vector2(-12.64547, -102.59234)
 scale = Vector2(0.32812494, 0.30531308)
 sprite_frames = SubResource("SpriteFrames_fdfr2")
 animation = &"walk_right"

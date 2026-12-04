@@ -22,6 +22,8 @@
 [ext_resource type="PackedScene" uid="uid://hisq1d0ohn27" path="res://scenes/ui/PauseMenu.tscn" id="14_uq8jf"]
 [ext_resource type="PackedScene" uid="uid://t8svf7fsxox8" path="res://scenes/rooms/diary.tscn" id="15_ykv2i"]
 [ext_resource type="Script" uid="uid://c0tvycnscamio" path="res://scripts/interaction/diary_interaction.gd" id="22_ah6rp"]
+[ext_resource type="Script" uid="uid://bp7d4ullk61nu" path="res://scenes/rooms/tutorial_overlay.gd" id="25_irqvl"]
+[ext_resource type="FontFile" uid="uid://c6nq3oblim1n3" path="res://assets/fonts/21063.otf" id="25_l2mfn"]
 [ext_resource type="Texture2D" uid="uid://c54qe3bq2omeb" path="res://art/items/bedroom/beg.png" id="bag_texture"]
 [ext_resource type="Texture2D" uid="uid://qhkwp65p6hru" path="res://art/items/bedroom/book.png" id="book_texture"]
 [ext_resource type="PackedScene" uid="uid://b1b43a1qe8u1t" path="res://scenes/rooms/objects/Wardrobe.tscn" id="cabinet"]
@@ -217,6 +219,145 @@ offset_right = -10.0
 offset_bottom = 64.0
 grow_horizontal = 0
 text = "Дневник"
+
+[node name="TutorialOverlay" type="Control" parent="UILayer" unique_id=762446194]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+script = ExtResource("25_irqvl")
+
+[node name="DimBackground" type="ColorRect" parent="UILayer/TutorialOverlay" unique_id=1541187709]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.54901963)
+
+[node name="TutorialPanel" type="PanelContainer" parent="UILayer/TutorialOverlay" unique_id=609374437]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -330.0
+offset_bottom = -90.0
+grow_horizontal = 2
+grow_vertical = 0
+
+[node name="PanelMargin" type="MarginContainer" parent="UILayer/TutorialOverlay/TutorialPanel" unique_id=2145739701]
+layout_mode = 2
+theme_override_constants/margin_left = 25
+theme_override_constants/margin_top = 15
+theme_override_constants/margin_right = 25
+theme_override_constants/margin_bottom = 15
+
+[node name="VBoxContainer" type="VBoxContainer" parent="UILayer/TutorialOverlay/TutorialPanel/PanelMargin" unique_id=198715625]
+layout_mode = 2
+
+[node name="TitleLabel" type="Label" parent="UILayer/TutorialOverlay/TutorialPanel/PanelMargin/VBoxContainer" unique_id=118994590]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("25_l2mfn")
+theme_override_font_sizes/font_size = 40
+text = "УПРАВЛЕНИЕ"
+horizontal_alignment = 1
+
+[node name="TitleLabel2" type="Label" parent="UILayer/TutorialOverlay/TutorialPanel/PanelMargin/VBoxContainer" unique_id=1235504246]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("25_l2mfn")
+theme_override_font_sizes/font_size = 10
+horizontal_alignment = 1
+
+[node name="ControlsRow" type="HBoxContainer" parent="UILayer/TutorialOverlay/TutorialPanel/PanelMargin/VBoxContainer" unique_id=1288309794]
+layout_mode = 2
+theme_override_constants/separation = 100
+alignment = 1
+
+[node name="MoveGroup" type="VBoxContainer" parent="UILayer/TutorialOverlay/TutorialPanel/PanelMargin/VBoxContainer/ControlsRow" unique_id=1426941924]
+layout_mode = 2
+
+[node name="KeyLabel" type="Label" parent="UILayer/TutorialOverlay/TutorialPanel/PanelMargin/VBoxContainer/ControlsRow/MoveGroup" unique_id=914787011]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("25_l2mfn")
+theme_override_font_sizes/font_size = 50
+text = "A / D"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="InteractGroup" type="VBoxContainer" parent="UILayer/TutorialOverlay/TutorialPanel/PanelMargin/VBoxContainer/ControlsRow" unique_id=1168935447]
+layout_mode = 2
+
+[node name="KeyLabel" type="Label" parent="UILayer/TutorialOverlay/TutorialPanel/PanelMargin/VBoxContainer/ControlsRow/InteractGroup" unique_id=13444559]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("25_l2mfn")
+theme_override_font_sizes/font_size = 50
+text = "E"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ActionLabel" type="Label" parent="UILayer/TutorialOverlay/TutorialPanel/PanelMargin/VBoxContainer/ControlsRow/InteractGroup" unique_id=2094134840]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("25_l2mfn")
+theme_override_font_sizes/font_size = 25
+text = "Взаимодействие"
+
+[node name="InventoryGroup" type="VBoxContainer" parent="UILayer/TutorialOverlay/TutorialPanel/PanelMargin/VBoxContainer/ControlsRow" unique_id=1247004177]
+layout_mode = 2
+
+[node name="KeyLabel" type="Label" parent="UILayer/TutorialOverlay/TutorialPanel/PanelMargin/VBoxContainer/ControlsRow/InventoryGroup" unique_id=1167381523]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("25_l2mfn")
+theme_override_font_sizes/font_size = 50
+text = "Q"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ActionLabel" type="Label" parent="UILayer/TutorialOverlay/TutorialPanel/PanelMargin/VBoxContainer/ControlsRow/InventoryGroup/KeyLabel" unique_id=1348324612]
+layout_mode = 0
+offset_left = -563.0
+offset_top = 64.0
+offset_right = -428.0
+offset_bottom = 94.0
+theme_override_fonts/font = ExtResource("25_l2mfn")
+theme_override_font_sizes/font_size = 25
+text = "Движение"
+
+[node name="ActionLabel" type="Label" parent="UILayer/TutorialOverlay/TutorialPanel/PanelMargin/VBoxContainer/ControlsRow/InventoryGroup" unique_id=1154962301]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("25_l2mfn")
+theme_override_font_sizes/font_size = 25
+text = "Инвентарь"
+
+[node name="PauseGroup" type="VBoxContainer" parent="UILayer/TutorialOverlay/TutorialPanel/PanelMargin/VBoxContainer/ControlsRow" unique_id=298549320]
+layout_mode = 2
+
+[node name="KeyLabel" type="Label" parent="UILayer/TutorialOverlay/TutorialPanel/PanelMargin/VBoxContainer/ControlsRow/PauseGroup" unique_id=586152346]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("25_l2mfn")
+theme_override_font_sizes/font_size = 50
+text = "Esc"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ActionLabel" type="Label" parent="UILayer/TutorialOverlay/TutorialPanel/PanelMargin/VBoxContainer/ControlsRow/PauseGroup" unique_id=1571888827]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("25_l2mfn")
+theme_override_font_sizes/font_size = 25
+text = "Пауза"
+
+[node name="Label" type="Label" parent="UILayer/TutorialOverlay/TutorialPanel/PanelMargin/VBoxContainer" unique_id=1901272564]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("25_l2mfn")
+text = "
+Нажмите любую клавишу, чтобы продолжить"
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="Wardrobe" parent="." unique_id=686645348 instance=ExtResource("cabinet")]
 position = Vector2(420, 650)
