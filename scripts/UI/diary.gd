@@ -13,6 +13,8 @@ signal diary_closed
 @onready var page_turn: TextureRect = $Background/LeftPage/PageTurn
 @onready var page_turn_back: TextureRect = $Background/RightPage/PageTurnBack
 
+const CURL_SHADER := preload("res://scripts/effects/diary_curl.gdshader")
+const TEAR_SHADER := preload("res://scripts/effects/diary_tear.gdshader")
 const DIARY_MICHAEL: Texture2D = preload("res://art/items/bedroom/diary_blank.png")
 const DIARY_BLANK: Texture2D = preload("res://art/items/bedroom/diary_michael.png")
 
@@ -221,56 +223,35 @@ func turn_quests() -> void:
 func play_svetik_page_scene() -> void:
 	page_scene_playing = true
 
+	# The blank book stays in place while the two illustrated sheets lift off.
 	spread.texture = DIARY_BLANK
-
-	torn_pages.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	torn_pages.position = spread.position
 	torn_pages.size = spread.size
 	torn_pages.texture = DIARY_MICHAEL
-	torn_pages.rotation = 0.0
-	torn_pages.scale = Vector2.ONE
-	torn_pages.modulate.a = 1.0
+	var paper := ShaderMaterial.new()
+	paper.shader = TEAR_SHADER
+	paper.set_shader_parameter("progress", 0.0)
+	torn_pages.material = paper
 	torn_pages.show()
-
-	await get_tree().create_timer(0.12).timeout
-
-	var tween := create_tween()
-	tween.set_parallel(true)
-
-	tween.tween_property(
-		torn_pages,
-		"position",
-		torn_pages.position + Vector2(500, -1100),
-		0.28
-	).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_IN)
-
-	tween.tween_property(
-		torn_pages,
-		"rotation_degrees",
-		35.0,
-		0.28
-	).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_IN)
-
-	tween.tween_property(
-		torn_pages,
-		"scale",
-		Vector2(0.75, 0.75),
-		0.28
-	).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
-
-	tween.tween_property(
-		torn_pages,
-		"modulate:a",
-		0.0,
-		0.18
-	).set_delay(0.08)
-
-	await tween.finished
-
+	var tear := create_tween()
+	tear.tween_interval(0.18)
+	tear.tween_property(paper, "shader_parameter/progress", 1.0, 2.1).from(0.0)
+	await tear.finished
 	torn_pages.hide()
-	torn_pages.rotation = 0.0
-	torn_pages.scale = Vector2.ONE
-	torn_pages.modulate.a = 1.0
+	torn_pages.material = null
+
+	var dialogue = get_tree().current_scene.get_node_or_null("DialogueManager")
+	if dialogue != null:
+		var previous_layer: int = dialogue.layer
+		dialogue.layer = get_canvas_layer_node().layer + 1
+		dialogue.show_dialogue("Михаил", "Куда делись мои записи?")
+		await dialogue.dialogue_closed
+		dialogue.show_dialogue("Светик", "Фу, у тебя там скука смертная! Теперь дневник буду вести я. Со мной будет куда веселее!")
+		await dialogue.dialogue_closed
+		dialogue.layer = previous_layer
+		# The dialogue releases movement, but the diary is still open.
+		if is_instance_valid(locked_player):
+			locked_player.can_move = false
 
 	GameState.diary_svetik_intro_seen = true
 	page_scene_playing = false
@@ -292,6 +273,9 @@ func _input(event: InputEvent) -> void:
 		close_diary()
 		# Also consume Esc during an animation, while closing is blocked.
 		get_viewport().set_input_as_handled()
+		return
+
+	if page_scene_playing and event.is_action("interact") and _is_dialogue_active():
 		return
 
 	# Keep gameplay windows from taking control while the diary owns movement.
@@ -357,40 +341,31 @@ func animate_page_turn(is_right: bool, history_direction: int = -1) -> void:
 
 	turning_page = true
 
-	# Transform the page and its text together around the book spine.
 	var page: Control = right_page if is_right else left_page
 	var overlay: TextureRect = page_turn_back if is_right else page_turn
-	page.pivot_offset = Vector2(0 if is_right else page.size.x, page.size.y / 2.0)
-	page.scale.x = 1.0
+	var paper := ShaderMaterial.new()
+	paper.shader = CURL_SHADER
+	paper.set_shader_parameter("right_page", is_right)
+	var origin := (page.position - spread.position) / spread.size
+	var extent := page.size / spread.size
+	paper.set_shader_parameter("paper_rect", Vector4(origin.x, origin.y, extent.x, extent.y))
+	overlay.material = paper
 	overlay.show()
 
-	# Страница складывается.
-	var tween := create_tween()
-	tween.tween_property(
-		page,
-		"scale:x",
-		0.05,
-		0.22
-	).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
-
-	await tween.finished
-
-	# Обновляем содержимое дневника.
+	# Fold away the old text, then uncover the new text on the return stroke.
+	var turn := create_tween()
+	turn.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	turn.tween_method(_set_curl.bind(paper), 0.0, 1.0, 0.26)
 	if is_right:
-		turn_quests()
+		turn.tween_callback(turn_quests)
 	else:
-		turn_history(history_direction)
-
-	# Страница раскрывается обратно.
-	var tween_back := create_tween()
-	tween_back.tween_property(
-		page,
-		"scale:x",
-		1.0,
-		0.22
-	).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-
-	await tween_back.finished
-
+		turn.tween_callback(turn_history.bind(history_direction))
+	turn.tween_method(_set_curl.bind(paper), 1.0, 0.0, 0.20)
+	await turn.finished
 	overlay.hide()
+	overlay.material = null
 	turning_page = false
+
+
+func _set_curl(value: float, paper: ShaderMaterial) -> void:
+	paper.set_shader_parameter("progress", value)
