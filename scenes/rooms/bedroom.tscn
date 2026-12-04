@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://cdhvfv8s0fewa"]
 
+[ext_resource type="Shader" path="res://scripts/effects/room_floor.gdshader" id="room_floor"]
 [ext_resource type="Script" uid="uid://bvnst66gtk202" path="res://scripts/core/bedroom.gd" id="1_thvn2"]
 [ext_resource type="Texture2D" uid="uid://bilqve8uwhj5u" path="res://art/rooms/bedroom/bedroom.png" id="2_1wu2a"]
 [ext_resource type="PackedScene" uid="uid://bu8vxbbtt4e44" path="res://scenes/characters/player.tscn" id="3_thvn2"]
@@ -36,6 +37,11 @@
 [ext_resource type="PackedScene" path="res://scenes/characters/svetik.tscn" id="svetik_companion"]
 [ext_resource type="Texture2D" uid="uid://g2wyjg1jcghb" path="res://art/items/bedroom/bear.png" id="teddy_texture"]
 [ext_resource type="Script" uid="uid://bshjoqphy5l4k" path="res://scripts/interaction/window_view.gd" id="window_script"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_room_floor"]
+shader = ExtResource("room_floor")
+shader_parameter/floor_edge = 709.0
+shader_parameter/wood_region = Vector4(150, 667, 260, 32)
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_mgcre"]
 animations = [{
@@ -91,6 +97,7 @@ size = Vector2(1644.1338, 553.38696)
 script = ExtResource("1_thvn2")
 
 [node name="Background" type="Sprite2D" parent="." unique_id=815008149]
+material = SubResource("ShaderMaterial_room_floor")
 texture = ExtResource("2_1wu2a")
 centered = false
 

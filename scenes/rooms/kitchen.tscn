@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://7nwoaa0r2m0v"]
 
+[ext_resource type="Shader" path="res://scripts/effects/room_floor.gdshader" id="room_floor"]
 [ext_resource type="Script" uid="uid://c8rrokge5yrwg" path="res://scripts/core/kitchen.gd" id="1_kitchen"]
 [ext_resource type="Texture2D" uid="uid://b8htphertoku8" path="res://art/rooms/kutchen/kitchen_bg_interactions.png" id="2_bg"]
 [ext_resource type="PackedScene" uid="uid://bu8vxbbtt4e44" path="res://scenes/characters/player.tscn" id="3_player"]
@@ -29,6 +30,11 @@
 [ext_resource type="Texture2D" uid="uid://cajmropuvhfw1" path="res://art/items/kitchen/salt.png" id="20_u5w5f"]
 [ext_resource type="Texture2D" uid="uid://xgju101jsg3s" path="res://art/items/kitchen/sugar.png" id="21_4a0ue"]
 [ext_resource type="PackedScene" path="res://scenes/characters/svetik.tscn" id="svetik_companion"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_room_floor"]
+shader = ExtResource("room_floor")
+shader_parameter/floor_edge = 620.0
+shader_parameter/wood_region = Vector4(745, 589, 265, 28)
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_t325g"]
 animations = [{
@@ -105,6 +111,7 @@ size = Vector2(98, 110)
 script = ExtResource("1_kitchen")
 
 [node name="Background" type="Sprite2D" parent="." unique_id=1393386321]
+material = SubResource("ShaderMaterial_room_floor")
 scale = Vector2(1.0004606, 1)
 texture = ExtResource("2_bg")
 centered = false
