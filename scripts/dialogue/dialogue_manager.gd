@@ -20,6 +20,8 @@ var chat_enabled: bool = false
 var temporarily_summoned_svetik: bool = false
 var typing_speed: float = 0.03
 var typing_tween: Tween
+var dialogue_sequence: Array[String] = []
+var dialogue_sequence_index: int = 0
 
 
 func _ready() -> void:
@@ -35,9 +37,26 @@ func _ready() -> void:
 func show_dialogue(speaker: String, text: String, allow_chat: bool = false) -> void:
 	if is_open or closing:
 		return
+
+	dialogue_sequence.clear()
+	dialogue_sequence_index = 0
+	_start_dialogue(speaker, text, allow_chat)
+
+
+func show_dialogue_sequence(speaker: String, lines: Array[String]) -> void:
+	if is_open or closing or lines.is_empty():
+		return
+
+	dialogue_sequence = lines
+	dialogue_sequence_index = 0
+	_start_dialogue(speaker, dialogue_sequence[0])
+
+
+func _start_dialogue(speaker: String, text: String, allow_chat: bool = false) -> void:
 	player = get_tree().get_first_node_in_group("player")
 	if player != null:
 		player.can_move = false
+
 	is_open = true
 	chat_enabled = allow_chat
 	waiting_for_chat = false
@@ -125,7 +144,13 @@ func _input(event: InputEvent) -> void:
 			text_label.visible_characters = -1
 			_on_typing_finished()
 		else:
-			hide_dialogue()
+			if dialogue_sequence_index < dialogue_sequence.size() - 1:
+				dialogue_sequence_index += 1
+				_set_dialogue_text(dialogue_sequence[dialogue_sequence_index])
+			else:
+				dialogue_sequence.clear()
+				dialogue_sequence_index = 0
+				hide_dialogue()
 		return
 	if event.is_action_pressed("chat"):
 		if is_open:

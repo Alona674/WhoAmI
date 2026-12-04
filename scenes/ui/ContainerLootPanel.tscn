@@ -1,6 +1,6 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://c0aluiub5h0jh"]
 
-[ext_resource type="Script" path="res://scripts/UI/wardrobe_loot_panel.gd" id="1"]
+[ext_resource type="Script" uid="uid://ckb33ft50lx1j" path="res://scripts/UI/wardrobe_loot_panel.gd" id="1"]
 
 [node name="WardrobeLootPanel" type="Control" unique_id=48278221]
 layout_mode = 3
@@ -69,4 +69,3 @@ offset_left = 671.0
 offset_right = 700.0
 offset_bottom = 31.0
 text = "×"
-

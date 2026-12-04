@@ -37,9 +37,17 @@ var svetik_screen_rotation_degrees: float = 0.0
 func set_flag(flag_name: String, value: bool = true) -> void:
 	flags[flag_name] = value
 
-
 func get_flag(flag_name: String) -> bool:
 	return flags.get(flag_name, false)
+	
+# Отношения с осколком
+func change_fragment_relationship(amount: int) -> void:
+	var current_value: int = int(flags.get("fragment_relationship", 0))
+	flags["fragment_relationship"] = current_value + amount
+
+
+func get_fragment_relationship() -> int:
+	return int(flags.get("fragment_relationship", 0))
 
 
 func add_item(item_id: String) -> void:

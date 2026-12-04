@@ -3,19 +3,19 @@ extends InteractableBase
 
 @onready var dialogue_manager = get_node("../DialogueManager")
 
-var can_interact: bool = false
-
 
 func _ready() -> void:
 	interaction_name = "Мама"
-	can_interact = false
+	interaction_action = "Поговорить"
 
 
 func interact() -> void:
-	if not can_interact:
+	var current_scene = get_tree().current_scene
+
+	# В спальне мама не запускает отдельный диалог
+	if current_scene.scene_file_path == "res://scenes/rooms/bedroom.tscn":
 		return
 
-	dialogue_manager.show_dialogue(
-		"Мама",
-		"Доброе утро, Михаил. Иди завтракать."
-	)
+	# На кухне передаём взаимодействие сцене
+	if current_scene.scene_file_path == "res://scenes/rooms/kitchen.tscn":
+		current_scene.mama_interacted()
