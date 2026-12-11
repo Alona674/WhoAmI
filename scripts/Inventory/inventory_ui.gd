@@ -13,6 +13,7 @@ var selected_index: int = -1
 func _ready() -> void:
 	hide()
 
+	get_tree().scene_changed.connect(_restore_chapter_drops)
 	InventoryManager.inventory_updated.connect(refresh_ui)
 	drop_button.pressed.connect(_on_drop_button_pressed)
 
@@ -99,6 +100,8 @@ func _create_item_card(item: Dictionary, index: int) -> void:
 
 	if not icon_path.is_empty() and ResourceLoader.exists(icon_path):
 		icon.texture = load(icon_path)
+		if item.id == "ruler":
+			icon.material = ChapterItems.RULER_MATERIAL
 
 	layout.add_child(icon)
 
@@ -151,6 +154,37 @@ func _on_drop_button_pressed() -> void:
 	if item_to_drop.is_empty():
 		return
 
+	var drop_direction := 1.0
+
+	if player.global_position.x + 90.0 > float(player.get("right_limit")):
+		drop_direction = -1.0
+
+	var drop_x := clampf(
+		player.global_position.x + 90.0 * drop_direction,
+		float(player.get("left_limit")) + 30.0,
+		float(player.get("right_limit")) - 30.0
+	)
+
+	var drop_position := Vector2(drop_x, player.global_position.y - 50.0)
+	var id: String = item_to_drop.id
+	if ChapterItems.ITEMS.has(id):
+		var drops: Dictionary = GameState.flags.get("chapter_item_drops", {})
+		drops[id] = {"room": current_room.scene_file_path, "x": drop_position.x, "y": drop_position.y}
+		GameState.flags["chapter_item_drops"] = drops
+	_spawn_dropped_item(current_room, item_to_drop, drop_position)
+	refresh_ui()
+
+
+func _restore_chapter_drops() -> void:
+	var room := get_tree().current_scene
+	var drops: Dictionary = GameState.flags.get("chapter_item_drops", {})
+	for id in drops:
+		var drop: Dictionary = drops[id]
+		if drop.room == room.scene_file_path and ChapterItems.ITEMS.has(id) and not InventoryManager.has_item(id):
+			_spawn_dropped_item(room, ChapterItems.details(id), Vector2(drop.x, drop.y))
+
+
+func _spawn_dropped_item(current_room: Node, item_to_drop: Dictionary, drop_position: Vector2) -> void:
 	var drop_node := PICKABLE_ITEM_SCENE.instantiate() as Area2D
 
 	drop_node.set("item_id", item_to_drop.get("id", ""))
@@ -164,20 +198,9 @@ func _on_drop_button_pressed() -> void:
 	if not icon_path.is_empty() and ResourceLoader.exists(icon_path):
 		sprite.texture = load(icon_path)
 
+	if item_to_drop.id == "ruler":
+		sprite.material = ChapterItems.RULER_MATERIAL
 	sprite.scale = Vector2(0.08, 0.08)
 
-	var drop_direction := 1.0
-
-	if player.global_position.x + 90.0 > float(player.get("right_limit")):
-		drop_direction = -1.0
-
-	var drop_x := clampf(
-		player.global_position.x + 90.0 * drop_direction,
-		float(player.get("left_limit")) + 30.0,
-		float(player.get("right_limit")) - 30.0
-	)
-
 	current_room.add_child(drop_node)
-	drop_node.global_position = Vector2(drop_x, player.global_position.y - 50.00)
-
-	refresh_ui()
+	drop_node.global_position = drop_position

@@ -5,7 +5,6 @@ signal option_selected(option_id: String)
 
 @onready var title_label: Label = $CenterContainer/PanelContainer/VBoxContainer/TitleLabel
 @onready var options_container: VBoxContainer = $CenterContainer/PanelContainer/VBoxContainer/OptionsContainer
-@onready var choice_window = $UILayer/ChoiceWindow
 
 func _ready() -> void:
 	hide()

@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[sub_resource type="Shader" id="cutout"]
+code = "shader_type canvas_item;
+
+void fragment() {
+	vec4 pixel = texture(TEXTURE, UV);
+	// The supplied ruler has a white matte instead of an alpha channel.
+	float white = min(pixel.r, min(pixel.g, pixel.b));
+	COLOR.a *= 1.0 - smoothstep(0.92, 0.98, white);
+}"
+
+[resource]
+shader = SubResource("cutout")

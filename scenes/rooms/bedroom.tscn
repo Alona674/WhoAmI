@@ -38,6 +38,12 @@
 [ext_resource type="Texture2D" uid="uid://g2wyjg1jcghb" path="res://art/items/bedroom/bear.png" id="teddy_texture"]
 [ext_resource type="Script" uid="uid://bshjoqphy5l4k" path="res://scripts/interaction/window_view.gd" id="window_script"]
 
+[ext_resource type="Script" path="res://scripts/interaction/writing_desk.gd" id="desk"]
+
+[ext_resource type="Script" path="res://scripts/interaction/underbed_box.gd" id="bed_box"]
+
+[ext_resource type="Texture2D" path="res://art/items/bedroom/underbed_box.png" id="box_image"]
+
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_room_floor"]
 shader = ExtResource("room_floor")
 shader_parameter/floor_edge = 709.0
@@ -92,6 +98,9 @@ size = Vector2(120, 300)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_biue8"]
 size = Vector2(1644.1338, 553.38696)
+
+[sub_resource type="RectangleShape2D" id="chapter_reach"]
+size = Vector2(58, 112)
 
 [node name="Bedroom" type="Sprite2D" unique_id=576558266]
 script = ExtResource("1_thvn2")
@@ -440,5 +449,31 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 color = Color(0, 0, 0, 1)
+
+[node name="WritingDesk" type="Area2D" parent="."]
+position = Vector2(1750, 535)
+script = ExtResource("desk")
+interaction_name = "Письменный стол"
+interaction_action = "Осмотреть"
+
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="WritingDesk"]
+shape = SubResource("chapter_reach")
+
+[node name="UnderbedBox" type="Area2D" parent="."]
+position = Vector2(1100, 620)
+script = ExtResource("bed_box")
+interaction_name = "Коробка под кроватью"
+interaction_action = "Осмотреть"
+
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="UnderbedBox"]
+shape = SubResource("chapter_reach")
+
+[node name="Sprite2D" type="Sprite2D" parent="UnderbedBox"]
+z_index = 1
+position = Vector2(0, -20)
+scale = Vector2(0.062, 0.062)
+texture = ExtResource("box_image")
 
 [editable path="Player"]

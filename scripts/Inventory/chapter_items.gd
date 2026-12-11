@@ -1,0 +1,37 @@
+class_name ChapterItems
+extends RefCounted
+
+const RULER_MATERIAL := preload("res://art/items/bedroom/ruler_cutout.tres")
+
+# Item data is also used for the wardrobe-style loot cards and dropped objects.
+const ITEMS := {
+	"family_drawing": ["Детский рисунок семьи", "Михаил нарисовал себя рядом с мамой и папой.", "bedroom"],
+	"pencil": ["Карандаш", "Красный карандаш с письменного стола.", "bedroom"],
+	"ruler": ["Линейка", "Длинная деревянная линейка с делениями.", "bedroom"],
+	"bent_fork": ["Погнутая вилка", "Зубцы погнулись, когда Михаил пытался достать коробку.", "bedroom"],
+	"toy_robot": ["Игрушечный робот", "Маленький робот из коробки под кроватью.", "bedroom"],
+	"jump_rope": ["Скакалка", "Плетёная скакалка с деревянными ручками.", "bedroom"],
+}
+
+static func details(id: String) -> Dictionary:
+	var entry: Array = ITEMS[id]
+	var path := "res://art/items/%s/%s.png" % [entry[2], id]
+	return {"id": id, "name": entry[0], "description": entry[1], "icon_path": path, "texture": load(path)}
+
+static func taken(id: String) -> bool:
+	var drops: Dictionary = GameState.flags.get("chapter_item_drops", {})
+	return GameState.get_flag("collected_" + id) or GameState.has_item(id) or drops.has(id)
+
+static func take(id: String) -> void:
+	if taken(id):
+		return
+	var item := details(id)
+	GameState.set_flag("collected_" + id)
+	InventoryManager.add_item(id, item.name, item.description, item.icon_path)
+
+static func remaining(ids: Array) -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	for id in ids:
+		if not taken(id):
+			result.append(details(id))
+	return result
