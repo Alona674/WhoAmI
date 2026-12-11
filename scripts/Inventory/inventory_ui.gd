@@ -7,6 +7,8 @@ const PICKABLE_ITEM_SCENE: PackedScene = preload("res://scenes/Item/PickableItem
 @onready var description_label: Label = $PanelContainer/MainLayout/DescriptionMargin/DescriptionLabel
 @onready var drop_button: Button = $PanelContainer/MainLayout/DropButton
 
+@onready var inspect_button: Button = $PanelContainer/MainLayout/InspectButton
+
 var selected_index: int = -1
 
 
@@ -15,6 +17,7 @@ func _ready() -> void:
 
 	get_tree().scene_changed.connect(_restore_chapter_drops)
 	InventoryManager.inventory_updated.connect(refresh_ui)
+	inspect_button.pressed.connect(_inspect_selected)
 	drop_button.pressed.connect(_on_drop_button_pressed)
 
 	drop_button.disabled = true
@@ -70,6 +73,7 @@ func refresh_ui() -> void:
 	description_label.text = "Выберите предмет, чтобы прочитать описание."
 	drop_button.disabled = true
 	selected_index = -1
+	inspect_button.hide()
 
 	var current_items = InventoryManager.items
 
@@ -86,11 +90,13 @@ func _create_item_card(item: Dictionary, index: int) -> void:
 	card.focus_mode = Control.FOCUS_NONE
 
 	var layout := VBoxContainer.new()
+	layout.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layout.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	layout.add_theme_constant_override("separation", 5)
 	card.add_child(layout)
 
 	var icon := TextureRect.new()
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	icon.custom_minimum_size = Vector2(130, 125)
 	icon.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -130,6 +136,14 @@ func _on_item_card_pressed(index: int) -> void:
 	if index >= 0 and index < current_items.size():
 		description_label.text = current_items[index]["description"]
 		drop_button.disabled = false
+		inspect_button.visible = current_items[index].id == "secret_box"
+
+
+func _inspect_selected() -> void:
+	if selected_index < 0:
+		return
+	if InventoryManager.items[selected_index].id == "secret_box":
+		add_child(preload("res://scripts/UI/secret_box_view.gd").new())
 
 
 func _on_item_card_gui_input(event: InputEvent, index: int) -> void:

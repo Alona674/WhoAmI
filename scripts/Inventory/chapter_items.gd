@@ -5,6 +5,8 @@ const RULER_MATERIAL := preload("res://art/items/bedroom/ruler_cutout.tres")
 
 # Item data is also used for the wardrobe-style loot cards and dropped objects.
 const ITEMS := {
+	"secret_box": ["Секретная шкатулка", "На крышке девять поворотных фрагментов.", "bedroom"],
+	"medallion": ["Медальон", "Медальон из тайника в шкатулке.", "bedroom"],
 	"family_drawing": ["Детский рисунок семьи", "Михаил нарисовал себя рядом с мамой и папой.", "bedroom"],
 	"pencil": ["Карандаш", "Красный карандаш с письменного стола.", "bedroom"],
 	"ruler": ["Линейка", "Длинная деревянная линейка с делениями.", "bedroom"],

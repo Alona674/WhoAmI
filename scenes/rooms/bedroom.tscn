@@ -44,6 +44,10 @@
 
 [ext_resource type="Texture2D" path="res://art/items/bedroom/underbed_box.png" id="box_image"]
 
+[ext_resource type="Script" path="res://scripts/interaction/chapter_pickup.gd" id="chapter_pickup"]
+
+[ext_resource type="Texture2D" path="res://art/items/bedroom/secret_box.png" id="secret_box_image"]
+
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_room_floor"]
 shader = ExtResource("room_floor")
 shader_parameter/floor_edge = 709.0
@@ -475,5 +479,21 @@ z_index = 1
 position = Vector2(0, -20)
 scale = Vector2(0.062, 0.062)
 texture = ExtResource("box_image")
+
+[node name="SecretBox" type="Area2D" parent="."]
+position = Vector2(1425, 525)
+script = ExtResource("chapter_pickup")
+interaction_name = "Секретная шкатулка"
+interaction_action = "Взять"
+item_id = "secret_box"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="SecretBox"]
+shape = SubResource("chapter_reach")
+
+[node name="Sprite2D" type="Sprite2D" parent="SecretBox"]
+z_index = 1
+position = Vector2(0, -66)
+scale = Vector2(0.049, 0.049)
+texture = ExtResource("secret_box_image")
 
 [editable path="Player"]

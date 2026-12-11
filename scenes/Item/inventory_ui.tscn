@@ -65,6 +65,14 @@ theme_override_constants/h_separation = 12
 theme_override_constants/v_separation = 12
 columns = 4
 
+[node name="InspectButton" type="Button" parent="PanelContainer/MainLayout"]
+visible = false
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_fonts/font = ExtResource("2_3yx1j")
+theme_override_font_sizes/font_size = 20
+text = "Осмотреть"
+
 [node name="DropButton" type="Button" parent="PanelContainer/MainLayout" unique_id=21559982]
 custom_minimum_size = Vector2(200, 45)
 layout_mode = 2
