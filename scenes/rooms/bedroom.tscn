@@ -131,6 +131,12 @@ position = Vector2(41.84607, 332.97803)
 scale = Vector2(1, 0.99999994)
 shape = SubResource("RectangleShape2D_b2v72")
 
+[node name="bear" type="Sprite2D" parent="Teddy" unique_id=1795360650]
+z_index = 1
+position = Vector2(38.323853, 326.19025)
+scale = Vector2(0.09075201, 0.09988106)
+texture = ExtResource("teddy_texture")
+
 [node name="DialogueManager" parent="." unique_id=1465301247 instance=ExtResource("6_u2o5o")]
 script = ExtResource("7_v47ap")
 
@@ -217,6 +223,7 @@ horizontal_alignment = 1
 visible = false
 
 [node name="TutorialOverlay" type="Control" parent="UILayer" unique_id=762446194]
+visible = false
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -388,12 +395,6 @@ centered = false
 position = Vector2(208.81407, 593.2917)
 scale = Vector2(0.09069059, 0.08878832)
 texture = ExtResource("bag_texture")
-
-[node name="bear" type="Sprite2D" parent="." unique_id=1795360650]
-z_index = 1
-position = Vector2(948.375, 468.5625)
-scale = Vector2(0.06763566, 0.06983185)
-texture = ExtResource("teddy_texture")
 
 [node name="beg2" type="Sprite2D" parent="." unique_id=1784082708]
 position = Vector2(211, 590)

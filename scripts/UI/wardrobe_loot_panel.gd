@@ -52,6 +52,7 @@ func open_container(items: Array[Dictionary]) -> void:
 		)
 
 		card.item_selected.connect(_on_item_selected)
+		card.item_double_clicked.connect(_on_item_double_clicked)
 
 	_update_empty_state()
 	show()
@@ -140,12 +141,10 @@ func _input(event: InputEvent) -> void:
 	if not visible or event.is_echo():
 		return
 
-	if event.is_action_pressed("interact"):
-		if not selected_item_id.is_empty():
-			_on_item_double_clicked(selected_item_id)
-		
+	if event.is_action_pressed("interact") or event.is_action_pressed("ui_cancel"):
+		close_panel()
 		get_viewport().set_input_as_handled()
 
-	elif event.is_action_pressed("ui_cancel"):
-		close_panel()
+	elif event is InputEventKey and event.pressed and event.keycode == KEY_R:
+		_on_take_all_pressed()
 		get_viewport().set_input_as_handled()

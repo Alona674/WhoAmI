@@ -17,7 +17,7 @@ var intro_pages: Array[String] = [
 
 
 func _ready() -> void:
-	continue_hint.text = "Нажмите ПРОБЕЛ, чтобы продолжить"
+	continue_hint.text = "Нажмите  E, чтобы продолжить"
 	story_text.modulate.a = 1.0
 	continue_hint.modulate.a = 1.0
 	fade.modulate.a = 0.0
@@ -29,7 +29,7 @@ func _show_page() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not event.is_action_pressed("ui_accept"):
+	if not event.is_action_pressed("interact"):
 		return
 
 	if transitioning:
