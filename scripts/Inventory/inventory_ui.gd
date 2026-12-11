@@ -136,14 +136,23 @@ func _on_item_card_pressed(index: int) -> void:
 	if index >= 0 and index < current_items.size():
 		description_label.text = current_items[index]["description"]
 		drop_button.disabled = false
-		inspect_button.visible = current_items[index].id == "secret_box"
+		inspect_button.visible = current_items[index].id in ["secret_box", "photo_album"]
 
 
 func _inspect_selected() -> void:
 	if selected_index < 0:
 		return
-	if InventoryManager.items[selected_index].id == "secret_box":
-		add_child(preload("res://scripts/UI/secret_box_view.gd").new())
+	var view: ChapterView
+	match InventoryManager.items[selected_index].id:
+		"secret_box":
+			view = preload("res://scripts/UI/secret_box_view.gd").new()
+		"photo_album":
+			view = preload("res://scripts/UI/photo_album.gd").new()
+		_:
+			return
+	$PanelContainer.hide()
+	view.closed.connect($PanelContainer.show, CONNECT_ONE_SHOT)
+	add_child(view)
 
 
 func _on_item_card_gui_input(event: InputEvent, index: int) -> void:
