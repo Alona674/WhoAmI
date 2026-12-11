@@ -31,6 +31,8 @@
 [ext_resource type="Texture2D" uid="uid://xgju101jsg3s" path="res://art/items/kitchen/sugar.png" id="21_4a0ue"]
 [ext_resource type="PackedScene" path="res://scenes/characters/svetik.tscn" id="svetik_companion"]
 
+[ext_resource type="Script" path="res://scripts/interaction/dish_cabinet.gd" id="dish_cabinet"]
+
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_room_floor"]
 shader = ExtResource("room_floor")
 shader_parameter/floor_edge = 620.0
@@ -106,6 +108,9 @@ size = Vector2(301.25, 707)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_nsrbe"]
 size = Vector2(98, 110)
+
+[sub_resource type="RectangleShape2D" id="chapter_reach"]
+size = Vector2(58, 112)
 
 [node name="Kitchen" type="Sprite2D" unique_id=120705359]
 script = ExtResource("1_kitchen")
@@ -345,6 +350,17 @@ debug_color = Color(0.49090707, 0.5845276, 0, 0.41960785)
 position = Vector2(1294, 503)
 shape = SubResource("RectangleShape2D_nsrbe")
 debug_color = Color(0.8549829, 0.00078722654, 0.8893967, 0.41960785)
+
+[node name="DishCabinet" type="Area2D" parent="."]
+position = Vector2(743, 510)
+script = ExtResource("dish_cabinet")
+interaction_name = "Шкаф с посудой"
+interaction_action = "Открыть"
+cabinet_title = "Шкаф с посудой"
+door_rect = Rect2(662, 446, 186, 98)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="DishCabinet"]
+shape = SubResource("chapter_reach")
 
 [editable path="Player"]
 [editable path="DialogueManager"]
