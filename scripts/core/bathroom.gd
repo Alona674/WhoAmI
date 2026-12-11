@@ -61,12 +61,14 @@ func say(speaker: String, words: String) -> void:
 func play_mirror_scene() -> void:
 	busy = true
 	await say("Михаил", "Ух ты, я как всегда выгляжу круто!")
-	$MirrorGlass/Reflection.material.set_shader_parameter("blood", true)
+	$MirrorGlass/Reflection.hide()
+	$MirrorGlass/BloodyPortrait.show()
 	$Svetik.begin_scripted_scene(Vector2(1515, 330))
 	await say("Светик", "А так?")
 	await say("Михаил", "Аааа, убери!!!")
 	await say("Светик", "А мне кажется тебе так больше идёт.")
-	$MirrorGlass/Reflection.material.set_shader_parameter("blood", false)
+	$MirrorGlass/Reflection.show()
+	$MirrorGlass/BloodyPortrait.hide()
 	await say("Михаил", "Фух, вроде всё на месте, я опять красавчик.")
 	$Svetik.end_scripted_scene()
 	GameState.set_flag("bathroom_mirror_completed")
