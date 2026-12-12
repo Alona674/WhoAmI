@@ -1,7 +1,6 @@
 [gd_scene format=3 uid="uid://cdoxcy5lujkgc"]
 
 [ext_resource type="Script" uid="uid://by74u50nabq3q" path="res://scripts/Inventory/inventory_ui.gd" id="1_ylgii"]
-[ext_resource type="FontFile" uid="uid://c6nq3oblim1n3" path="res://assets/fonts/21063.otf" id="2_3yx1j"]
 
 [node name="InventoryUI" type="CanvasLayer" unique_id=219274552]
 process_mode = 3
@@ -27,7 +26,6 @@ layout_mode = 2
 
 [node name="TitleLabel" type="Label" parent="PanelContainer/MainLayout" unique_id=308351034]
 layout_mode = 2
-theme_override_fonts/font = ExtResource("2_3yx1j")
 theme_override_font_sizes/font_size = 30
 text = "ИНВЕНТАРЬ"
 horizontal_alignment = 1
@@ -40,7 +38,6 @@ theme_override_constants/margin_right = 2
 
 [node name="DescriptionLabel" type="Label" parent="PanelContainer/MainLayout/DescriptionMargin" unique_id=1155790115]
 layout_mode = 2
-theme_override_fonts/font = ExtResource("2_3yx1j")
 theme_override_font_sizes/font_size = 20
 autowrap_mode = 2
 
@@ -69,7 +66,6 @@ columns = 4
 visible = false
 layout_mode = 2
 size_flags_horizontal = 4
-theme_override_fonts/font = ExtResource("2_3yx1j")
 theme_override_font_sizes/font_size = 20
 text = "Осмотреть"
 
@@ -77,6 +73,5 @@ text = "Осмотреть"
 custom_minimum_size = Vector2(200, 45)
 layout_mode = 2
 size_flags_horizontal = 4
-theme_override_fonts/font = ExtResource("2_3yx1j")
 theme_override_font_sizes/font_size = 20
 text = "Выбросить"

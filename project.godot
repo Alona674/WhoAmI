@@ -17,7 +17,7 @@ config/icon="res://icon.svg"
 
 [autoload]
 
-GameState="*uid://do6pa0ga3617e"
+GameState="*res://scripts/core/game_state.gd"
 InventoryManager="*res://scripts/Inventory/inventory_manager.gd"
 SvetikWorld="*res://scripts/core/svetik_world.gd"
 SvetikClient="*res://scripts/core/svetik_client.gd"

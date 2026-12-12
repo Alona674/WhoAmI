@@ -15,6 +15,11 @@ var selected_index: int = -1
 func _ready() -> void:
 	hide()
 
+	# The editor instantiates this autoload before importing fonts on a fresh checkout.
+	var theme := Theme.new()
+	theme.default_font = load("res://assets/fonts/21063.otf")
+	$PanelContainer.theme = theme
+
 	get_tree().scene_changed.connect(_restore_chapter_drops)
 	InventoryManager.inventory_updated.connect(refresh_ui)
 	inspect_button.pressed.connect(_inspect_selected)
@@ -112,8 +117,6 @@ func _create_item_card(item: Dictionary, index: int) -> void:
 	layout.add_child(icon)
 
 	var item_label := Label.new()
-	var inventory_font = load("res://assets/fonts/21063.otf")
-	item_label.add_theme_font_override("font", inventory_font)
 	item_label.text = str(item.get("name", "Предмет"))
 	item_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	item_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -145,9 +148,9 @@ func _inspect_selected() -> void:
 	var view: ChapterView
 	match InventoryManager.items[selected_index].id:
 		"secret_box":
-			view = preload("res://scripts/UI/secret_box_view.gd").new()
+			view = load("res://scripts/UI/secret_box_view.gd").new()
 		"photo_album":
-			view = preload("res://scripts/UI/photo_album.gd").new()
+			view = load("res://scripts/UI/photo_album.gd").new()
 		_:
 			return
 	$PanelContainer.hide()
