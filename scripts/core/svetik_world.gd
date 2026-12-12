@@ -76,8 +76,8 @@ func restore_room(scene_root: Node) -> void:
 func _restore_room_deferred(scene_root: Node) -> void:
 	if not is_instance_valid(scene_root):
 		return
-	_set_brightness(brightness, scene_root)
-	_rotate_screen(screen_rotation_degrees)
+	_set_brightness(GameState.svetik_brightness, scene_root)
+	_rotate_screen(GameState.svetik_screen_rotation_degrees)
 	var room := str(scene_root.name)
 	var saved_positions: Dictionary = GameState.world_object_positions
 	var broken: Array = GameState.broken_world_objects

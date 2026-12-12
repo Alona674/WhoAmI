@@ -9,7 +9,7 @@ func _ready() -> void:
 func _update_box() -> void:
 	if GameState.get_flag("underbed_box_retrieved"):
 		interaction_action = "Открыть"
-		sprite.position = Vector2(0, 2)
+		sprite.position = Vector2(0, 39)
 		sprite.scale = Vector2.ONE * 0.10
 
 func interact() -> void:

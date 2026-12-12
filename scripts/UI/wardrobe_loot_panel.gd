@@ -32,7 +32,7 @@ func open_container(items: Array[Dictionary]) -> void:
 		if contents.size() >= MAX_ITEMS:
 			break
 
-		if not GameState.get_flag("collected_" + str(item.id)):
+		if not ChapterItems.taken(item.id):
 			contents.append(item)
 
 	for item in contents:

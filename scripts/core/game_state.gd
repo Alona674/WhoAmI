@@ -66,19 +66,22 @@ func remove_item(item_id: String) -> void:
 		inventory_updated.emit()
 
 
-func save_game() -> bool:
+func has_save() -> bool:
+	return FileAccess.file_exists(SAVE_PATH)
+
+
+func can_save() -> bool:
 	var player = get_tree().get_first_node_in_group("player")
+	var room := get_tree().current_scene
+	# A cutscene can consume an item before marking the quest complete.
+	return room != null and player != null and player.can_move and not room.get("busy")
 
-	if player == null:
-		push_warning("Не удалось сохранить игру: Player не найден.")
+
+func save_game() -> bool:
+	if not can_save():
 		return false
-
-	var current_scene = get_tree().current_scene
-
-	if current_scene == null:
-		push_warning("Не удалось сохранить игру: текущая сцена не найдена.")
-		return false
-
+	var player = get_tree().get_first_node_in_group("player")
+	var current_scene := get_tree().current_scene
 	var save_data: Dictionary = {
 		"diary_svetik_intro_seen": diary_svetik_intro_seen,
 		"svetik_has_appeared": svetik_has_appeared,
@@ -101,60 +104,117 @@ func save_game() -> bool:
 		"svetik_screen_rotation_degrees": svetik_screen_rotation_degrees,
 	}
 
-	var file = FileAccess.open(SAVE_PATH, FileAccess.WRITE)
-
+	# Keep the previous slot intact until the whole file is written.
+	var temporary := SAVE_PATH + ".tmp"
+	var file := FileAccess.open(temporary, FileAccess.WRITE)
 	if file == null:
-		push_warning("Не удалось открыть файл сохранения.")
 		return false
-
-	file.store_string(JSON.stringify(save_data))
+	var written := file.store_string(JSON.stringify(save_data))
+	file.flush()
+	var error := file.get_error()
 	file.close()
-
-	return true
+	if written and error == OK and DirAccess.rename_absolute(temporary, SAVE_PATH) == OK:
+		return true
+	DirAccess.remove_absolute(temporary)
+	return false
 
 
 func load_game() -> bool:
-	if not FileAccess.file_exists(SAVE_PATH):
-		push_warning("Файл сохранения не найден.")
+	if not has_save():
 		return false
-
-	var file = FileAccess.open(SAVE_PATH, FileAccess.READ)
-
-	if file == null:
-		push_warning("Не удалось открыть файл сохранения.")
+	var json := JSON.new()
+	if json.parse(FileAccess.get_file_as_string(SAVE_PATH)) != OK or not json.data is Dictionary:
 		return false
-
-	var json_text = file.get_as_text()
-	file.close()
-
-	var json = JSON.new()
-	var error = json.parse(json_text)
-
-	if error != OK:
-		push_warning("Не удалось прочитать файл сохранения.")
+	var data: Dictionary = json.data
+	if not _valid_save(data):
 		return false
-
-	var save_data = json.data
-
-	if not save_data is Dictionary:
-		push_warning("Файл сохранения имеет неверный формат.")
+	# Godot adds the new scene at the end of the frame. Apply the snapshot
+	# only after the scene change succeeds, before the next player's _ready.
+	if get_tree().change_scene_to_file(data.scene) != OK:
 		return false
+	_apply_progress(data)
+	get_tree().paused = false
+	return true
 
-	var scene_path: String = save_data.get("scene", "")
 
-	if scene_path == "" or not ResourceLoader.exists(scene_path):
-		push_warning("Сохранённая сцена не найдена.")
+func _valid_save(data: Dictionary) -> bool:
+	var path = data.get("scene")
+	if not path is String or path.get_base_dir() != "res://scenes/rooms":
 		return false
+	if not ResourceLoader.exists(path, "PackedScene") or path.ends_with("/diary.tscn"):
+		return false
+	for key in ["flags", "inventory_details", "world_object_positions"]:
+		if not data.get(key, {}) is Dictionary:
+			return false
+	for key in ["inventory", "broken_world_objects", "stolen_world_objects"]:
+		var ids = data.get(key, [])
+		if not ids is Array or not ids.all(func(id): return id is String):
+			return false
+	for key in ["player_position_x", "player_position_y", "svetik_brightness", "svetik_screen_rotation_degrees"]:
+		var number = data.get(key, 0)
+		if typeof(number) not in [TYPE_INT, TYPE_FLOAT] or not is_finite(number):
+			return false
+	for key in ["bedroom_intro_completed", "svetik_has_appeared", "diary_svetik_intro_seen"]:
+		if not data.get(key, false) is bool:
+			return false
+	for key in ["inventory_details", "world_object_positions"]:
+		for entry in data.get(key, {}).values():
+			if not entry is Dictionary:
+				return false
+	return _valid_chapter_flags(data.get("flags", {}))
 
+
+func _valid_chapter_flags(saved_flags: Dictionary) -> bool:
+	if not _integer_in_range(saved_flags.get("corridor_middle_pulls", 0), 0, 5):
+		return false
+	var drops = saved_flags.get("chapter_item_drops", {})
+	if not drops is Dictionary:
+		return false
+	for drop in drops.values():
+		if not drop is Dictionary or not drop.get("room") is String:
+			return false
+		for coord in ["x", "y"]:
+			if typeof(drop.get(coord)) not in [TYPE_INT, TYPE_FLOAT] or not is_finite(drop[coord]):
+				return false
+	if not saved_flags.has("secret_box_board"):
+		return true
+	var board = saved_flags.secret_box_board
+	if not board is Dictionary:
+		return false
+	var order = board.get("order")
+	var turns = board.get("turns")
+	if not order is Array or not turns is Array or order.size() != 9 or turns.size() != 9:
+		return false
+	# JSON decodes numbers as floats, including the tile IDs.
+	var seen: Array[int] = []
+	for digit in order:
+		if not _integer_in_range(digit, 1, 9):
+			return false
+		if seen.has(int(digit)):
+			return false
+		seen.append(int(digit))
+	for turn in turns:
+		if not _integer_in_range(turn, 0, 3):
+			return false
+	return true
+
+
+func _integer_in_range(value: Variant, low: int, high: int) -> bool:
+	return typeof(value) in [TYPE_INT, TYPE_FLOAT] and value >= low and value <= high and value == floor(value)
+
+
+func reset_progress() -> void:
+	_apply_progress({})
+
+
+func _apply_progress(save_data: Dictionary) -> void:
 	# Восстанавливаем сюжетные данные
 	flags = save_data.get("flags", {})
 
 	inventory.clear()
 	for item in save_data.get("inventory", []):
 		inventory.append(str(item))
-	var saved_details = save_data.get("inventory_details", {})
-	inventory_details = saved_details if saved_details is Dictionary else {}
-	inventory_updated.emit()
+	inventory_details = save_data.get("inventory_details", {})
 
 	bedroom_intro_completed = save_data.get(
 		"bedroom_intro_completed", false
@@ -170,23 +230,15 @@ func load_game() -> bool:
 	svetik_screen_rotation_degrees = float(save_data.get("svetik_screen_rotation_degrees", 0.0))
 
 	# Запоминаем комнату и позицию игрока
-	saved_scene = scene_path
+	saved_scene = save_data.get("scene", "")
 	saved_player_position = Vector2(
 		float(save_data.get("player_position_x", 0.0)),
 		float(save_data.get("player_position_y", 0.0))
 	)
-	has_pending_player_position = true
-
-	# При загрузке сохранения обычный переход не нужен
+	has_pending_player_position = not saved_scene.is_empty()
 	next_spawn_point = ""
+	intro_fade_pending = false
 
-	var error_code = get_tree().change_scene_to_file(scene_path)
-
-	if error_code != OK:
-		has_pending_player_position = false
-		push_warning("Не удалось открыть сохранённую сцену.")
-		return false
-		
 	# Saves from before the diary used the bedroom intro as the greeting flag.
 	svetik_has_appeared = save_data.get("svetik_has_appeared", bedroom_intro_completed)
 	
@@ -194,8 +246,7 @@ func load_game() -> bool:
 		"diary_svetik_intro_seen", false
 	)
 	_load_diary_content(save_data.get("diary", {}))
-
-	return true
+	inventory_updated.emit()
 
 
 func _load_diary_content(value: Variant) -> void:

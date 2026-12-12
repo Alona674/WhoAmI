@@ -190,7 +190,7 @@ func _on_drop_button_pressed() -> void:
 
 	var drop_position := Vector2(drop_x, player.global_position.y - 50.0)
 	var id: String = item_to_drop.id
-	if ChapterItems.ITEMS.has(id):
+	if ChapterItems.ITEMS.has(id) or InventoryManager.KNOWN_ITEMS.has(id):
 		var drops: Dictionary = GameState.flags.get("chapter_item_drops", {})
 		drops[id] = {"room": current_room.scene_file_path, "x": drop_position.x, "y": drop_position.y}
 		GameState.flags["chapter_item_drops"] = drops
@@ -203,14 +203,24 @@ func _restore_chapter_drops() -> void:
 	var drops: Dictionary = GameState.flags.get("chapter_item_drops", {})
 	for id in drops:
 		var drop: Dictionary = drops[id]
-		if drop.room == room.scene_file_path and ChapterItems.ITEMS.has(id) and not InventoryManager.has_item(id):
-			_spawn_dropped_item(room, ChapterItems.details(id), Vector2(drop.x, drop.y))
+		if drop.room != room.scene_file_path or InventoryManager.has_item(id):
+			continue
+		var item: Dictionary
+		if ChapterItems.ITEMS.has(id):
+			item = ChapterItems.details(id)
+		elif InventoryManager.KNOWN_ITEMS.has(id):
+			item = InventoryManager.KNOWN_ITEMS[id].duplicate()
+			item["id"] = id
+		else:
+			continue
+		_spawn_dropped_item(room, item, Vector2(drop.x, drop.y))
 
 
 func _spawn_dropped_item(current_room: Node, item_to_drop: Dictionary, drop_position: Vector2) -> void:
 	var drop_node := PICKABLE_ITEM_SCENE.instantiate() as Area2D
 
 	drop_node.set("item_id", item_to_drop.get("id", ""))
+	drop_node.set("interaction_name", item_to_drop.name)
 	drop_node.set("item_name", item_to_drop.get("name", "Предмет"))
 	drop_node.set("item_description", item_to_drop.get("description", ""))
 	drop_node.set("icon_path", item_to_drop.get("icon_path", ""))

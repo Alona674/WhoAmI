@@ -241,7 +241,7 @@ shape = SubResource("chapter_reach")
 
 [node name="Sprite2D" type="Sprite2D" parent="Soap"]
 z_index = 1
-position = Vector2(0, -130)
+position = Vector2(0, -141)
 scale = Vector2(0.023, 0.023)
 texture = ExtResource("soap")
 
@@ -257,7 +257,7 @@ shape = SubResource("chapter_reach")
 
 [node name="Sprite2D" type="Sprite2D" parent="Toothbrush"]
 z_index = 1
-position = Vector2(0, -135)
+position = Vector2(0, -141)
 scale = Vector2(0.028, 0.028)
 texture = ExtResource("toothbrush")
 

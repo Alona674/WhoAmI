@@ -465,7 +465,7 @@ interaction_action = "Осмотреть"
 shape = SubResource("chapter_reach")
 
 [node name="UnderbedBox" type="Area2D" parent="."]
-position = Vector2(1100, 620)
+position = Vector2(1145, 620)
 script = ExtResource("bed_box")
 interaction_name = "Коробка под кроватью"
 interaction_action = "Осмотреть"
@@ -476,8 +476,8 @@ shape = SubResource("chapter_reach")
 
 [node name="Sprite2D" type="Sprite2D" parent="UnderbedBox"]
 z_index = 1
-position = Vector2(0, -20)
-scale = Vector2(0.062, 0.062)
+position = Vector2(0, 3)
+scale = Vector2(0.056, 0.056)
 texture = ExtResource("box_image")
 
 [node name="SecretBox" type="Area2D" parent="."]

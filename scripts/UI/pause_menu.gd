@@ -1,6 +1,16 @@
 extends Control
 
 
+func _ready() -> void:
+	# The room may already have a choice window open when the game is paused.
+	visibility_changed.connect(_on_visibility_changed)
+
+
+func _on_visibility_changed() -> void:
+	if is_visible_in_tree():
+		move_to_front()
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if visible and event.is_action_pressed("ui_cancel") and not event.is_echo():
 		get_tree().paused = false
@@ -12,14 +22,22 @@ func _on_continue_button_pressed() -> void:
 	get_tree().paused = false
 	hide()
 
+
 func _on_save_button_pressed() -> void:
 	var save_menu = load("res://scenes/ui/savedzone.tscn").instantiate()
-	add_child(save_menu)
+	_show_submenu(save_menu)
 
 
 func _on_load_button_pressed() -> void:
 	var load_menu = load("res://scenes/ui/loadzone.tscn").instantiate()
-	add_child(load_menu)
+	_show_submenu(load_menu)
+
+
+func _show_submenu(menu: Control) -> void:
+	$VBoxContainer.hide()
+	menu.tree_exiting.connect($VBoxContainer.show, CONNECT_ONE_SHOT)
+	add_child(menu)
+	menu.get_node("Center/Actions/back_button").grab_focus()
 
 
 func _on_main_menu_button_pressed() -> void:
