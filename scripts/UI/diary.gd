@@ -87,7 +87,9 @@ func open_diary() -> void:
 	_update_pages()
 
 	if GameState.svetik_has_appeared and not GameState.diary_svetik_intro_seen:
-		await play_svetik_page_scene()
+		var room := get_tree().current_scene
+		if not room.has_method("can_talk_to_svetik") or room.can_talk_to_svetik():
+			await play_svetik_page_scene()
 
 
 func _is_editing_text() -> bool:

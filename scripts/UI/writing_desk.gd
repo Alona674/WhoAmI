@@ -23,6 +23,13 @@ func _ready() -> void:
 		ruler.material = ChapterItems.RULER_MATERIAL
 		hotspot("Линейка", rect, _take.bind("ruler")).name = "Ruler"
 
+func _input(event: InputEvent) -> void:
+	if is_visible_in_tree() and not event.is_echo() and event.is_action_pressed("interact"):
+		get_viewport().set_input_as_handled()
+		close_view()
+		return
+	super(event)
+
 func _refresh_surface() -> void:
 	surface.set_shader_parameter("paper_taken", ChapterItems.taken("family_drawing"))
 	surface.set_shader_parameter("pencil_taken", ChapterItems.taken("pencil"))
@@ -45,7 +52,14 @@ func _drawing_pressed() -> void:
 	if not GameState.get_flag("family_drawing_read"):
 		hide()
 		get_tree().paused = false
-		var dialogue = get_tree().current_scene.get_node("DialogueManager")
+		var room := get_tree().current_scene
+		if not room.can_talk_to_svetik():
+			# Leave the drawing here for the original conversation after the greeting.
+			await room.say("Михаил", "Это я, мама и папа.")
+			get_tree().paused = true
+			show()
+			return
+		var dialogue = room.get_node("DialogueManager")
 		for line in [["Светик", "А почему ты нарисовал себя таким маленьким?"], ["Михаил", "Потому что я и есть маленький!"], ["Светик", "А-а. Ну да. Наверное"]]:
 			dialogue.show_dialogue(line[0], line[1])
 			await dialogue.dialogue_closed
