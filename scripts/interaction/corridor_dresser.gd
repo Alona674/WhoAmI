@@ -5,31 +5,26 @@ const PULL_LINES := [
 	"Ещё разок... Ну пожалуйста!", "О! Получилось! Вот это я понимаю!"
 ]
 const DRAWER_OPTIONS := [
-	{"id": "top", "text": "Верхний ящик"},
-	{"id": "middle", "text": "Средний ящик"},
-	{"id": "bottom", "text": "Нижний ящик"}
+	{"id": "top", "text": "Верхний ящик комода"},
+	{"id": "middle", "text": "Средний ящик комода"},
+	{"id": "bottom", "text": "Нижний ящик комода"}
 ]
 @export var second_dresser := false
 @onready var panel = get_parent().get_node("UILayer/ContainerPanel")
 @onready var dialogue = get_parent().get_node("DialogueManager")
-@onready var face: Sprite2D = get_node_or_null("MiddleDrawer/Front")
-
-func _ready() -> void:
-	if face != null:
-		face.position.y = 14.0 if _attempts() >= 5 else 0.0
 
 func _attempts() -> int:
 	return int(GameState.flags.get("corridor_middle_pulls", 0))
 
 func interact() -> void:
 	if second_dresser:
-		_loot("Верхний ящик второго комода", ["red_drawer_key"])
+		_loot("Верхний ящик комода", ["red_drawer_key"])
 		return
 	var options: Array[Dictionary] = []
 	options.assign(DRAWER_OPTIONS)
 	match await ChapterChoice.choose(self, interaction_name, options):
 		"top":
-			_loot("Верхний ящик первого комода", ["old_button", "paperclip"])
+			_loot("Верхний ящик комода", ["old_button", "paperclip"])
 		"middle":
 			await _pull_middle()
 		"bottom":
@@ -42,15 +37,11 @@ func _pull_middle() -> void:
 	var attempts := _attempts()
 	if attempts < PULL_LINES.size():
 		GameState.flags["corridor_middle_pulls"] = attempts + 1
-		var pull := create_tween()
-		pull.tween_property(face, "position:y", 14.0 if attempts == 4 else 6.0, 0.12)
-		if attempts < 4:
-			pull.tween_property(face, "position:y", 0.0, 0.20)
 		dialogue.show_dialogue("Михаил", PULL_LINES[attempts])
 		await dialogue.dialogue_closed
-		if attempts < 4:
+		if attempts + 1 < PULL_LINES.size():
 			return
-	_loot("Средний ящик первого комода", ["rubber_band", "toy_car"])
+	_loot("Средний ящик комода", ["rubber_band", "toy_car"])
 
 func _open_bottom() -> void:
 	if not GameState.get_flag("corridor_bottom_unlocked"):
@@ -66,4 +57,4 @@ func _open_bottom() -> void:
 				return
 			_:
 				return
-	_loot("Нижний ящик первого комода", ["photo_album"])
+	_loot("Нижний ящик комода", ["photo_album"])

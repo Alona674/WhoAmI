@@ -89,10 +89,7 @@ func interact_item(item_id: String) -> void:
 
 		"chest":
 			if GameState.get_flag("kitchen_key_taken"):
-				dialogue_manager.show_dialogue(
-					"Михаил",
-					"Хлебница пуста."
-				)
+				$UILayer/ContainerPanel.open_container("Хлебница", [])
 				return
 
 			busy = true

@@ -197,7 +197,7 @@ position = Vector2(1229.1936, 630)
 position = Vector2(700.4675, 230.96794)
 scale = Vector2(0.74516, 0.74516)
 script = ExtResource("4_jf14u")
-interaction_name = "Гостинная"
+interaction_name = "Гостиная"
 dialogue_text = "Пока заперто."
 
 [node name="halldoor_collision" type="CollisionShape2D" parent="HallDoor" unique_id=2088473966]
@@ -254,29 +254,17 @@ script = ExtResource("container")
 [node name="FirstDresser" type="Area2D" parent="."]
 position = Vector2(1450, 545)
 script = ExtResource("dresser")
-interaction_name = "Первый комод"
+interaction_name = "Комод"
 interaction_action = "Выбрать ящик"
 
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="FirstDresser"]
 shape = SubResource("chapter_reach")
 
-[node name="MiddleDrawer" type="Polygon2D" parent="FirstDresser"]
-position = Vector2(-42, -15.75)
-scale = Vector2(1, 1.0801105)
-polygon = PackedVector2Array(0, 0, 88, 0, 88, 36, 0, 36)
-color = Color(0.14, 0.08, 0.035, 1)
-
-[node name="Front" type="Sprite2D" parent="FirstDresser/MiddleDrawer"]
-texture = ExtResource("1_l4eda")
-region_enabled = true
-centered = false
-region_rect = Rect2(1408, 490, 88, 36)
-
 [node name="SecondDresser" type="Area2D" parent="."]
 position = Vector2(2008, 545)
 script = ExtResource("dresser")
-interaction_name = "Верхний ящик второго комода"
+interaction_name = "Верхний ящик комода"
 interaction_action = "Открыть"
 second_dresser = true
 

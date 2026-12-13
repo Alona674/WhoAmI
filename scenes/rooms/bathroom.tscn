@@ -29,12 +29,6 @@
 [ext_resource type="Shader" uid="uid://b75gx3h2ff0cv" path="res://scripts/effects/room_floor.gdshader" id="room_floor"]
 [ext_resource type="PackedScene" path="res://scenes/characters/svetik.tscn" id="svetik"]
 
-[ext_resource type="Script" path="res://scripts/interaction/chapter_pickup.gd" id="chapter_pickup"]
-
-[ext_resource type="Texture2D" path="res://art/items/bathroom/soap.png" id="soap"]
-
-[ext_resource type="Texture2D" path="res://art/items/bathroom/toothbrush.png" id="toothbrush"]
-
 [ext_resource type="Texture2D" path="res://art/items/bathroom/bloody_portrait.png" id="bloody_portrait"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_room_floor"]
@@ -82,9 +76,6 @@ size = Vector2(130, 340)
 
 [sub_resource type="RectangleShape2D" id="item_shape"]
 size = Vector2(32, 80)
-
-[sub_resource type="RectangleShape2D" id="chapter_reach"]
-size = Vector2(58, 112)
 
 [node name="Bathroom" type="Node2D" unique_id=1041114891]
 script = ExtResource("1_room")
@@ -200,6 +191,7 @@ position = Vector2(1515, 330)
 position = Vector2(790, 590)
 script = ExtResource("cabinet")
 cabinet_title = "Тумбочка рядом с ванной"
+item_ids = Array[String](["soap", "toothbrush"])
 interaction_name = "Тумбочка"
 interaction_action = "Открыть"
 
@@ -228,37 +220,5 @@ texture = ExtResource("27_xv5l2")
 position = Vector2(464, 355.00003)
 scale = Vector2(0.053524043, 0.033889268)
 texture = ExtResource("28_mej02")
-
-[node name="Soap" type="Area2D" parent="."]
-position = Vector2(1339, 555)
-script = ExtResource("chapter_pickup")
-interaction_name = "Мыло"
-interaction_action = "Взять"
-item_id = "soap"
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Soap"]
-shape = SubResource("chapter_reach")
-
-[node name="Sprite2D" type="Sprite2D" parent="Soap"]
-z_index = 1
-position = Vector2(0, -141)
-scale = Vector2(0.023, 0.023)
-texture = ExtResource("soap")
-
-[node name="Toothbrush" type="Area2D" parent="."]
-position = Vector2(1478, 555)
-script = ExtResource("chapter_pickup")
-interaction_name = "Зубная щётка"
-interaction_action = "Взять"
-item_id = "toothbrush"
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Toothbrush"]
-shape = SubResource("chapter_reach")
-
-[node name="Sprite2D" type="Sprite2D" parent="Toothbrush"]
-z_index = 1
-position = Vector2(0, -141)
-scale = Vector2(0.028, 0.028)
-texture = ExtResource("toothbrush")
 
 [editable path="Player"]

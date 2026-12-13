@@ -2,6 +2,7 @@ extends InteractableBase
 
 @export var cabinet_title: String = "Тумбочка"
 @export var contents: Array[Dictionary] = []
+@export var item_ids: Array[String] = []
 @export var background_path: NodePath = NodePath("../Background")
 @export var door_rect: Rect2 = Rect2(736, 489, 102, 70)
 var panel: Control
@@ -41,7 +42,7 @@ func interact() -> void:
 		door.show()
 		door.scale.x = 1.0
 		create_tween().tween_property(door,"scale:x",0.25,0.25)
-	var remaining: Array = []
+	var remaining: Array = ChapterItems.remaining(item_ids)
 	for item in contents:
 		if not GameState.get_flag("collected_"+str(item.id)):
 			remaining.append(item)
