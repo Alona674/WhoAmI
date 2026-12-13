@@ -110,8 +110,9 @@ func _create_item_card(item: Dictionary, index: int) -> void:
 	var icon_path: String = str(item.get("icon_path", ""))
 
 	if not icon_path.is_empty() and ResourceLoader.exists(icon_path):
-		icon.texture = load(icon_path)
+		icon.texture = ChapterItems.icon_texture(item.id, icon_path)
 		if item.id == "ruler":
+			card.custom_minimum_size.x = 252
 			icon.material = ChapterItems.RULER_MATERIAL
 
 	layout.add_child(icon)
@@ -148,6 +149,8 @@ func _inspect_selected() -> void:
 	var view: ChapterView
 	match InventoryManager.items[selected_index].id:
 		"secret_box":
+			if GameState.get_flag("secret_box_open"):
+				return
 			view = load("res://scripts/UI/secret_box_view.gd").new()
 		"photo_album":
 			view = load("res://scripts/UI/photo_album.gd").new()
@@ -232,11 +235,16 @@ func _spawn_dropped_item(current_room: Node, item_to_drop: Dictionary, drop_posi
 	var icon_path: String = str(item_to_drop.get("icon_path", ""))
 
 	if not icon_path.is_empty() and ResourceLoader.exists(icon_path):
-		sprite.texture = load(icon_path)
-
-	if item_to_drop.id == "ruler":
-		sprite.material = ChapterItems.RULER_MATERIAL
-	sprite.scale = Vector2(0.08, 0.08)
+		sprite.texture = ChapterItems.icon_texture(item_to_drop.id, icon_path)
+		# World sizes are independent of inventory card dimensions and source resolution.
+		match item_to_drop.id:
+			"ruler":
+				sprite.material = ChapterItems.RULER_MATERIAL
+				sprite.scale = Vector2.ONE * (72.0 / sprite.texture.get_width())
+			"medallion":
+				sprite.scale = Vector2.ONE * (80.0 / sprite.texture.get_height())
+			_:
+				sprite.scale = Vector2.ONE * 0.08
 
 	current_room.add_child(drop_node)
 	drop_node.global_position = drop_position

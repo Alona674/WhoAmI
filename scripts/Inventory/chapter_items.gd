@@ -25,10 +25,20 @@ const ITEMS := {
 	"jump_rope": ["Скакалка", "Плетёная скакалка с деревянными ручками.", "bedroom"],
 }
 
+# The medallion source includes a large transparent border.
+static func icon_texture(id: String, path: String) -> Texture2D:
+	var texture: Texture2D = load(path)
+	if id != "medallion":
+		return texture
+	var cropped := AtlasTexture.new()
+	cropped.atlas = texture
+	cropped.region = Rect2(345, 132, 596, 815)
+	return cropped
+
 static func details(id: String) -> Dictionary:
 	var entry: Array = ITEMS[id]
 	var path := "res://art/items/%s/%s.png" % [entry[2], id]
-	return {"id": id, "name": entry[0], "description": entry[1], "icon_path": path, "texture": load(path)}
+	return {"id": id, "name": entry[0], "description": entry[1], "icon_path": path, "texture": icon_texture(id, path)}
 
 static func taken(id: String) -> bool:
 	var drops: Dictionary = GameState.flags.get("chapter_item_drops", {})

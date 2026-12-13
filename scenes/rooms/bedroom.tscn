@@ -44,9 +44,17 @@
 
 [ext_resource type="Texture2D" path="res://art/items/bedroom/underbed_box.png" id="box_image"]
 
-[ext_resource type="Script" path="res://scripts/interaction/chapter_pickup.gd" id="chapter_pickup"]
+[sub_resource type="Gradient" id="BoxShadowGradient"]
+offsets = PackedFloat32Array(0, 0.53, 1)
+colors = PackedColorArray(0.06, 0.03, 0.01, 0.72, 0.06, 0.03, 0.01, 0.55, 0.06, 0.03, 0.01, 0)
 
-[ext_resource type="Texture2D" path="res://art/items/bedroom/secret_box.png" id="secret_box_image"]
+[sub_resource type="GradientTexture2D" id="BoxShadow"]
+gradient = SubResource("BoxShadowGradient")
+width = 80
+height = 24
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_room_floor"]
 shader = ExtResource("room_floor")
@@ -465,7 +473,7 @@ interaction_action = "Осмотреть"
 shape = SubResource("chapter_reach")
 
 [node name="UnderbedBox" type="Area2D" parent="."]
-position = Vector2(1145, 620)
+position = Vector2(1150, 620)
 script = ExtResource("bed_box")
 interaction_name = "Коробка под кроватью"
 interaction_action = "Осмотреть"
@@ -474,26 +482,17 @@ interaction_action = "Осмотреть"
 [node name="CollisionShape2D" type="CollisionShape2D" parent="UnderbedBox"]
 shape = SubResource("chapter_reach")
 
+[node name="Shadow" type="Sprite2D" parent="UnderbedBox"]
+z_index = 1
+position = Vector2(-1, 17)
+rotation = -0.14
+texture = SubResource("BoxShadow")
+
 [node name="Sprite2D" type="Sprite2D" parent="UnderbedBox"]
 z_index = 1
-position = Vector2(0, 3)
-scale = Vector2(0.056, 0.056)
+modulate = Color(0.66, 0.6, 0.55, 1)
+position = Vector2(0, 2)
+scale = Vector2(0.052, 0.052)
 texture = ExtResource("box_image")
-
-[node name="SecretBox" type="Area2D" parent="."]
-position = Vector2(1425, 525)
-script = ExtResource("chapter_pickup")
-interaction_name = "Секретная шкатулка"
-interaction_action = "Взять"
-item_id = "secret_box"
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="SecretBox"]
-shape = SubResource("chapter_reach")
-
-[node name="Sprite2D" type="Sprite2D" parent="SecretBox"]
-z_index = 1
-position = Vector2(0, -66)
-scale = Vector2(0.049, 0.049)
-texture = ExtResource("secret_box_image")
 
 [editable path="Player"]

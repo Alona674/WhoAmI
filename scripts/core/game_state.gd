@@ -203,6 +203,16 @@ func _integer_in_range(value: Variant, low: int, high: int) -> bool:
 	return typeof(value) in [TYPE_INT, TYPE_FLOAT] and value >= low and value <= high and value == floor(value)
 
 
+func consume_secret_box() -> void:
+	set_flag("secret_box_open")
+	set_flag("collected_secret_box")
+	flags.erase("secret_box_board")
+	var drops: Dictionary = flags.get("chapter_item_drops", {})
+	drops.erase("secret_box")
+	inventory_details.erase("secret_box")
+	inventory.erase("secret_box")
+
+
 func reset_progress() -> void:
 	_apply_progress({})
 
@@ -215,6 +225,9 @@ func _apply_progress(save_data: Dictionary) -> void:
 	for item in save_data.get("inventory", []):
 		inventory.append(str(item))
 	inventory_details = save_data.get("inventory_details", {})
+	# Older saves could keep or drop an already opened box.
+	if get_flag("secret_box_open"):
+		consume_secret_box()
 
 	bedroom_intro_completed = save_data.get(
 		"bedroom_intro_completed", false

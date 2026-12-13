@@ -5,7 +5,10 @@ signal solved
 const INITIAL_ORDER := [6, 2, 8, 1, 9, 4, 3, 5, 7]
 # Orientations are indexed by digit, independent of the cell it occupies.
 const INITIAL_TURNS := [1, 0, 3, 2, 0, 1, 3, 0, 2]
-const CELL := 144
+# Socket layout in pixels of the original 1254 × 1254 lid.
+const GRID_ORIGIN := Vector2(194, 134)
+const CELL := Vector2(289, 221)
+const TILE_SIZE := Vector2(264, 203)
 const DRAG_DISTANCE := 7.0
 
 var order: Array
@@ -18,7 +21,10 @@ var dragging := false
 var press_time := 0
 
 func _ready() -> void:
-	size = Vector2.ONE * CELL * 3
+	var lid := get_parent() as TextureRect
+	scale = lid.size / lid.texture.get_size()
+	position = GRID_ORIGIN * scale
+	size = CELL * 3
 	var saved: Dictionary = GameState.flags.get("secret_box_board", {})
 	order = saved.get("order", INITIAL_ORDER).duplicate()
 	turns = saved.get("turns", INITIAL_TURNS).duplicate()
@@ -39,14 +45,16 @@ func _center(cell: int) -> Vector2:
 
 func _draw_tile(cell: int, center: Vector2) -> void:
 	var digit := int(order[cell])
-	draw_set_transform(center, int(turns[digit - 1]) * PI / 2)
-	var extent := Vector2.ONE * (CELL - 4)
+	var rotation_steps := int(turns[digit - 1])
+	draw_set_transform(center, rotation_steps * PI / 2)
+	# Keep the outer frame inside the same socket after a quarter turn.
+	var extent := TILE_SIZE if rotation_steps % 2 == 0 else Vector2(TILE_SIZE.y, TILE_SIZE.x)
 	draw_texture_rect(textures[digit - 1], Rect2(-extent / 2, extent), false)
 
 func _cell_at(point: Vector2) -> int:
 	if not Rect2(Vector2.ZERO, size).has_point(point):
 		return -1
-	return floori(point.x / CELL) + 3 * floori(point.y / CELL)
+	return floori(point.x / CELL.x) + 3 * floori(point.y / CELL.y)
 
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and pressed_cell >= 0:
