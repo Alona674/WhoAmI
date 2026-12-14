@@ -112,7 +112,7 @@ func _create_item_card(item: Dictionary, index: int) -> void:
 	if not icon_path.is_empty() and ResourceLoader.exists(icon_path):
 		icon.texture = ChapterItems.icon_texture(item.id, icon_path)
 		if item.id == "ruler":
-			card.custom_minimum_size.x = 252
+			card.custom_minimum_size.x = 304
 			icon.material = ChapterItems.RULER_MATERIAL
 
 	layout.add_child(icon)
@@ -240,7 +240,9 @@ func _spawn_dropped_item(current_room: Node, item_to_drop: Dictionary, drop_posi
 		match item_to_drop.id:
 			"ruler":
 				sprite.material = ChapterItems.RULER_MATERIAL
-				sprite.scale = Vector2.ONE * (72.0 / sprite.texture.get_width())
+				sprite.scale = Vector2.ONE * (108.0 / sprite.texture.get_width())
+			"pencil":
+				sprite.scale = Vector2.ONE * (84.0 / sprite.texture.get_width())
 			"medallion":
 				sprite.scale = Vector2.ONE * (80.0 / sprite.texture.get_height())
 			_:

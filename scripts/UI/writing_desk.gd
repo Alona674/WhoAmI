@@ -17,11 +17,19 @@ func _ready() -> void:
 		var pencil := hotspot("Карандаш", Rect2(570, 226, 154, 97), _take.bind("pencil"))
 		pencil.name = "Pencil"
 	if not ChapterItems.taken("ruler"):
-		var rect := Rect2(76, 353, 133, 45)
+		# Lay the ruler along the left edge, clear of the drawing and books.
+		var center := Vector2(123, 328)
+		var rect := Rect2(center - Vector2(105, 36), Vector2(210, 72))
 		var ruler := picture(ChapterItems.details("ruler").texture, rect)
 		ruler.name = "RulerImage"
 		ruler.material = ChapterItems.RULER_MATERIAL
-		hotspot("Линейка", rect, _take.bind("ruler")).name = "Ruler"
+		ruler.pivot_offset = ruler.size / 2
+		ruler.rotation_degrees = 76
+		# The wood is tilted by -10° inside the source image.
+		var hit := hotspot("Линейка", Rect2(center - Vector2(105, 19), Vector2(210, 38)), _take.bind("ruler"))
+		hit.name = "Ruler"
+		hit.pivot_offset = hit.size / 2
+		hit.rotation_degrees = ruler.rotation_degrees - 10
 
 func _input(event: InputEvent) -> void:
 	if is_visible_in_tree() and not event.is_echo() and event.is_action_pressed("interact"):
