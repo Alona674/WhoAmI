@@ -38,6 +38,24 @@
 [ext_resource type="Texture2D" uid="uid://g2wyjg1jcghb" path="res://art/items/bedroom/bear.png" id="teddy_texture"]
 [ext_resource type="Script" uid="uid://bshjoqphy5l4k" path="res://scripts/interaction/window_view.gd" id="window_script"]
 
+[ext_resource type="Script" path="res://scripts/interaction/writing_desk.gd" id="desk"]
+
+[ext_resource type="Script" path="res://scripts/interaction/underbed_box.gd" id="bed_box"]
+
+[ext_resource type="Texture2D" path="res://art/items/bedroom/underbed_box.png" id="box_image"]
+
+[sub_resource type="Gradient" id="BoxShadowGradient"]
+offsets = PackedFloat32Array(0, 0.53, 1)
+colors = PackedColorArray(0.06, 0.03, 0.01, 0.72, 0.06, 0.03, 0.01, 0.55, 0.06, 0.03, 0.01, 0)
+
+[sub_resource type="GradientTexture2D" id="BoxShadow"]
+gradient = SubResource("BoxShadowGradient")
+width = 80
+height = 24
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_room_floor"]
 shader = ExtResource("room_floor")
 shader_parameter/floor_edge = 709.0
@@ -93,6 +111,9 @@ size = Vector2(120, 300)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_biue8"]
 size = Vector2(1644.1338, 553.38696)
 
+[sub_resource type="RectangleShape2D" id="chapter_reach"]
+size = Vector2(58, 112)
+
 [node name="Bedroom" type="Sprite2D" unique_id=576558266]
 script = ExtResource("1_thvn2")
 
@@ -130,6 +151,12 @@ script = ExtResource("4_khs6t")
 position = Vector2(41.84607, 332.97803)
 scale = Vector2(1, 0.99999994)
 shape = SubResource("RectangleShape2D_b2v72")
+
+[node name="bear" type="Sprite2D" parent="Teddy" unique_id=1795360650]
+z_index = 1
+position = Vector2(38.323853, 326.19025)
+scale = Vector2(0.09075201, 0.09988106)
+texture = ExtResource("teddy_texture")
 
 [node name="DialogueManager" parent="." unique_id=1465301247 instance=ExtResource("6_u2o5o")]
 script = ExtResource("7_v47ap")
@@ -217,6 +244,7 @@ horizontal_alignment = 1
 visible = false
 
 [node name="TutorialOverlay" type="Control" parent="UILayer" unique_id=762446194]
+visible = false
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -389,12 +417,6 @@ position = Vector2(208.81407, 593.2917)
 scale = Vector2(0.09069059, 0.08878832)
 texture = ExtResource("bag_texture")
 
-[node name="bear" type="Sprite2D" parent="." unique_id=1795360650]
-z_index = 1
-position = Vector2(948.375, 468.5625)
-scale = Vector2(0.06763566, 0.06983185)
-texture = ExtResource("teddy_texture")
-
 [node name="beg2" type="Sprite2D" parent="." unique_id=1784082708]
 position = Vector2(211, 590)
 scale = Vector2(0.087628864, 0.096203625)
@@ -439,5 +461,38 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 color = Color(0, 0, 0, 1)
+
+[node name="WritingDesk" type="Area2D" parent="."]
+position = Vector2(1750, 535)
+script = ExtResource("desk")
+interaction_name = "Письменный стол"
+interaction_action = "Осмотреть"
+
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="WritingDesk"]
+shape = SubResource("chapter_reach")
+
+[node name="UnderbedBox" type="Area2D" parent="."]
+position = Vector2(1150, 620)
+script = ExtResource("bed_box")
+interaction_name = "Коробка под кроватью"
+interaction_action = "Осмотреть"
+
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="UnderbedBox"]
+shape = SubResource("chapter_reach")
+
+[node name="Shadow" type="Sprite2D" parent="UnderbedBox"]
+z_index = 1
+position = Vector2(-1, 17)
+rotation = -0.14
+texture = SubResource("BoxShadow")
+
+[node name="Sprite2D" type="Sprite2D" parent="UnderbedBox"]
+z_index = 1
+modulate = Color(0.66, 0.6, 0.55, 1)
+position = Vector2(0, 2)
+scale = Vector2(0.052, 0.052)
+texture = ExtResource("box_image")
 
 [editable path="Player"]

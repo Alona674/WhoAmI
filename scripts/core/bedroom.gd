@@ -10,6 +10,7 @@ var busy: bool = false
 
 
 func _ready() -> void:
+	svetik.visible = GameState.bedroom_intro_completed
 	var intro_fade: ColorRect = $IntroFade/Fade
 
 	if GameState.intro_fade_pending:
@@ -27,7 +28,6 @@ func _ready() -> void:
 	SvetikWorld.restore_room(self)
 	
 	mama.hide()
-	svetik.visible = GameState.bedroom_intro_completed
 	scene_stage = 3 if GameState.bedroom_intro_completed else 0
 	if GameState.next_spawn_point != "":
 		var spawn = get_node_or_null(GameState.next_spawn_point)
@@ -59,21 +59,46 @@ func _process(_delta: float) -> void:
 		prompt.hide()
 		return
 
+func can_talk_to_svetik() -> bool:
+	return scene_stage == 3 and svetik.is_visible_in_tree()
+
+
 func say(speaker: String, words: String) -> void:
 	dialogue_manager.show_dialogue(speaker, words, speaker == "Светик")
 	await dialogue_manager.dialogue_closed
 
+
 func teddy_interacted() -> void:
 	if busy:
 		return
+
+	if GameState.get_flag("collected_teddy"):
+		return
+
 	busy = true
+
 	await say("Михаил", "Это Тедди. Это мой друг, с ним весело играть в шахматы. Я всегда побеждаю!")
-	if scene_stage == 3:
+
+	if can_talk_to_svetik():
 		await say("Светик", "Ха, какая рухлядь. Миша, тебе стоит завести новых друзей.")
 		await say("Михаил", "Но ведь мы с ним с самого детства.")
-		GameState.add_item("teddy")
+
+	# Добавляем Тедди в инвентарь.
+	InventoryManager.add_item(
+		"teddy",
+		"Тедди",
+		"Друг Михаила с самого детства.",
+		"res://art/items/bedroom/Teddy.png"
+	)
+
+	GameState.set_flag("collected_teddy")
+
+	# Убираем мишку с кровати.
+	$Teddy.queue_free()
+
 	busy = false
 	player.can_move = true
+
 
 func wardrobe_closed() -> void:
 	if busy or scene_stage >= 2:
@@ -121,6 +146,12 @@ func wardrobe_closed() -> void:
 	GameState.bedroom_intro_completed = true
 	GameState.svetik_has_appeared = true
 	svetik.start_following()
+
+	await say(
+		"Михаил",
+		"Здорово! Мы со Светиком теперь друзья. Я всегда смогу снова пообщаться со своим другом, нажав Tab."
+	)
+
 	scene_stage = 3
 	busy = false
 	player.can_move = true

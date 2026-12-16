@@ -9,10 +9,10 @@ const ROOM_OBJECTS := {
 const ROOM_NAMES := ["Bedroom", "corridor", "Kitchen", "Bathroom"]
 const MOVED_OBJECT_SCRIPT := preload("res://scripts/core/svetik_moved_object.gd")
 const OBJECT_VISUAL_DEFAULTS := {
-	"Kitchen/Scales": {"texture_path": "res://art/items/scales.png", "sprite_scale_x": 0.075, "sprite_scale_y": 0.075, "shape_width": 120.0, "shape_height": 150.0, "shape_type": "RectangleShape2D"},
-	"Kitchen/Chest": {"texture_path": "res://art/items/chest.png", "sprite_scale_x": 0.078, "sprite_scale_y": 0.078, "shape_width": 150.0, "shape_height": 100.0, "shape_type": "RectangleShape2D"},
-	"Kitchen/Jug": {"texture_path": "res://art/items/jug_flowers.png", "sprite_scale_x": 0.09, "sprite_scale_y": 0.09, "shape_width": 100.0, "shape_height": 120.0, "shape_type": "RectangleShape2D"},
-	"Kitchen/Pan": {"texture_path": "res://art/items/pan.png", "sprite_scale_x": 0.07, "sprite_scale_y": 0.07, "shape_width": 100.0, "shape_height": 100.0, "shape_type": "RectangleShape2D"},
+	"Kitchen/Scales": {"texture_path": "res://art/items/kitchen/scales.png", "sprite_scale_x": 0.075, "sprite_scale_y": 0.075, "shape_width": 120.0, "shape_height": 150.0, "shape_type": "RectangleShape2D"},
+	"Kitchen/Chest": {"texture_path": "res://art/items/kitchen/chest.png", "sprite_scale_x": 0.078, "sprite_scale_y": 0.078, "shape_width": 150.0, "shape_height": 100.0, "shape_type": "RectangleShape2D"},
+	"Kitchen/Jug": {"texture_path": "res://art/items/kitchen/jug_flowers.png", "sprite_scale_x": 0.09, "sprite_scale_y": 0.09, "shape_width": 100.0, "shape_height": 120.0, "shape_type": "RectangleShape2D"},
+	"Kitchen/Pan": {"texture_path": "res://art/items/kitchen/pan.png", "sprite_scale_x": 0.07, "sprite_scale_y": 0.07, "shape_width": 100.0, "shape_height": 100.0, "shape_type": "RectangleShape2D"},
 }
 
 var brightness: float = 1.0
@@ -76,8 +76,8 @@ func restore_room(scene_root: Node) -> void:
 func _restore_room_deferred(scene_root: Node) -> void:
 	if not is_instance_valid(scene_root):
 		return
-	_set_brightness(brightness, scene_root)
-	_rotate_screen(screen_rotation_degrees)
+	_set_brightness(GameState.svetik_brightness, scene_root)
+	_rotate_screen(GameState.svetik_screen_rotation_degrees)
 	var room := str(scene_root.name)
 	var saved_positions: Dictionary = GameState.world_object_positions
 	var broken: Array = GameState.broken_world_objects
@@ -238,6 +238,12 @@ func _restore_moved_proxies(scene_root: Node) -> void:
 				continue
 			if scene_root.get_node_or_null(NodePath(object_name)) != null:
 				continue
+			var texture_path: String = object_state.get("texture_path", "")
+			if texture_path.is_empty() or not ResourceLoader.exists(texture_path, "Texture2D"):
+				texture_path = OBJECT_VISUAL_DEFAULTS[key]["texture_path"]
+			var texture := load(texture_path) as Texture2D
+			if texture == null:
+				continue
 			var proxy := Area2D.new()
 			proxy.name = object_name
 			proxy.set_script(MOVED_OBJECT_SCRIPT)
@@ -248,10 +254,7 @@ func _restore_moved_proxies(scene_root: Node) -> void:
 				float(object_state.get("root_scale_y", 1.0))
 			)
 			var sprite := Sprite2D.new()
-			var texture_path := str(object_state.get("texture_path", ""))
-			if texture_path.is_empty() or not ResourceLoader.exists(texture_path):
-				continue
-			sprite.texture = load(texture_path)
+			sprite.texture = texture
 			sprite.scale = Vector2(
 				float(object_state.get("sprite_scale_x", 1.0)),
 				float(object_state.get("sprite_scale_y", 1.0))

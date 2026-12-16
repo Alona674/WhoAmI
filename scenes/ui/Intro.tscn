@@ -40,11 +40,23 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="ContinueHint" type="Label" parent="." unique_id=1783736188]
-layout_mode = 0
-offset_left = 28.0
-offset_top = 23.0
-offset_right = 838.0
-offset_bottom = 416.0
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = 699.5
+offset_top = 800.0
+offset_right = 1281.5
+offset_bottom = 1025.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.64705884, 0.64705884, 0.64705884, 1)
+theme_override_fonts/font = ExtResource("2_rm0p8")
+theme_override_font_sizes/font_size = 20
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=758846006]
 

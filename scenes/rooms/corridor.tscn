@@ -23,6 +23,10 @@
 [ext_resource type="Texture2D" uid="uid://bm3py0inux8pk" path="res://art/rooms/corridor/paiting.png" id="21_rtyor"]
 [ext_resource type="PackedScene" path="res://scenes/characters/svetik.tscn" id="svetik_companion"]
 
+[ext_resource type="Script" path="res://scripts/interaction/corridor_dresser.gd" id="dresser"]
+
+[ext_resource type="Script" path="res://scripts/UI/container_panel.gd" id="container"]
+
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_room_floor"]
 shader = ExtResource("room_floor")
 shader_parameter/floor_edge = 632.0
@@ -83,6 +87,9 @@ size = Vector2(275.96338, 509.37274)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_0bt2f"]
 size = Vector2(172.5737, 609)
+
+[sub_resource type="RectangleShape2D" id="chapter_reach"]
+size = Vector2(58, 112)
 
 [node name="corridor" type="Node2D" unique_id=2065673051]
 script = ExtResource("1_u6nsy")
@@ -190,7 +197,7 @@ position = Vector2(1229.1936, 630)
 position = Vector2(700.4675, 230.96794)
 scale = Vector2(0.74516, 0.74516)
 script = ExtResource("4_jf14u")
-interaction_name = "Гостинная"
+interaction_name = "Гостиная"
 dialogue_text = "Пока заперто."
 
 [node name="halldoor_collision" type="CollisionShape2D" parent="HallDoor" unique_id=2088473966]
@@ -240,5 +247,28 @@ texture = ExtResource("20_inq4i")
 position = Vector2(469.64554, 347.59235)
 scale = Vector2(0.0933206, 0.0933597)
 texture = ExtResource("21_rtyor")
+
+[node name="ContainerPanel" type="Control" parent="UILayer"]
+script = ExtResource("container")
+
+[node name="FirstDresser" type="Area2D" parent="."]
+position = Vector2(1450, 545)
+script = ExtResource("dresser")
+interaction_name = "Комод"
+interaction_action = "Выбрать ящик"
+
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="FirstDresser"]
+shape = SubResource("chapter_reach")
+
+[node name="SecondDresser" type="Area2D" parent="."]
+position = Vector2(2008, 545)
+script = ExtResource("dresser")
+interaction_name = "Верхний ящик комода"
+interaction_action = "Открыть"
+second_dresser = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="SecondDresser"]
+shape = SubResource("chapter_reach")
 
 [editable path="Player"]

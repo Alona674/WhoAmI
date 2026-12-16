@@ -16,6 +16,8 @@ func _ready() -> void:
 
 
 func interact() -> void:
+	var drops: Dictionary = GameState.flags.get("chapter_item_drops", {})
+	drops.erase(item_id)
 	InventoryManager.add_item(item_id, item_name, item_description, icon_path)
 	GameState.set_flag("collected_" + item_id)
 	queue_free()

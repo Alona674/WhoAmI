@@ -7,13 +7,22 @@ const PICKABLE_ITEM_SCENE: PackedScene = preload("res://scenes/Item/PickableItem
 @onready var description_label: Label = $PanelContainer/MainLayout/DescriptionMargin/DescriptionLabel
 @onready var drop_button: Button = $PanelContainer/MainLayout/DropButton
 
+@onready var inspect_button: Button = $PanelContainer/MainLayout/InspectButton
+
 var selected_index: int = -1
 
 
 func _ready() -> void:
 	hide()
 
+	# The editor instantiates this autoload before importing fonts on a fresh checkout.
+	var theme := Theme.new()
+	theme.default_font = load("res://assets/fonts/21063.otf")
+	$PanelContainer.theme = theme
+
+	get_tree().scene_changed.connect(_restore_chapter_drops)
 	InventoryManager.inventory_updated.connect(refresh_ui)
+	inspect_button.pressed.connect(_inspect_selected)
 	drop_button.pressed.connect(_on_drop_button_pressed)
 
 	drop_button.disabled = true
@@ -69,6 +78,7 @@ func refresh_ui() -> void:
 	description_label.text = "Выберите предмет, чтобы прочитать описание."
 	drop_button.disabled = true
 	selected_index = -1
+	inspect_button.hide()
 
 	var current_items = InventoryManager.items
 
@@ -85,11 +95,13 @@ func _create_item_card(item: Dictionary, index: int) -> void:
 	card.focus_mode = Control.FOCUS_NONE
 
 	var layout := VBoxContainer.new()
+	layout.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layout.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	layout.add_theme_constant_override("separation", 5)
 	card.add_child(layout)
 
 	var icon := TextureRect.new()
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	icon.custom_minimum_size = Vector2(130, 125)
 	icon.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -98,13 +110,14 @@ func _create_item_card(item: Dictionary, index: int) -> void:
 	var icon_path: String = str(item.get("icon_path", ""))
 
 	if not icon_path.is_empty() and ResourceLoader.exists(icon_path):
-		icon.texture = load(icon_path)
+		icon.texture = ChapterItems.icon_texture(item.id, icon_path)
+		if item.id == "ruler":
+			card.custom_minimum_size.x = 304
+			icon.material = ChapterItems.RULER_MATERIAL
 
 	layout.add_child(icon)
 
 	var item_label := Label.new()
-	var inventory_font = load("res://assets/fonts/21063.otf")
-	item_label.add_theme_font_override("font", inventory_font)
 	item_label.text = str(item.get("name", "Предмет"))
 	item_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	item_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -127,6 +140,25 @@ func _on_item_card_pressed(index: int) -> void:
 	if index >= 0 and index < current_items.size():
 		description_label.text = current_items[index]["description"]
 		drop_button.disabled = false
+		inspect_button.visible = current_items[index].id in ["secret_box", "photo_album"]
+
+
+func _inspect_selected() -> void:
+	if selected_index < 0:
+		return
+	var view: ChapterView
+	match InventoryManager.items[selected_index].id:
+		"secret_box":
+			if GameState.get_flag("secret_box_open"):
+				return
+			view = load("res://scripts/UI/secret_box_view.gd").new()
+		"photo_album":
+			view = load("res://scripts/UI/photo_album.gd").new()
+		_:
+			return
+	$PanelContainer.hide()
+	view.closed.connect($PanelContainer.show, CONNECT_ONE_SHOT)
+	add_child(view)
 
 
 func _on_item_card_gui_input(event: InputEvent, index: int) -> void:
@@ -151,21 +183,6 @@ func _on_drop_button_pressed() -> void:
 	if item_to_drop.is_empty():
 		return
 
-	var drop_node := PICKABLE_ITEM_SCENE.instantiate() as Area2D
-
-	drop_node.set("item_id", item_to_drop.get("id", ""))
-	drop_node.set("item_name", item_to_drop.get("name", "Предмет"))
-	drop_node.set("item_description", item_to_drop.get("description", ""))
-	drop_node.set("icon_path", item_to_drop.get("icon_path", ""))
-
-	var sprite := drop_node.get_node("Sprite2D") as Sprite2D
-	var icon_path: String = str(item_to_drop.get("icon_path", ""))
-
-	if not icon_path.is_empty() and ResourceLoader.exists(icon_path):
-		sprite.texture = load(icon_path)
-
-	sprite.scale = Vector2(0.08, 0.08)
-
 	var drop_direction := 1.0
 
 	if player.global_position.x + 90.0 > float(player.get("right_limit")):
@@ -177,7 +194,59 @@ func _on_drop_button_pressed() -> void:
 		float(player.get("right_limit")) - 30.0
 	)
 
-	current_room.add_child(drop_node)
-	drop_node.global_position = Vector2(drop_x, player.global_position.y - 50.00)
-
+	var drop_position := Vector2(drop_x, player.global_position.y - 50.0)
+	var id: String = item_to_drop.id
+	if ChapterItems.ITEMS.has(id) or InventoryManager.KNOWN_ITEMS.has(id):
+		var drops: Dictionary = GameState.flags.get("chapter_item_drops", {})
+		drops[id] = {"room": current_room.scene_file_path, "x": drop_position.x, "y": drop_position.y}
+		GameState.flags["chapter_item_drops"] = drops
+	_spawn_dropped_item(current_room, item_to_drop, drop_position)
 	refresh_ui()
+
+
+func _restore_chapter_drops() -> void:
+	var room := get_tree().current_scene
+	var drops: Dictionary = GameState.flags.get("chapter_item_drops", {})
+	for id in drops:
+		var drop: Dictionary = drops[id]
+		if drop.room != room.scene_file_path or InventoryManager.has_item(id):
+			continue
+		var item: Dictionary
+		if ChapterItems.ITEMS.has(id):
+			item = ChapterItems.details(id)
+		elif InventoryManager.KNOWN_ITEMS.has(id):
+			item = InventoryManager.KNOWN_ITEMS[id].duplicate()
+			item["id"] = id
+		else:
+			continue
+		_spawn_dropped_item(room, item, Vector2(drop.x, drop.y))
+
+
+func _spawn_dropped_item(current_room: Node, item_to_drop: Dictionary, drop_position: Vector2) -> void:
+	var drop_node := PICKABLE_ITEM_SCENE.instantiate() as Area2D
+
+	drop_node.set("item_id", item_to_drop.get("id", ""))
+	drop_node.set("interaction_name", item_to_drop.name)
+	drop_node.set("item_name", item_to_drop.get("name", "Предмет"))
+	drop_node.set("item_description", item_to_drop.get("description", ""))
+	drop_node.set("icon_path", item_to_drop.get("icon_path", ""))
+
+	var sprite := drop_node.get_node("Sprite2D") as Sprite2D
+	var icon_path: String = str(item_to_drop.get("icon_path", ""))
+
+	if not icon_path.is_empty() and ResourceLoader.exists(icon_path):
+		sprite.texture = ChapterItems.icon_texture(item_to_drop.id, icon_path)
+		# World sizes are independent of inventory card dimensions and source resolution.
+		match item_to_drop.id:
+			"ruler":
+				sprite.material = ChapterItems.RULER_MATERIAL
+				sprite.scale = Vector2.ONE * (108.0 / sprite.texture.get_width())
+			"pencil":
+				sprite.scale = Vector2.ONE * (84.0 / sprite.texture.get_width())
+			"medallion":
+				sprite.scale = Vector2.ONE * (80.0 / sprite.texture.get_height())
+			_:
+				sprite.scale = Vector2.ONE * 0.08
+
+	current_room.add_child(drop_node)
+	drop_node.global_position = drop_position

@@ -5,17 +5,46 @@ signal option_selected(option_id: String)
 
 @onready var title_label: Label = $CenterContainer/PanelContainer/VBoxContainer/TitleLabel
 @onready var options_container: VBoxContainer = $CenterContainer/PanelContainer/VBoxContainer/OptionsContainer
-@onready var choice_window = $UILayer/ChoiceWindow
+
+var can_cancel := false
 
 func _ready() -> void:
+	var choice_theme := Theme.new()
+	choice_theme.default_font = load("res://assets/fonts/21063.otf")
+	choice_theme.set_stylebox("normal", "Button", _card_style(Color("493328"), Color("855f41")))
+	choice_theme.set_stylebox("hover", "Button", _card_style(Color("62442e"), Color("e6b574")))
+	choice_theme.set_stylebox("pressed", "Button", _card_style(Color("38271d"), Color("e6b574")))
+	choice_theme.set_color("font_color", "Button", Color("fff0d6"))
+	theme = choice_theme
 	hide()
+
+
+func _card_style(fill: Color, edge: Color) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = fill
+	style.set_border_width_all(2)
+	style.border_color = edge
+	style.set_corner_radius_all(9)
+	return style
+
+
+func _option_texture(id: String) -> Texture2D:
+	if id == "diary":
+		return preload("res://art/items/bedroom/diary_closed.png")
+	if ChapterItems.ITEMS.has(id):
+		return ChapterItems.details(id).texture
+	if InventoryManager.KNOWN_ITEMS.has(id):
+		return load(InventoryManager.KNOWN_ITEMS[id].icon_path)
+	return null
 
 
 func open_choice(window_title: String, options: Array[Dictionary]) -> void:
 	title_label.text = window_title
+	can_cancel = options.any(func(option): return option.get("id") == "")
 
 	# Удаляем кнопки от предыдущего использования
 	for child in options_container.get_children():
+		options_container.remove_child(child)
 		child.queue_free()
 
 	# Создаём кнопки для новых вариантов
@@ -26,10 +55,38 @@ func open_choice(window_title: String, options: Array[Dictionary]) -> void:
 
 		var option_id: String = str(option.get("id", ""))
 
+		button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		button.add_theme_font_size_override("font_size", 26 if option_id.is_empty() else 30)
+		button.custom_minimum_size.y = 56 if option_id.is_empty() else 84
+		var texture := _option_texture(option_id)
+		if texture:
+			button.custom_minimum_size.y = 132
+			button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			var icon := TextureRect.new()
+			icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			icon.texture = texture
+			icon.position = Vector2(22, 10)
+			icon.size = Vector2(158, 112)
+			if option_id == "ruler":
+				icon.material = ChapterItems.RULER_MATERIAL
+			button.add_child(icon)
+			for state in ["normal", "hover", "pressed"]:
+				var style := theme.get_stylebox(state, "Button").duplicate() as StyleBoxFlat
+				style.content_margin_left = 206
+				button.add_theme_stylebox_override(state, style)
+
 		button.pressed.connect(_on_option_pressed.bind(option_id))
 		options_container.add_child(button)
 
 	show()
+
+
+func _input(event: InputEvent) -> void:
+	if visible and can_cancel and event.is_action_pressed("ui_cancel"):
+		get_viewport().set_input_as_handled()
+		_on_option_pressed("")
 
 
 func _on_option_pressed(option_id: String) -> void:

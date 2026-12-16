@@ -124,6 +124,12 @@ func hide_dialogue() -> void:
 func _open_chat() -> void:
 	if is_open or closing:
 		return
+	var room := get_tree().current_scene
+	if room.has_method("can_talk_to_svetik") and not room.can_talk_to_svetik():
+		return
+	var current_player = get_tree().get_first_node_in_group("player")
+	if current_player != null and not current_player.can_move:
+		return
 	var svetik = get_tree().current_scene.get_node_or_null("Svetik")
 	if svetik != null and not svetik.visible:
 		temporarily_summoned_svetik = true

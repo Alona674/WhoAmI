@@ -1,6 +1,22 @@
 extends Control
 
 
+@onready var status: Label = $Center/Actions/Status
+
+
+func _ready() -> void:
+	if GameState.has_save():
+		status.text = "Несохранённый прогресс будет потерян."
+	else:
+		status.text = "Сохранений пока нет."
+		$Center/Actions/LoadGameButton.disabled = true
+
+
+func _on_confirm_pressed() -> void:
+	if not GameState.load_game():
+		status.text = "Не удалось загрузить сохранение."
+
+
 func _on_back_button_pressed() -> void:
 	queue_free()
 

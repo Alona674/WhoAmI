@@ -3,6 +3,9 @@ extends InteractableBase
 
 func _ready() -> void:
 	interaction_name = "Тедди"
+	if ChapterItems.taken("teddy"):
+		hide()
+		queue_free()
 
 
 func interact() -> void:
