@@ -23,20 +23,6 @@ func _ready() -> void:
 	controls_button.pressed.connect(show_controls_page)
 
 	show_general_page()
-	
-	if interaction_hints_button == null:
-		push_error("Не найдена кнопка InteractionHintsButton!")
-		return
-	# Загружаем состояние подсказок.
-	interaction_hints_button.button_pressed = GameState.interaction_hints_enabled
-	interaction_hints_button.toggled.connect(_on_interaction_hints_button_toggled)
-
-	# Подключаем кнопки переключения страниц.
-	general_button.pressed.connect(show_general_page)
-	controls_button.pressed.connect(show_controls_page)
-
-	# При открытии настроек показываем основные.
-	show_general_page()
 
 
 func show_general_page() -> void:

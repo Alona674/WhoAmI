@@ -15,11 +15,6 @@ var selected_index: int = -1
 func _ready() -> void:
 	hide()
 
-	# The editor instantiates this autoload before importing fonts on a fresh checkout.
-	var theme := Theme.new()
-	theme.default_font = load("res://assets/fonts/21063.otf")
-	$PanelContainer.theme = theme
-
 	get_tree().scene_changed.connect(_restore_chapter_drops)
 	InventoryManager.inventory_updated.connect(refresh_ui)
 	inspect_button.pressed.connect(_inspect_selected)
@@ -89,7 +84,7 @@ func refresh_ui() -> void:
 
 func _create_item_card(item: Dictionary, index: int) -> void:
 	var card := Button.new()
-	card.custom_minimum_size = Vector2(150, 175)
+	card.custom_minimum_size = Vector2(150, 190)
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	card.size_flags_vertical = Control.SIZE_FILL
 	card.focus_mode = Control.FOCUS_NONE
@@ -118,6 +113,7 @@ func _create_item_card(item: Dictionary, index: int) -> void:
 	layout.add_child(icon)
 
 	var item_label := Label.new()
+	item_label.theme_type_variation = &"Caption"
 	item_label.text = str(item.get("name", "Предмет"))
 	item_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	item_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER

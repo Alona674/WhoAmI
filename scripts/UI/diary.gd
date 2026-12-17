@@ -96,7 +96,6 @@ func open_diary() -> void:
 	_update_pages()
 
 	if GameState.svetik_has_appeared and not GameState.diary_svetik_intro_seen:
-		var room := get_tree().current_scene
 		if not room.has_method("can_talk_to_svetik") or room.can_talk_to_svetik():
 			await play_svetik_page_scene()
 
@@ -209,13 +208,13 @@ func _update_pages() -> void:
 
 	history_text.text = history_pages[history_page_index]
 	if quest_page_index == 0:
-		quest_text.text = "[center][b]АКТИВНЫЕ ЗАДАНИЯ[/b][/center]\n\n"
+		quest_text.text = "[center][b]Активные задания[/b][/center]\n\n"
 
 		for quest in active_quests:
 			quest_text.text += "[b]" + quest["title"] + "[/b]\n"
 			quest_text.text += quest["description"] + "\n\n"
 	else:
-		quest_text.text = "[center][b]ЗАВЕРШЕННОЕ ЗАДАНИЕ[/b][/center]\n\n"
+		quest_text.text = "[center][b]Завершённое задание[/b][/center]\n\n"
 
 		for quest in completed_quests:
 			quest_text.text += "[b]" + quest["title"] + "[/b]\n"

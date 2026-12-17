@@ -56,9 +56,10 @@ layout_mode = 2
 theme_override_constants/separation = 20
 
 [node name="TitleLabel" type="Label" parent="CenterContainer/PanelContainer/VBoxContainer" unique_id=569676040]
+theme_type_variation = &"Heading"
+theme_override_font_sizes/font_size = 38
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.88, 0.67, 1)
-theme_override_font_sizes/font_size = 34
 horizontal_alignment = 1
 
 [node name="OptionsContainer" type="VBoxContainer" parent="CenterContainer/PanelContainer/VBoxContainer" unique_id=2037859315]

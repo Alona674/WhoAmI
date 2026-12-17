@@ -52,14 +52,15 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 13.0
-offset_top = 5.0
-offset_right = -12.0
+offset_left = 33.0
+offset_top = 41.0
+offset_right = -48.0
 offset_bottom = -22.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_colors/default_color = Color(0.21568628, 0.15686275, 0.03529412, 1)
-theme_override_font_sizes/normal_font_size = 18
+theme_override_font_sizes/normal_font_size = 23
+theme_override_font_sizes/bold_font_size = 26
 autowrap_mode = 2
 
 [node name="PageTurnBack" type="TextureRect" parent="Background/RightPage" unique_id=1781852148]
@@ -80,18 +81,18 @@ offset_bottom = 853.0
 mouse_filter = 2
 
 [node name="HistoryText" type="RichTextLabel" parent="Background/LeftPage" unique_id=1728542577]
+theme_type_variation = &"Handwriting"
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 43.0
-offset_top = 17.0
-offset_right = -10.0
+offset_left = 63.0
+offset_top = 53.0
+offset_right = -46.0
 offset_bottom = -41.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_colors/default_color = Color(0.21522775, 0.15575662, 0.036107592, 1)
-theme_override_font_sizes/normal_font_size = 18
 autowrap_mode = 2
 
 [node name="PageTurn" type="TextureRect" parent="Background/LeftPage" unique_id=1583815138]

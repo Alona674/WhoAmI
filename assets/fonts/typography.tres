@@ -1,0 +1,53 @@
+[gd_resource type="Theme" format=3]
+
+[ext_resource type="FontFile" path="res://assets/fonts/golostext.res" id="1_golos"]
+[ext_resource type="FontFile" path="res://assets/fonts/lora.res" id="2_lora"]
+[ext_resource type="FontFile" path="res://assets/fonts/caveat.res" id="3_caveat"]
+
+[sub_resource type="FontVariation" id="GolosMedium"]
+base_font = ExtResource("1_golos")
+variation_opentype = {2003265652: 500.0}
+
+[sub_resource type="FontVariation" id="GolosSemiBold"]
+base_font = ExtResource("1_golos")
+variation_opentype = {2003265652: 600.0}
+
+[sub_resource type="FontVariation" id="LoraSemiBold"]
+base_font = ExtResource("2_lora")
+variation_opentype = {2003265652: 600.0}
+
+[sub_resource type="FontVariation" id="CaveatSemiBold"]
+base_font = ExtResource("3_caveat")
+variation_opentype = {2003265652: 600.0}
+
+[resource]
+default_font = ExtResource("1_golos")
+default_font_size = 24
+Button/fonts/font = SubResource("GolosSemiBold")
+Button/font_sizes/font_size = 24
+MenuButtonText/base_type = &"Button"
+MenuButtonText/fonts/font = SubResource("LoraSemiBold")
+MenuButtonText/font_sizes/font_size = 36
+SecondaryButton/base_type = &"Button"
+SecondaryButton/fonts/font = SubResource("GolosMedium")
+Heading/base_type = &"Label"
+Heading/fonts/font = SubResource("LoraSemiBold")
+Heading/font_sizes/font_size = 34
+Emphasis/base_type = &"Label"
+Emphasis/fonts/font = SubResource("GolosSemiBold")
+Caption/base_type = &"Label"
+Caption/fonts/font = SubResource("GolosMedium")
+Caption/font_sizes/font_size = 20
+RichTextLabel/fonts/normal_font = ExtResource("1_golos")
+RichTextLabel/fonts/italics_font = ExtResource("1_golos")
+RichTextLabel/fonts/bold_font = SubResource("GolosSemiBold")
+RichTextLabel/font_sizes/normal_font_size = 24
+RichTextLabel/font_sizes/bold_font_size = 24
+RichTextLabel/constants/line_separation = 5
+Narration/base_type = &"RichTextLabel"
+Narration/fonts/bold_font = SubResource("LoraSemiBold")
+Narration/font_sizes/bold_font_size = 42
+Narration/font_sizes/normal_font_size = 32
+Handwriting/base_type = &"RichTextLabel"
+Handwriting/fonts/normal_font = SubResource("CaveatSemiBold")
+Handwriting/font_sizes/normal_font_size = 34

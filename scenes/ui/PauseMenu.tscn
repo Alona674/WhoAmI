@@ -2,77 +2,6 @@
 
 [ext_resource type="Script" uid="uid://dpy55ootlpaj5" path="res://scripts/UI/pause_menu.gd" id="1_vb6pq"]
 
-[sub_resource type="FontVariation" id="FontVariation_vb6pq"]
-
-[sub_resource type="FontFile" id="FontFile_vb6pq"]
-subpixel_positioning = 0
-msdf_pixel_range = 14
-msdf_size = 128
-cache/0/variation_coordinates = {}
-cache/0/face_index = 0
-cache/0/embolden = 0.0
-cache/0/transform = Transform2D(1, 0, 0, 1, 0, 0)
-cache/0/spacing_top = 0
-cache/0/spacing_bottom = 0
-cache/0/spacing_space = 0
-cache/0/spacing_glyph = 0
-cache/0/baseline_offset = 0.0
-cache/0/16/0/ascent = 0.0
-cache/0/16/0/descent = 0.0
-cache/0/16/0/underline_position = 0.0
-cache/0/16/0/underline_thickness = 0.0
-cache/0/16/0/scale = 1.0
-cache/0/17/0/ascent = 0.0
-cache/0/17/0/descent = 0.0
-cache/0/17/0/underline_position = 0.0
-cache/0/17/0/underline_thickness = 0.0
-cache/0/17/0/scale = 1.0
-cache/0/18/0/ascent = 0.0
-cache/0/18/0/descent = 0.0
-cache/0/18/0/underline_position = 0.0
-cache/0/18/0/underline_thickness = 0.0
-cache/0/18/0/scale = 1.0
-cache/0/19/0/ascent = 0.0
-cache/0/19/0/descent = 0.0
-cache/0/19/0/underline_position = 0.0
-cache/0/19/0/underline_thickness = 0.0
-cache/0/19/0/scale = 1.0
-cache/0/20/0/ascent = 0.0
-cache/0/20/0/descent = 0.0
-cache/0/20/0/underline_position = 0.0
-cache/0/20/0/underline_thickness = 0.0
-cache/0/20/0/scale = 1.0
-cache/0/21/0/ascent = 0.0
-cache/0/21/0/descent = 0.0
-cache/0/21/0/underline_position = 0.0
-cache/0/21/0/underline_thickness = 0.0
-cache/0/21/0/scale = 1.0
-cache/0/22/0/ascent = 0.0
-cache/0/22/0/descent = 0.0
-cache/0/22/0/underline_position = 0.0
-cache/0/22/0/underline_thickness = 0.0
-cache/0/22/0/scale = 1.0
-cache/0/23/0/ascent = 0.0
-cache/0/23/0/descent = 0.0
-cache/0/23/0/underline_position = 0.0
-cache/0/23/0/underline_thickness = 0.0
-cache/0/23/0/scale = 1.0
-cache/0/24/0/ascent = 0.0
-cache/0/24/0/descent = 0.0
-cache/0/24/0/underline_position = 0.0
-cache/0/24/0/underline_thickness = 0.0
-cache/0/24/0/scale = 1.0
-cache/0/25/0/ascent = 0.0
-cache/0/25/0/descent = 0.0
-cache/0/25/0/underline_position = 0.0
-cache/0/25/0/underline_thickness = 0.0
-cache/0/25/0/scale = 1.0
-cache/0/26/0/ascent = 0.0
-cache/0/26/0/descent = 0.0
-cache/0/26/0/underline_position = 0.0
-cache/0/26/0/underline_thickness = 0.0
-cache/0/26/0/scale = 1.0
-
 [node name="PauseMenu" type="Control" unique_id=1871684007]
 process_mode = 3
 layout_mode = 3
@@ -108,35 +37,33 @@ grow_vertical = 2
 theme_override_constants/separation = 14
 
 [node name="ContinueButton" type="Button" parent="VBoxContainer" unique_id=174704780]
+theme_override_font_sizes/font_size = 24
 layout_mode = 2
-theme_override_fonts/font = SubResource("FontVariation_vb6pq")
-theme_override_font_sizes/font_size = 23
 text = "Продолжить"
 
 [node name="SaveButton" type="Button" parent="VBoxContainer" unique_id=822214662]
+theme_override_font_sizes/font_size = 24
 layout_mode = 2
-theme_override_font_sizes/font_size = 23
 text = "Сохранить игру"
 
 [node name="Settings" type="Button" parent="VBoxContainer" unique_id=273048654]
+theme_override_font_sizes/font_size = 24
 layout_mode = 2
-theme_override_fonts/font = SubResource("FontFile_vb6pq")
-theme_override_font_sizes/font_size = 23
 text = "Настройки"
 
 [node name="LoadButton" type="Button" parent="VBoxContainer" unique_id=1570768626]
+theme_override_font_sizes/font_size = 24
 layout_mode = 2
-theme_override_font_sizes/font_size = 23
 text = "Загрузить игру"
 
 [node name="MainMenuButton" type="Button" parent="VBoxContainer" unique_id=48455489]
+theme_override_font_sizes/font_size = 24
 layout_mode = 2
-theme_override_font_sizes/font_size = 23
 text = "Главное меню"
 
 [node name="ExitButton" type="Button" parent="VBoxContainer" unique_id=2030388526]
+theme_override_font_sizes/font_size = 24
 layout_mode = 2
-theme_override_font_sizes/font_size = 23
 text = "Выход из игры"
 
 [connection signal="pressed" from="VBoxContainer/ContinueButton" to="." method="_on_continue_button_pressed"]

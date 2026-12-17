@@ -25,9 +25,9 @@ custom_minimum_size = Vector2(950, 450)
 layout_mode = 2
 
 [node name="TitleLabel" type="Label" parent="PanelContainer/MainLayout" unique_id=308351034]
+theme_type_variation = &"Heading"
 layout_mode = 2
-theme_override_font_sizes/font_size = 30
-text = "ИНВЕНТАРЬ"
+text = "Инвентарь"
 horizontal_alignment = 1
 
 [node name="DescriptionMargin" type="MarginContainer" parent="PanelContainer/MainLayout" unique_id=1662245871]
@@ -37,8 +37,8 @@ theme_override_constants/margin_top = 20
 theme_override_constants/margin_right = 2
 
 [node name="DescriptionLabel" type="Label" parent="PanelContainer/MainLayout/DescriptionMargin" unique_id=1155790115]
+theme_override_font_sizes/font_size = 23
 layout_mode = 2
-theme_override_font_sizes/font_size = 20
 autowrap_mode = 2
 
 [node name="ItemsScroll" type="ScrollContainer" parent="PanelContainer/MainLayout" unique_id=1509735688]
@@ -63,15 +63,15 @@ theme_override_constants/v_separation = 12
 columns = 4
 
 [node name="InspectButton" type="Button" parent="PanelContainer/MainLayout"]
+theme_override_font_sizes/font_size = 23
 visible = false
 layout_mode = 2
 size_flags_horizontal = 4
-theme_override_font_sizes/font_size = 20
 text = "Осмотреть"
 
 [node name="DropButton" type="Button" parent="PanelContainer/MainLayout" unique_id=21559982]
+theme_override_font_sizes/font_size = 23
 custom_minimum_size = Vector2(200, 45)
 layout_mode = 2
 size_flags_horizontal = 4
-theme_override_font_sizes/font_size = 20
 text = "Выбросить"

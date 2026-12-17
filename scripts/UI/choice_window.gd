@@ -13,7 +13,6 @@ var message_label: RichTextLabel
 
 func _ready() -> void:
 	var choice_theme := Theme.new()
-	choice_theme.default_font = load("res://assets/fonts/21063.otf")
 	choice_theme.set_stylebox("normal", "Button", _card_style(Color("493328"), Color("855f41")))
 	choice_theme.set_stylebox("hover", "Button", _card_style(Color("62442e"), Color("e6b574")))
 	choice_theme.set_stylebox("pressed", "Button", _card_style(Color("38271d"), Color("e6b574")))
@@ -28,7 +27,6 @@ func _ready() -> void:
 	message_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	message_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	message_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	message_label.add_theme_font_size_override("normal_font_size", 22)
 	message_label.add_theme_color_override("default_color", Color("fff0d6"))
 
 	content_container.add_child(message_label)
@@ -84,7 +82,10 @@ func open_choice(window_title: String, options: Array[Dictionary], message: Stri
 		var option_id: String = str(option.get("id", ""))
 
 		button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		button.add_theme_font_size_override("font_size", 26 if option_id.is_empty() else 30)
+		if option_id.is_empty():
+			button.theme_type_variation = &"SecondaryButton"
+		else:
+			button.add_theme_font_size_override("font_size", 28)
 		button.custom_minimum_size.y = 56 if option_id.is_empty() else 84
 
 		var texture := _option_texture(option_id)

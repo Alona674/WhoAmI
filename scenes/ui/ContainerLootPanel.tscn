@@ -34,6 +34,8 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="Title" type="Label" parent="Background" unique_id=1617037344]
+theme_type_variation = &"Heading"
+theme_override_font_sizes/font_size = 32
 layout_mode = 0
 offset_left = 25.0
 offset_top = 20.0
@@ -64,6 +66,7 @@ grow_vertical = 0
 text = "Забрать всё"
 
 [node name="CloseButton" type="Button" parent="Background" unique_id=2031130475]
+theme_override_font_sizes/font_size = 18
 layout_mode = 0
 offset_left = 671.0
 offset_right = 700.0

@@ -16,14 +16,17 @@ grow_horizontal = 2
 grow_vertical = 0
 
 [node name="Text" type="Label" parent="DialogueBox" unique_id=728147799]
+theme_override_font_sizes/font_size = 30
 layout_mode = 0
 offset_left = 30.0
 offset_top = 70.0
 offset_right = 1810.0
 offset_bottom = 165.0
+autowrap_mode = 3
 text = "Это тестовый диалог."
 
 [node name="Speaker" type="Label" parent="DialogueBox" unique_id=1457850218]
+theme_type_variation = &"Heading"
 layout_mode = 0
 offset_left = 30.0
 offset_top = 20.0
@@ -32,15 +35,18 @@ offset_bottom = 65.0
 text = "Тедди"
 
 [node name="ContinueHint" type="Label" parent="DialogueBox" unique_id=762490207]
+theme_type_variation = &"Caption"
+theme_override_font_sizes/font_size = 21
 layout_mode = 0
-offset_left = 1500.0
-offset_top = 330.0
+offset_left = 1300.0
+offset_top = 308.0
 offset_right = 1814.0
 offset_bottom = 354.0
 text = "Нажмите E, чтобы продолжить"
 horizontal_alignment = 2
 
 [node name="EndButton" type="Button" parent="DialogueBox"]
+theme_override_font_sizes/font_size = 21
 offset_left = 1530.0
 offset_top = 180.0
 offset_right = 1820.0
@@ -49,6 +55,7 @@ text = "Закончить диалог"
 visible = false
 
 [node name="WriteButton" type="Button" parent="DialogueBox"]
+theme_override_font_sizes/font_size = 21
 offset_left = 1530.0
 offset_top = 235.0
 offset_right = 1820.0
@@ -65,6 +72,7 @@ placeholder_text = "Напиши Светику..."
 visible = false
 
 [node name="SendButton" type="Button" parent="DialogueBox"]
+theme_override_font_sizes/font_size = 21
 offset_left = 1580.0
 offset_top = 290.0
 offset_right = 1820.0

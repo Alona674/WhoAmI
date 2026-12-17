@@ -23,7 +23,6 @@
 [ext_resource type="PackedScene" uid="uid://t8svf7fsxox8" path="res://scenes/rooms/diary.tscn" id="15_ykv2i"]
 [ext_resource type="Script" uid="uid://c0tvycnscamio" path="res://scripts/interaction/diary_interaction.gd" id="22_ah6rp"]
 [ext_resource type="Script" uid="uid://bp7d4ullk61nu" path="res://scenes/rooms/tutorial_overlay.gd" id="25_irqvl"]
-[ext_resource type="FontFile" uid="uid://c6nq3oblim1n3" path="res://assets/fonts/21063.otf" id="25_l2mfn"]
 [ext_resource type="Texture2D" uid="uid://c54qe3bq2omeb" path="res://art/items/bedroom/beg.png" id="bag_texture"]
 [ext_resource type="Texture2D" uid="uid://qhkwp65p6hru" path="res://art/items/bedroom/book.png" id="book_texture"]
 [ext_resource type="PackedScene" uid="uid://b1b43a1qe8u1t" path="res://scenes/rooms/objects/Wardrobe.tscn" id="cabinet"]
@@ -228,6 +227,8 @@ expand_mode = 1
 stretch_mode = 6
 
 [node name="CloseHint" type="Label" parent="UILayer/WindowView" unique_id=1952587029]
+theme_type_variation = &"Caption"
+theme_override_font_sizes/font_size = 22
 layout_mode = 0
 anchor_top = 1.0
 anchor_right = 1.0
@@ -236,7 +237,6 @@ offset_top = -70.0
 theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
 theme_override_constants/shadow_offset_x = 2
 theme_override_constants/shadow_offset_y = 2
-theme_override_font_sizes/font_size = 26
 text = "E / Esc — Вернуться в комнату"
 horizontal_alignment = 1
 
@@ -286,15 +286,14 @@ theme_override_constants/margin_bottom = 15
 layout_mode = 2
 
 [node name="TitleLabel" type="Label" parent="UILayer/TutorialOverlay/TutorialPanel/PanelMargin/VBoxContainer" unique_id=118994590]
+theme_type_variation = &"Heading"
+theme_override_font_sizes/font_size = 38
 layout_mode = 2
-theme_override_fonts/font = ExtResource("25_l2mfn")
-theme_override_font_sizes/font_size = 40
-text = "УПРАВЛЕНИЕ"
+text = "Управление"
 horizontal_alignment = 1
 
 [node name="TitleLabel2" type="Label" parent="UILayer/TutorialOverlay/TutorialPanel/PanelMargin/VBoxContainer" unique_id=1235504246]
 layout_mode = 2
-theme_override_fonts/font = ExtResource("25_l2mfn")
 theme_override_font_sizes/font_size = 10
 horizontal_alignment = 1
 
@@ -307,77 +306,74 @@ alignment = 1
 layout_mode = 2
 
 [node name="KeyLabel" type="Label" parent="UILayer/TutorialOverlay/TutorialPanel/PanelMargin/VBoxContainer/ControlsRow/MoveGroup" unique_id=914787011]
+theme_type_variation = &"Emphasis"
+theme_override_font_sizes/font_size = 42
 layout_mode = 2
-theme_override_fonts/font = ExtResource("25_l2mfn")
-theme_override_font_sizes/font_size = 50
 text = "A / D"
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="ActionLabel" type="Label" parent="UILayer/TutorialOverlay/TutorialPanel/PanelMargin/VBoxContainer/ControlsRow/MoveGroup" unique_id=1348324612]
+theme_override_font_sizes/font_size = 24
+layout_mode = 2
+text = "Движение"
+horizontal_alignment = 1
 
 [node name="InteractGroup" type="VBoxContainer" parent="UILayer/TutorialOverlay/TutorialPanel/PanelMargin/VBoxContainer/ControlsRow" unique_id=1168935447]
 layout_mode = 2
 
 [node name="KeyLabel" type="Label" parent="UILayer/TutorialOverlay/TutorialPanel/PanelMargin/VBoxContainer/ControlsRow/InteractGroup" unique_id=13444559]
+theme_type_variation = &"Emphasis"
+theme_override_font_sizes/font_size = 42
 layout_mode = 2
-theme_override_fonts/font = ExtResource("25_l2mfn")
-theme_override_font_sizes/font_size = 50
 text = "E"
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="ActionLabel" type="Label" parent="UILayer/TutorialOverlay/TutorialPanel/PanelMargin/VBoxContainer/ControlsRow/InteractGroup" unique_id=2094134840]
+theme_override_font_sizes/font_size = 24
 layout_mode = 2
-theme_override_fonts/font = ExtResource("25_l2mfn")
-theme_override_font_sizes/font_size = 25
 text = "Взаимодействие"
+horizontal_alignment = 1
 
 [node name="InventoryGroup" type="VBoxContainer" parent="UILayer/TutorialOverlay/TutorialPanel/PanelMargin/VBoxContainer/ControlsRow" unique_id=1247004177]
 layout_mode = 2
 
 [node name="KeyLabel" type="Label" parent="UILayer/TutorialOverlay/TutorialPanel/PanelMargin/VBoxContainer/ControlsRow/InventoryGroup" unique_id=1167381523]
+theme_type_variation = &"Emphasis"
+theme_override_font_sizes/font_size = 42
 layout_mode = 2
-theme_override_fonts/font = ExtResource("25_l2mfn")
-theme_override_font_sizes/font_size = 50
 text = "Q"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="ActionLabel" type="Label" parent="UILayer/TutorialOverlay/TutorialPanel/PanelMargin/VBoxContainer/ControlsRow/InventoryGroup/KeyLabel" unique_id=1348324612]
-layout_mode = 0
-offset_left = -563.0
-offset_top = 64.0
-offset_right = -428.0
-offset_bottom = 94.0
-theme_override_fonts/font = ExtResource("25_l2mfn")
-theme_override_font_sizes/font_size = 25
-text = "Движение"
-
 [node name="ActionLabel" type="Label" parent="UILayer/TutorialOverlay/TutorialPanel/PanelMargin/VBoxContainer/ControlsRow/InventoryGroup" unique_id=1154962301]
+theme_override_font_sizes/font_size = 24
 layout_mode = 2
-theme_override_fonts/font = ExtResource("25_l2mfn")
-theme_override_font_sizes/font_size = 25
 text = "Инвентарь"
+horizontal_alignment = 1
 
 [node name="PauseGroup" type="VBoxContainer" parent="UILayer/TutorialOverlay/TutorialPanel/PanelMargin/VBoxContainer/ControlsRow" unique_id=298549320]
 layout_mode = 2
 
 [node name="KeyLabel" type="Label" parent="UILayer/TutorialOverlay/TutorialPanel/PanelMargin/VBoxContainer/ControlsRow/PauseGroup" unique_id=586152346]
+theme_type_variation = &"Emphasis"
+theme_override_font_sizes/font_size = 42
 layout_mode = 2
-theme_override_fonts/font = ExtResource("25_l2mfn")
-theme_override_font_sizes/font_size = 50
 text = "Esc"
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="ActionLabel" type="Label" parent="UILayer/TutorialOverlay/TutorialPanel/PanelMargin/VBoxContainer/ControlsRow/PauseGroup" unique_id=1571888827]
+theme_override_font_sizes/font_size = 24
 layout_mode = 2
-theme_override_fonts/font = ExtResource("25_l2mfn")
-theme_override_font_sizes/font_size = 25
 text = "Пауза"
+horizontal_alignment = 1
 
 [node name="Label" type="Label" parent="UILayer/TutorialOverlay/TutorialPanel/PanelMargin/VBoxContainer" unique_id=1901272564]
+theme_type_variation = &"Caption"
+theme_override_font_sizes/font_size = 20
 layout_mode = 2
-theme_override_fonts/font = ExtResource("25_l2mfn")
 text = "
 Нажмите любую клавишу, чтобы продолжить"
 horizontal_alignment = 1
