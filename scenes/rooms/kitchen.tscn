@@ -1,23 +1,22 @@
 [gd_scene format=3 uid="uid://7nwoaa0r2m0v"]
 
-[ext_resource type="Shader" path="res://scripts/effects/room_floor.gdshader" id="room_floor"]
 [ext_resource type="Script" uid="uid://c8rrokge5yrwg" path="res://scripts/core/kitchen.gd" id="1_kitchen"]
 [ext_resource type="Texture2D" uid="uid://b8htphertoku8" path="res://art/rooms/kutchen/kitchen_bg_interactions.png" id="2_bg"]
 [ext_resource type="PackedScene" uid="uid://bu8vxbbtt4e44" path="res://scenes/characters/player.tscn" id="3_player"]
+[ext_resource type="Script" uid="uid://3c4xkneuemol" path="res://scripts/interaction/mama.gd" id="4_4bsll"]
 [ext_resource type="Texture2D" uid="uid://b70wm3x1upr1b" path="res://art/characters/mikhail_walk/mikhail_walk_07.png" id="4_wjo8k"]
+[ext_resource type="Texture2D" uid="uid://cp708ub55hx7p" path="res://art/characters/mama.png" id="5_nd2m6"]
 [ext_resource type="Texture2D" uid="uid://dpkrqpugn4bxw" path="res://art/characters/mikhail_walk/mikhail_walk_08.png" id="5_prl6a"]
 [ext_resource type="Texture2D" uid="uid://ydh3abdxk5rl" path="res://art/characters/mikhail_walk/mikhail_walk_09.png" id="6_re2ba"]
+[ext_resource type="Texture2D" uid="uid://cahvwpuhj4t4t" path="res://art/items/kitchen/scales.png" id="6_scales_tex"]
 [ext_resource type="Texture2D" uid="uid://rlx3wkmfw223" path="res://art/characters/mikhail_walk/mikhail_walk_02.png" id="7_w4lih"]
+[ext_resource type="Texture2D" uid="uid://ct7fkoaa8l1kb" path="res://art/items/kitchen/chest.png" id="8_chest_tex"]
 [ext_resource type="Texture2D" uid="uid://bwn4atv47ltmc" path="res://art/characters/mikhail_walk/mikhail_walk_04.png" id="8_gaxja"]
 [ext_resource type="Texture2D" uid="uid://dhn73k7m11jhe" path="res://art/characters/mikhail_walk/mikhail_walk_01.png" id="9_ng4nx"]
+[ext_resource type="Texture2D" uid="uid://c2t42youeerj" path="res://art/items/kitchen/jug_flowers.png" id="10_jug_tex"]
 [ext_resource type="Texture2D" uid="uid://0qnboxc7xjm8" path="res://art/characters/mikhail_walk/mikhail_walk_03.png" id="10_nbxvm"]
 [ext_resource type="Texture2D" uid="uid://ehybgvmm0uk7" path="res://art/characters/mikhail_walk/mikhail_walk_05.png" id="11_nievg"]
 [ext_resource type="Texture2D" uid="uid://c8mrulclpbeg5" path="res://art/characters/mikhail_walk/mikhail_walk_06.png" id="12_0357s"]
-[ext_resource type="Script" uid="uid://3c4xkneuemol" path="res://scripts/interaction/mama.gd" id="4_4bsll"]
-[ext_resource type="Texture2D" uid="uid://cp708ub55hx7p" path="res://art/characters/mama.png" id="5_nd2m6"]
-[ext_resource type="Texture2D" uid="uid://cahvwpuhj4t4t" path="res://art/items/kitchen/scales.png" id="6_scales_tex"]
-[ext_resource type="Texture2D" uid="uid://ct7fkoaa8l1kb" path="res://art/items/kitchen/chest.png" id="8_chest_tex"]
-[ext_resource type="Texture2D" uid="uid://c2t42youeerj" path="res://art/items/kitchen/jug_flowers.png" id="10_jug_tex"]
 [ext_resource type="Texture2D" uid="uid://dq8dnjfjpc4mm" path="res://art/items/kitchen/pan.png" id="12_pan_tex"]
 [ext_resource type="PackedScene" uid="uid://b1d7m4myvd8ma" path="res://scenes/ui/DialogueManager.tscn" id="13_dialogue"]
 [ext_resource type="Script" uid="uid://ceu0h1yy7x0j0" path="res://scripts/dialogue/dialogue_manager.gd" id="14_33dcn"]
@@ -29,9 +28,9 @@
 [ext_resource type="Script" uid="uid://r1fb66u1jst0" path="res://scripts/interaction/kitchen_item.gd" id="19_nsrbe"]
 [ext_resource type="Texture2D" uid="uid://cajmropuvhfw1" path="res://art/items/kitchen/salt.png" id="20_u5w5f"]
 [ext_resource type="Texture2D" uid="uid://xgju101jsg3s" path="res://art/items/kitchen/sugar.png" id="21_4a0ue"]
+[ext_resource type="Script" uid="uid://bshpr3t311bv5" path="res://scripts/interaction/dish_cabinet.gd" id="dish_cabinet"]
+[ext_resource type="Shader" uid="uid://b75gx3h2ff0cv" path="res://scripts/effects/room_floor.gdshader" id="room_floor"]
 [ext_resource type="PackedScene" path="res://scenes/characters/svetik.tscn" id="svetik_companion"]
-
-[ext_resource type="Script" path="res://scripts/interaction/dish_cabinet.gd" id="dish_cabinet"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_room_floor"]
 shader = ExtResource("room_floor")
@@ -150,15 +149,31 @@ script = ExtResource("14_33dcn")
 
 [node name="EndButton" parent="DialogueManager/DialogueBox" parent_id_path=PackedInt32Array(1471203884, 1197078297) index="3"]
 layout_mode = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 290.0
+offset_bottom = 45.0
 
 [node name="WriteButton" parent="DialogueManager/DialogueBox" parent_id_path=PackedInt32Array(1471203884, 1197078297) index="4"]
 layout_mode = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 290.0
+offset_bottom = 45.0
 
 [node name="MessageInput" parent="DialogueManager/DialogueBox" parent_id_path=PackedInt32Array(1471203884, 1197078297) index="5"]
 layout_mode = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 1530.0
+offset_bottom = 50.0
 
 [node name="SendButton" parent="DialogueManager/DialogueBox" parent_id_path=PackedInt32Array(1471203884, 1197078297) index="6"]
 layout_mode = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 240.0
+offset_bottom = 50.0
 
 [node name="UILayer" type="CanvasLayer" parent="." unique_id=1811753013]
 
@@ -351,15 +366,15 @@ position = Vector2(1294, 503)
 shape = SubResource("RectangleShape2D_nsrbe")
 debug_color = Color(0.8549829, 0.00078722654, 0.8893967, 0.41960785)
 
-[node name="DishCabinet" type="Area2D" parent="."]
+[node name="DishCabinet" type="Area2D" parent="." unique_id=2042392043]
 position = Vector2(743, 510)
 script = ExtResource("dish_cabinet")
-interaction_name = "Шкаф с посудой"
-interaction_action = "Открыть"
 cabinet_title = "Шкаф с посудой"
 door_rect = Rect2(662, 446, 186, 98)
+interaction_name = "Шкаф с посудой"
+interaction_action = "Открыть"
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="DishCabinet"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="DishCabinet" unique_id=1090046512]
 shape = SubResource("chapter_reach")
 
 [editable path="Player"]

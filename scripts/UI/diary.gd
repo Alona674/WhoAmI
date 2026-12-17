@@ -66,6 +66,15 @@ func _ready() -> void:
 
 
 func open_diary() -> void:
+	var room = get_tree().current_scene
+	var current_player = get_tree().get_first_node_in_group("player")
+
+	print("----- ОТКРЫТИЕ ДНЕВНИКА -----")
+	print("Комната: ", room.name)
+	print("Room busy: ", room.get("busy"))
+	print("Player can_move: ", current_player.can_move if current_player != null else "PLAYER NULL")
+	print("Dialogue open: ", room.get_node_or_null("DialogueManager").is_open if room.get_node_or_null("DialogueManager") != null else "NO DIALOGUE")
+	print("Diary visible: ", visible)
 	if visible or _is_editing_text() or _has_other_modal() or get_tree().paused:
 		return
 

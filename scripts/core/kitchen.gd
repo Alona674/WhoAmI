@@ -197,6 +197,7 @@ func say(speaker: String, words: String) -> void:
 # ВЗАИМОДЕЙСТВИЕ С МАМОЙ
 # ==========================================
 
+
 func mama_interacted() -> void:
 	if not _can_interact():
 		return
@@ -254,8 +255,31 @@ func mama_interacted() -> void:
 		player.can_move = true
 		return
 
-	# ВТОРАЯ ВСТРЕЧА: ПЕРЕДАЧА ПРИПРАВЫ
+	# ПОДТВЕРЖДЕНИЕ ПЕРЕД ПЕРЕДАЧЕЙ ПРИПРАВЫ
 	if seasoning_chosen and not GameState.get_flag("kitchen_seasoning_delivered"):
+
+		var confirmation_options: Array[Dictionary] = [
+			{"id": "", "text": "Отмена"},
+			{"id": "continue", "text": "Продолжить"}
+		]
+
+		var confirmation_message := "[font_size=19][i]Мама уже ждёт тебя за столом, а отец скоро вернётся домой.[/i][/font_size]\n\nПосле того как ты отдашь ей приправу, начнётся семейный ужин, и вернуться к незавершённым делам на кухне уже не получится.\n\n[b]Вы уверены, что хотите продолжить?[/b]"
+
+		choice_window.open_choice(
+			"Ужин почти готов",
+			confirmation_options,
+			confirmation_message
+		)
+
+		var confirmation_id: String = await choice_window.option_selected
+
+		# Если игрок отменил разговор
+		if confirmation_id != "continue":
+			busy = false
+			player.can_move = true
+			return
+
+		# ВТОРАЯ ВСТРЕЧА: ПЕРЕДАЧА ПРИПРАВЫ
 
 		var has_salt: bool = GameState.has_item("kitchen_salt")
 		var has_sugar: bool = GameState.has_item("kitchen_sugar")
@@ -314,9 +338,11 @@ func mama_interacted() -> void:
 
 		print("Отношения со Светиком: ", GameState.get_fragment_relationship())
 
+		# Закрываем оба предыдущих задания
 		diary.complete_quest("Найти соль")
 		diary.complete_quest("Подсластить этот вечер")
 
+		# Добавляем новое задание
 		diary.add_quest(
 			"Как всегда званый ужин",
 			"Мама закончила готовить. Пора присоединиться к семейному ужину."
@@ -324,6 +350,7 @@ func mama_interacted() -> void:
 
 	busy = false
 	player.can_move = true
+
 
 
 # ==========================================
@@ -417,9 +444,9 @@ func start_dinner() -> void:
 
 	# Показываем изображение ужина под чёрным экраном
 	dinner_image.show()
-	dinner_overlay.color.a = 1.0
+	dinner_overlay.show()
+	dinner_overlay.color = Color.BLACK
 
-	# Плавно открываем изображение
 	await fade_screen(0.0, 1.5)
 
 	var dinner_dialogues: Array[Dictionary]
