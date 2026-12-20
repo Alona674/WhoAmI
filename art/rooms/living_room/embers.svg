@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="172" height="230" viewBox="0 0 172 230">
+  <defs><radialGradient id="glow"><stop stop-color="#ffd173" stop-opacity=".75"/><stop offset="1" stop-color="#fd5723" stop-opacity="0"/></radialGradient><linearGradient id="coal" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#241823"/><stop offset=".7" stop-color="#42252a"/><stop offset="1" stop-color="#ff7533" stop-opacity=".12"/></linearGradient></defs>
+  <ellipse cx="86" cy="127" rx="86" ry="103" fill="url(#glow)"/>
+  <path d="M37 225Q66 167 36 151 Q20 135 28 96 L46 54 Q51 38 53 24 Q67 40 77 30 L99 20 Q105 41 125 43 L145 95 Q151 120 135 138 Q111 163 134 224Z" fill="url(#coal)" stroke="#d96c42" stroke-opacity=".6" stroke-width="2"/>
+  <path d="M51 88Q67 87 76 100 Q59 103 51 88M119 88Q104 87 95 100 Q111 103 119 88" fill="#ffd577"/>
+  <path d="M65 128 Q85 117 106 130 Q88 126 78 137 Q72 133 65 128Z" fill="#8e4333"/>
+  <g fill="#ffc77b"><circle cx="22" cy="136" r="2"/><circle cx="151" cy="111" r="2"/><circle cx="40" cy="37" r="2"/><circle cx="133" cy="67" r="2"/><circle cx="30" cy="193" r="2"/><circle cx="145" cy="180" r="1.5"/></g>
+</svg>

@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://dhwgu3ko312kj"]
 
 [ext_resource type="Script" uid="uid://dfxqodub5trq2" path="res://scripts/UI/loadzone.gd" id="1_knkee"]
-[ext_resource type="Texture2D" uid="uid://dmh7ur7wg22qg" path="res://art/background/backset.png" id="1_md21x"]
+[ext_resource type="Texture2D" path="res://art/paper/bed.png" id="1_md21x"]
 
 [node name="LoadZone" type="Control" unique_id=894989274]
 layout_mode = 3

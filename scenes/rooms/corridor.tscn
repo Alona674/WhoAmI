@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://blpaawsoj6qqk"]
 
 [ext_resource type="Shader" path="res://scripts/effects/room_floor.gdshader" id="room_floor"]
-[ext_resource type="Texture2D" uid="uid://c2ru4dlqycga6" path="res://art/rooms/corridor/lobby.png" id="1_l4eda"]
+[ext_resource type="Texture2D" path="res://art/paper/hall.png" id="1_l4eda"]
 [ext_resource type="Script" uid="uid://c1bt346yx8dph" path="res://scripts/core/corridor.gd" id="1_u6nsy"]
 [ext_resource type="PackedScene" uid="uid://bu8vxbbtt4e44" path="res://scenes/characters/player.tscn" id="2_u6nsy"]
 [ext_resource type="PackedScene" uid="uid://hisq1d0ohn27" path="res://scenes/ui/PauseMenu.tscn" id="4_a5ngl"]
@@ -95,8 +95,8 @@ size = Vector2(58, 112)
 script = ExtResource("1_u6nsy")
 
 [node name="background" type="Sprite2D" parent="." unique_id=1464366112]
-material = SubResource("ShaderMaterial_room_floor")
-scale = Vector2(1, 1.0801105)
+z_index = -5
+scale = Vector2(1, 1)
 texture = ExtResource("1_l4eda")
 centered = false
 
@@ -157,10 +157,10 @@ shape = SubResource("RectangleShape2D_xm07l")
 debug_color = Color(2.4065375e-07, 0.6440524, 0.29436648, 0.41960785)
 
 [node name="CorridorEntryPoint" type="Marker2D" parent="." unique_id=1421828375]
-position = Vector2(2067.0193, 630)
+position = Vector2(2067.0193, 664)
 
 [node name="KitchenDoor" type="Area2D" parent="." unique_id=1411205589]
-position = Vector2(1785.4191, 216.06564)
+position = Vector2(1680,216)
 scale = Vector2(0.74516, 0.74516)
 script = ExtResource("4_jf14u")
 interaction_name = "Кухня"
@@ -174,7 +174,7 @@ shape = SubResource("RectangleShape2D_jf14u")
 debug_color = Color(0.6698354, 0.50982684, 3.85046e-07, 0.41960785)
 
 [node name="CorridorKitchEntryPoint" type="Marker2D" parent="." unique_id=179724774]
-position = Vector2(1777, 630)
+position = Vector2(1777, 664)
 
 [node name="BathroomDoor" type="Area2D" parent="." unique_id=1631621531]
 position = Vector2(1257.1007, 230.96884)
@@ -191,14 +191,16 @@ shape = SubResource("RectangleShape2D_bnshd")
 debug_color = Color(0.1480253, 0.51938385, 0.99999994, 0.41960785)
 
 [node name="CorridorBathEntryPoint" type="Marker2D" parent="." unique_id=1227584272]
-position = Vector2(1229.1936, 630)
+position = Vector2(1229.1936, 664)
 
 [node name="HallDoor" type="Area2D" parent="." unique_id=930822168]
 position = Vector2(700.4675, 230.96794)
 scale = Vector2(0.74516, 0.74516)
 script = ExtResource("4_jf14u")
 interaction_name = "Гостиная"
-dialogue_text = "Пока заперто."
+interaction_action = "Войти"
+target_scene = "res://scenes/rooms/living_room.tscn"
+target_spawn_point = "FromCorridor"
 
 [node name="halldoor_collision" type="CollisionShape2D" parent="HallDoor" unique_id=2088473966]
 position = Vector2(-4.0307007, 264.9183)
@@ -206,14 +208,19 @@ shape = SubResource("RectangleShape2D_7eq0f")
 debug_color = Color(0.9319053, 0.13653532, 0.55656636, 0.41960785)
 
 [node name="CorridorHallEntryPoint" type="Marker2D" parent="." unique_id=1765757469]
-position = Vector2(698, 630)
+position = Vector2(698, 664)
+
+[node name="FromLivingRoom" type="Marker2D" parent="."]
+position = Vector2(698, 664)
 
 [node name="Door" type="Area2D" parent="." unique_id=1711530445]
 position = Vector2(79, 149)
 scale = Vector2(0.74516, 0.74516)
 script = ExtResource("4_jf14u")
-interaction_name = "Выход"
-dialogue_text = "Пока рано выходить на улицу."
+interaction_name = "Двор"
+interaction_action = "Выйти"
+target_scene = "res://scenes/rooms/yard.tscn"
+target_spawn_point = "YardEntryPoint"
 
 [node name="door_collision" type="CollisionShape2D" parent="Door" unique_id=89497929]
 position = Vector2(12.544991, 364.47528)
@@ -221,7 +228,10 @@ shape = SubResource("RectangleShape2D_0bt2f")
 debug_color = Color(0.9281145, 0.2626459, 0.14572746, 0.41960785)
 
 [node name="CorridordoorEntryPoint" type="Marker2D" parent="." unique_id=1444339798]
-position = Vector2(100, 630)
+position = Vector2(100, 664)
+
+[node name="FromYard" type="Marker2D" parent="."]
+position = Vector2(100, 664)
 
 [node name="UILayer" type="CanvasLayer" parent="." unique_id=351881992]
 
@@ -229,21 +239,25 @@ position = Vector2(100, 630)
 visible = false
 
 [node name="chear" type="Sprite2D" parent="." unique_id=2116134955]
+visible = false
 position = Vector2(845.6455, 594.5924)
 scale = Vector2(0.09, 0.06656756)
 texture = ExtResource("18_di4b6")
 
 [node name="flowers" type="Sprite2D" parent="." unique_id=1733519487]
+visible = false
 position = Vector2(1406.6455, 449.59235)
 scale = Vector2(0.059832323, 0.05984153)
 texture = ExtResource("19_p1swp")
 
 [node name="globe" type="Sprite2D" parent="." unique_id=1828192961]
+visible = false
 position = Vector2(911.6455, 443.59235)
 scale = Vector2(0.10005711, 0.0861853)
 texture = ExtResource("20_inq4i")
 
 [node name="painting" type="Sprite2D" parent="." unique_id=1560313164]
+visible = false
 position = Vector2(469.64554, 347.59235)
 scale = Vector2(0.0933206, 0.0933597)
 texture = ExtResource("21_rtyor")
@@ -262,7 +276,7 @@ interaction_action = "Выбрать ящик"
 shape = SubResource("chapter_reach")
 
 [node name="SecondDresser" type="Area2D" parent="."]
-position = Vector2(2008, 545)
+position = Vector2(1870,545)
 script = ExtResource("dresser")
 interaction_name = "Верхний ящик комода"
 interaction_action = "Открыть"

@@ -10,7 +10,7 @@ var was_paused: bool
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	color = Color(0.06, 0.045, 0.035, 0.96)
+	color = Color("231e2ff7")
 	add_child(canvas)
 	canvas.size = design_size
 	close_button.text = "Закрыть"
@@ -31,6 +31,7 @@ func picture(texture: Texture2D, rect: Rect2, parent: Control = canvas) -> Textu
 	var image := TextureRect.new()
 	image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	image.self_modulate = Color("e6c6b3")
 	image.texture = texture
 	image.position = rect.position
 	image.size = rect.size

@@ -8,15 +8,14 @@ signal diary_closed
 @onready var torn_pages: TextureRect = $Background/TornPages
 @onready var left_page: Control = $Background/LeftPage
 @onready var right_page: Control = $Background/RightPage
-@onready var history_text: RichTextLabel = $Background/LeftPage/HistoryText
-@onready var quest_text: RichTextLabel = $Background/RightPage/QuestText
+@onready var quest_text: RichTextLabel = $Background/LeftPage/QuestText
+@onready var history_text: RichTextLabel = $Background/RightPage/HistoryText
 @onready var page_turn: TextureRect = $Background/LeftPage/PageTurn
 @onready var page_turn_back: TextureRect = $Background/RightPage/PageTurnBack
 
 const CURL_SHADER := preload("res://scripts/effects/diary_curl.gdshader")
-const TEAR_SHADER := preload("res://scripts/effects/diary_tear.gdshader")
-const DIARY_MICHAEL: Texture2D = preload("res://art/items/bedroom/diary_blank.png")
-const DIARY_BLANK: Texture2D = preload("res://art/items/bedroom/diary_michael.png")
+const OPEN_SHADER := preload("res://scripts/effects/book_open.gdshader")
+const PAGES := preload("res://art/paper/pages.png")
 
 var page_scene_playing: bool = false
 var turning_page: bool = false
@@ -51,13 +50,17 @@ func _ready() -> void:
 	
 
 
+	var handwriting := SystemFont.new()
+	handwriting.font_names = PackedStringArray(["Segoe Print","Georgia"])
+	for label in [quest_text,history_text]:
+		label.add_theme_font_override("normal_font",handwriting)
+		label.add_theme_font_size_override("normal_font_size",27)
+		label.add_theme_color_override("default_color",Color("392c3f"))
+	GameState.journal_changed.connect(_refresh_entry)
 	history_text.bbcode_enabled = true
 	quest_text.bbcode_enabled = true
 
-	if GameState.diary_svetik_intro_seen:
-		spread.texture = DIARY_BLANK
-	else:
-		spread.texture = DIARY_MICHAEL
+	spread.texture = PAGES
 
 	history_text.text = ""
 	quest_text.text = ""
@@ -84,12 +87,23 @@ func open_diary() -> void:
 	history_page_index = maxi(0, history_pages.size() - 1)
 	quest_page_index = 0
 	show()
+	history_page_index = maxi(0, history_pages.size() - 1)
 	_update_pages()
 
-	if GameState.svetik_has_appeared and not GameState.diary_svetik_intro_seen:
+	if not GameState.diary_svetik_intro_seen:
+		page_scene_playing = true
+		await _unfold()
+		page_scene_playing = false
+		if not GameState.svetik_has_appeared:
+			history_text.text = "Страницы пусты. Из шкафа снова доносится стук."
+			return
 		var room := get_tree().current_scene
 		if not room.has_method("can_talk_to_svetik") or room.can_talk_to_svetik():
 			await play_svetik_page_scene()
+
+func _refresh_entry() -> void:
+	if visible and not page_scene_playing and not turning_page:
+		_update_pages()
 
 
 func _is_editing_text() -> bool:
@@ -148,22 +162,18 @@ func toggle_diary() -> void:
 		open_diary()
 
 
-# Добавить запись в историю Светика
+# Story clues written by the double stay verbatim. Svetik writes via /diary.
 func add_history_entry(entry: String) -> void:
-	if history_pages.size() == 1 and history_pages[0].is_empty():
-		history_pages[0] = entry
-	else:
-		history_pages.append(entry)
+	if history_pages == [""]:
+		history_pages.clear()
+	history_pages.append(entry)
 	history_page_index = history_pages.size() - 1
 	_update_pages()
 
 
 # Добавить новое задание
 func add_quest(title: String, description: String) -> void:
-	active_quests.append({
-		"title": title,
-		"description": description
-	})
+	GameState.add_diary_quest(title, description)
 
 	quest_page_index = 0
 	_update_pages()
@@ -177,13 +187,9 @@ func update_quest(title: String, description: String) -> void:
 
 # Завершить задание и переместить его в архив
 func complete_quest(title: String) -> void:
-	for i in range(active_quests.size()):
-		if active_quests[i]["title"] == title:
-			completed_quests.append(active_quests[i])
-			active_quests.remove_at(i)
-			quest_page_index = 0
-			_update_pages()
-			return
+	GameState.finish_diary_quest(title)
+	quest_page_index = 0
+	_update_pages()
 
 
 func _update_pages() -> void:
@@ -198,7 +204,10 @@ func _update_pages() -> void:
 	if not GameState.diary_svetik_intro_seen:
 		return
 
-	history_text.text = history_pages[history_page_index]
+	history_page_index = clampi(history_page_index, 0, history_pages.size()-1)
+	var entry := history_pages[history_page_index]
+	var footer := "\n\n[center]‹   %d / %d   ›[/center]" % [history_page_index+1,history_pages.size()]
+	history_text.text = "[center][b]ЗАПИСКИ СВЕТИКА[/b][/center]\n\n" + entry + footer
 	if quest_page_index == 0:
 		quest_text.text = "[center][b]АКТИВНЫЕ ЗАДАНИЯ[/b][/center]\n\n"
 
@@ -206,7 +215,7 @@ func _update_pages() -> void:
 			quest_text.text += "[b]" + quest["title"] + "[/b]\n"
 			quest_text.text += quest["description"] + "\n\n"
 	else:
-		quest_text.text = "[center][b]ЗАВЕРШЕННОЕ ЗАДАНИЕ[/b][/center]\n\n"
+		quest_text.text = "[center][b]ЗАВЕРШЁННЫЕ ЗАДАНИЯ[/b][/center]\n\n"
 
 		for quest in completed_quests:
 			quest_text.text += "[b]" + quest["title"] + "[/b]\n"
@@ -228,39 +237,42 @@ func turn_quests() -> void:
 	_update_pages()
 
 
+func _unfold() -> void:
+
+	var cover := ShaderMaterial.new()
+	cover.shader = OPEN_SHADER
+	cover.set_shader_parameter("opening", 0.0)
+	spread.material = cover
+	var unfold := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	unfold.tween_property(cover, "shader_parameter/opening", 1.0, 0.62).from(0.0)
+	await unfold.finished
+	spread.material = null
+
 func play_svetik_page_scene() -> void:
 	page_scene_playing = true
-
-	# The blank book stays in place while the two illustrated sheets lift off.
-	spread.texture = DIARY_BLANK
-	torn_pages.position = spread.position
-	torn_pages.size = spread.size
-	torn_pages.texture = DIARY_MICHAEL
-	var paper := ShaderMaterial.new()
-	paper.shader = TEAR_SHADER
-	paper.set_shader_parameter("progress", 0.0)
-	torn_pages.material = paper
-	torn_pages.show()
-	var tear := create_tween()
-	tear.tween_interval(0.18)
-	tear.tween_property(paper, "shader_parameter/progress", 1.0, 2.1).from(0.0)
-	await tear.finished
-	torn_pages.hide()
-	torn_pages.material = null
-
 	var dialogue = get_tree().current_scene.get_node_or_null("DialogueManager")
 	if dialogue != null:
 		var previous_layer: int = dialogue.layer
 		dialogue.layer = get_canvas_layer_node().layer + 1
 		dialogue.show_dialogue("Михаил", "Куда делись мои записи?")
 		await dialogue.dialogue_closed
-		dialogue.show_dialogue("Светик", "Фу, у тебя там скука смертная! Теперь дневник буду вести я. Со мной будет куда веселее!")
+		history_text.text = "Эту скукотищу незачем записывать. Теперь дневник веду я.\n\nСветик"
+		history_text.visible_ratio = 0.0
+		var pen := create_tween()
+		pen.tween_property(history_text, "visible_ratio", 1.0, 1.25)
+		dialogue.show_dialogue("Светик", "Смотри на правую страницу. Видишь? И даже чернила не понадобились!")
 		await dialogue.dialogue_closed
+		pen.kill()
+		history_text.visible_ratio = 1.0
 		dialogue.layer = previous_layer
 		# The dialogue releases movement, but the diary is still open.
 		if is_instance_valid(locked_player):
 			locked_player.can_move = false
 
+	if history_pages == [""]:
+		history_pages.clear()
+	history_pages.insert(0, history_text.text if not history_text.text.is_empty() else "Теперь дневник веду я. Светик")
+	history_page_index = 0
 	GameState.diary_svetik_intro_seen = true
 	page_scene_playing = false
 	_update_pages()

@@ -7,18 +7,18 @@ content_margin_left = 28.0
 content_margin_top = 24.0
 content_margin_right = 28.0
 content_margin_bottom = 24.0
-bg_color = Color(0.13, 0.095, 0.075, 0.98)
+bg_color = Color(0.105, 0.09, 0.125, 0.98)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
 border_color = Color(0.74, 0.55, 0.32, 1)
-corner_radius_top_left = 14
-corner_radius_top_right = 14
-corner_radius_bottom_right = 14
-corner_radius_bottom_left = 14
+
+
+
+
 shadow_color = Color(0, 0, 0, 0.42)
-shadow_size = 12
+shadow_size = 6
 
 [node name="ChoiceWindow" type="Control" unique_id=485921653]
 layout_mode = 3
@@ -57,8 +57,8 @@ theme_override_constants/separation = 20
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.88, 0.67, 1)
 theme_override_font_sizes/font_size = 34
-horizontal_alignment = 1
+horizontal_alignment = 0
 
 [node name="OptionsContainer" type="VBoxContainer" parent="CenterContainer/PanelContainer/VBoxContainer" unique_id=2037859315]
 layout_mode = 2
-theme_override_constants/separation = 12
+theme_override_constants/separation = 6

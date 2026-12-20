@@ -10,10 +10,10 @@ var can_cancel := false
 
 func _ready() -> void:
 	var choice_theme := Theme.new()
-	choice_theme.default_font = load("res://assets/fonts/21063.otf")
-	choice_theme.set_stylebox("normal", "Button", _card_style(Color("493328"), Color("855f41")))
-	choice_theme.set_stylebox("hover", "Button", _card_style(Color("62442e"), Color("e6b574")))
-	choice_theme.set_stylebox("pressed", "Button", _card_style(Color("38271d"), Color("e6b574")))
+	choice_theme.default_font = ThemeDB.get_default_theme().default_font
+	choice_theme.set_stylebox("normal", "Button", _card_style(Color("29242e"), Color("735943")))
+	choice_theme.set_stylebox("hover", "Button", _card_style(Color("44343a"), Color("edbd78")))
+	choice_theme.set_stylebox("pressed", "Button", _card_style(Color("38271d"), Color("edbd78")))
 	choice_theme.set_color("font_color", "Button", Color("fff0d6"))
 	theme = choice_theme
 	hide()
@@ -22,13 +22,17 @@ func _ready() -> void:
 func _card_style(fill: Color, edge: Color) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
 	style.bg_color = fill
-	style.set_border_width_all(2)
+	style.border_width_left = 3
+	style.content_margin_left = 24
+	style.content_margin_right = 24
 	style.border_color = edge
-	style.set_corner_radius_all(9)
+	style.border_width_bottom = 1
 	return style
 
 
 func _option_texture(id: String) -> Texture2D:
+	if ResourceLoader.exists("res://art/paper/" + id + ".tres"):
+		return load("res://art/paper/" + id + ".tres")
 	if id == "diary":
 		return preload("res://art/items/bedroom/diary_closed.png")
 	if ChapterItems.ITEMS.has(id):
@@ -50,6 +54,7 @@ func open_choice(window_title: String, options: Array[Dictionary]) -> void:
 	# Создаём кнопки для новых вариантов
 	for option in options:
 		var button := Button.new()
+		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		button.text = str(option.get("text", "Вариант"))
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
@@ -60,7 +65,7 @@ func open_choice(window_title: String, options: Array[Dictionary]) -> void:
 		button.custom_minimum_size.y = 56 if option_id.is_empty() else 84
 		var texture := _option_texture(option_id)
 		if texture:
-			button.custom_minimum_size.y = 132
+			button.custom_minimum_size.y = 98
 			button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 			var icon := TextureRect.new()
 			icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -68,13 +73,15 @@ func open_choice(window_title: String, options: Array[Dictionary]) -> void:
 			icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 			icon.texture = texture
 			icon.position = Vector2(22, 10)
-			icon.size = Vector2(158, 112)
-			if option_id == "ruler":
-				icon.material = ChapterItems.RULER_MATERIAL
+			icon.size = Vector2(98, 78)
+			if texture is AtlasTexture and texture.atlas.resource_path.ends_with("props.png"):
+				var cut := ShaderMaterial.new()
+				cut.shader = preload("res://scripts/effects/cutout.gdshader")
+				icon.material = cut
 			button.add_child(icon)
 			for state in ["normal", "hover", "pressed"]:
 				var style := theme.get_stylebox(state, "Button").duplicate() as StyleBoxFlat
-				style.content_margin_left = 206
+				style.content_margin_left = 138
 				button.add_theme_stylebox_override(state, style)
 
 		button.pressed.connect(_on_option_pressed.bind(option_id))

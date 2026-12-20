@@ -11,6 +11,7 @@ signal dialogue_closed
 @onready var message_input: LineEdit = $DialogueBox/MessageInput
 @onready var send_button: Button = $DialogueBox/SendButton
 
+var prank_button: Button
 var player: CharacterBody2D
 var is_open: bool = false
 var typing: bool = false
@@ -25,6 +26,30 @@ var dialogue_sequence_index: int = 0
 
 
 func _ready() -> void:
+	dialogue_box.offset_left = 0
+	dialogue_box.offset_right = 0
+	dialogue_box.offset_bottom = 0
+	dialogue_box.offset_top = -360
+	var paper := StyleBoxFlat.new()
+	paper.bg_color = Color("241f2ef7")
+	dialogue_box.add_theme_stylebox_override("panel",paper)
+	var torn := Polygon2D.new()
+	var edge := PackedVector2Array([Vector2(0,3)])
+	var random := RandomNumberGenerator.new()
+	random.seed = 134
+	for x in range(0,1921,12):
+		edge.append(Vector2(x,random.randf_range(-10,-3)))
+	edge.append(Vector2(1920,3))
+	torn.polygon = edge
+	torn.color = paper.bg_color
+	dialogue_box.add_child(torn)
+	speaker_label.add_theme_color_override("font_color", Color("a4d7d1"))
+	speaker_label.add_theme_font_size_override("font_size",32)
+	text_label.add_theme_font_size_override("font_size",31)
+	text_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	text_label.offset_left = 80
+	speaker_label.offset_left = 80
+	continue_hint.text = "E   ·   Дальше"
 	dialogue_box.hide()
 	continue_hint.hide()
 	end_button.pressed.connect(hide_dialogue)
@@ -32,6 +57,13 @@ func _ready() -> void:
 	send_button.pressed.connect(_send_message)
 	message_input.text_submitted.connect(_on_message_submitted)
 	SvetikClient.chat_reply.connect(_on_chat_reply)
+	prank_button = Button.new()
+	prank_button.name = "PrankQuestButton"
+	prank_button.position = Vector2(30, 180)
+	prank_button.custom_minimum_size = Vector2(320, 45)
+	prank_button.hide()
+	dialogue_box.add_child(prank_button)
+	prank_button.pressed.connect(_on_prank_quest_pressed)
 
 
 func show_dialogue(speaker: String, text: String, allow_chat: bool = false) -> void:
@@ -59,9 +91,14 @@ func _start_dialogue(speaker: String, text: String, allow_chat: bool = false) ->
 
 	is_open = true
 	chat_enabled = allow_chat
+	dialogue_box.custom_minimum_size.y = 360 if allow_chat else 230
+	dialogue_box.offset_top = -dialogue_box.custom_minimum_size.y
+	dialogue_box.offset_bottom = 0
+	continue_hint.position.y = 172
 	waiting_for_chat = false
 	speaker_label.text = speaker
 	_set_dialogue_text(text)
+	prank_button.hide()
 	end_button.hide()
 	write_button.hide()
 	message_input.hide()
@@ -90,6 +127,8 @@ func _on_typing_finished() -> void:
 	if chat_enabled:
 		end_button.show()
 		write_button.show()
+		prank_button.text = SvetikWorld.prank_quest_label(get_tree().current_scene)
+		prank_button.visible = not prank_button.text.is_empty()
 	else:
 		continue_hint.show()
 
@@ -104,6 +143,7 @@ func hide_dialogue() -> void:
 	if typing_tween:
 		typing_tween.kill()
 	continue_hint.hide()
+	prank_button.hide()
 	end_button.hide()
 	write_button.hide()
 	message_input.hide()
@@ -118,7 +158,13 @@ func hide_dialogue() -> void:
 		if svetik != null:
 			svetik.hide()
 		temporarily_summoned_svetik = false
+	# Record ownership before listeners advance the scene or release its lock.
+	var room := get_tree().current_scene
+	var allow_interrupt: bool = not chat_enabled and room != null and room.get("busy") != true
+	var last_line := text_label.text
 	dialogue_closed.emit()
+	if allow_interrupt and is_inside_tree() and room == get_tree().current_scene:
+		SvetikWorld.maybe_interrupt_after_action(last_line)
 
 
 func _open_chat() -> void:
@@ -134,7 +180,7 @@ func _open_chat() -> void:
 	if svetik != null and not svetik.visible:
 		temporarily_summoned_svetik = true
 		svetik.show()
-	show_dialogue("Светик", "Я слушаю, Миша.", true)
+	show_dialogue("Светик", "Ну что, Миша, будем вести себя прилично? Только не говори, что да.", true)
 
 
 func _input(event: InputEvent) -> void:
@@ -169,6 +215,7 @@ func _input(event: InputEvent) -> void:
 
 
 func _on_write_pressed() -> void:
+	prank_button.hide()
 	message_input.show()
 	send_button.show()
 	write_button.hide()
@@ -201,3 +248,13 @@ func _on_chat_reply(text: String, actions: Array) -> void:
 	SvetikWorld.apply_actions(actions)
 	speaker_label.text = "Светик"
 	_set_dialogue_text(text)
+
+
+func _on_prank_quest_pressed() -> void:
+	if not is_open or not chat_enabled or waiting_for_chat or typing:
+		return
+	var reply: String = SvetikWorld.run_prank_quest(get_tree().current_scene)
+	prank_button.hide()
+	end_button.hide()
+	write_button.hide()
+	_set_dialogue_text(reply)

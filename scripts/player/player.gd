@@ -6,12 +6,16 @@ extends CharacterBody2D
 # Opt in per room; rooms with their own interaction flow keep the legacy path.
 @export var unified_interactions: bool = false
 var can_move: bool = true
+var controls_reversed := false
+var speed_multiplier := 1.0
+var distance_walked := 0.0
+const SOLES := [413, 415, 413, 408, 411, 409]
 
 # Границы, в которых может ходить Михаил
 @export var left_limit: float = 95.0
 @export var right_limit: float = 2075.0
 # Player.position is the feet position in every room.
-@export var floor_y: float = 630.0
+@export var floor_y: float = 664.0
 
 @onready var sprite: Sprite2D = $Sprite2D
 @onready var walk_sprite: AnimatedSprite2D = $WalkSprite
@@ -20,16 +24,28 @@ var interaction_prompt: InteractionPrompt
 var current_interactable: Area2D = null
 var highlighted_interactable: Area2D = null
 
-var front_texture = preload("res://art/characters/Michael_front.png")
-var back_texture = preload("res://art/characters/Michael_backside.png")
+var front_texture = preload("res://art/paper/front.tres")
+var back_texture = preload("res://art/paper/back.tres")
 var left_texture = preload("res://art/characters/Michael_left.png")
 var right_texture = preload("res://art/characters/Michael_right.png")
 
 
 func _ready() -> void:
+	preload("res://scripts/core/paper_stage.gd").new().mount(self)
 	global_position.y = floor_y
 	if walk_sprite != null:
 		walk_sprite.hide()
+		var frames := SpriteFrames.new()
+		frames.add_animation("walk_right")
+		frames.set_animation_speed("walk_right", 10.0)
+		for index in [0, 1, 2, 4, 5, 6]:
+			frames.add_frame("walk_right", load("res://art/paper/stride%d.tres" % index))
+		walk_sprite.sprite_frames = frames
+		walk_sprite.animation = "walk_right"
+		walk_sprite.position = Vector2(0, -146)
+		walk_sprite.scale = Vector2.ONE * 0.73
+	sprite.scale = Vector2.ONE * 0.61
+	sprite.texture = front_texture
 
 	sprite.show()
 	var current_scene = get_parent()
@@ -58,17 +74,58 @@ func _ready() -> void:
 	GameState.has_pending_player_position = false
 
 
-func _physics_process(_delta: float) -> void:
+var greeting := false
+
+func greet() -> void:
+	greeting = true
+	var pose := Sprite2D.new()
+	pose.texture = preload("res://art/paper/wave.tres")
+	pose.flip_h = true
+	pose.scale = sprite.scale
+	pose.position = sprite.position
+	pose.modulate.a = 0.0
+	add_child(pose)
+	var wave := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	wave.tween_property(pose, "modulate:a", 1.0, 0.19)
+	wave.parallel().tween_property(sprite, "modulate:a", 0.0, 0.19)
+	wave.tween_callback(func():
+		sprite.texture = pose.texture
+		sprite.flip_h = true)
+	wave.tween_property(pose, "rotation", -0.035, 0.24)
+	wave.tween_property(pose, "rotation", 0.0, 0.32)
+	wave.tween_interval(0.38)
+	wave.tween_callback(func():
+		sprite.texture = front_texture
+		sprite.flip_h = false)
+	wave.tween_property(pose, "modulate:a", 0.0, 0.19)
+	wave.parallel().tween_property(sprite, "modulate:a", 1.0, 0.19)
+	await wave.finished
+	pose.queue_free()
+	greeting = false
+
+var scripted_travel := 0.0
+
+func scripted_step(x: float) -> void:
+	scripted_travel = x - position.x
+	distance_walked += absf(scripted_travel)
+	position.x = x
+
+func _physics_process(delta: float) -> void:
+	global_position.y = floor_y
 	if not can_move:
 		interaction_prompt.hide()
 		velocity = Vector2.ZERO
-		_update_mikhail_animation(0)
+		_update_mikhail_animation(scripted_travel)
+		scripted_travel = 0.0
 		move_and_slide()
 		return
 
 	var direction := Input.get_axis("move_left", "move_right")
 
-	velocity.x = direction * speed
+	if controls_reversed:
+		direction *= -1.0
+	var previous_x := global_position.x
+	velocity.x = move_toward(velocity.x, direction * speed * speed_multiplier, delta * (2300.0 if direction else 3200.0))
 	velocity.y = 0
 
 	move_and_slide()
@@ -80,10 +137,14 @@ func _physics_process(_delta: float) -> void:
 		right_limit
 	)
 
-	_update_mikhail_animation(direction)
+	var travel := global_position.x - previous_x
+	distance_walked += absf(travel)
+	_update_mikhail_animation(travel)
 	_update_interaction_target()
 	
 func _update_mikhail_animation(direction: float) -> void:
+	if greeting:
+		return
 	# Если в комнате нет WalkSprite, используем старые изображения
 	if walk_sprite == null:
 		sprite.show()
@@ -101,14 +162,16 @@ func _update_mikhail_animation(direction: float) -> void:
 		sprite.hide()
 		walk_sprite.show()
 		walk_sprite.flip_h = direction < 0
-
-		if not walk_sprite.is_playing():
-			walk_sprite.play("walk_right")
+		# Two planted steps per cycle. Skip the two exaggerated high-knee poses.
+		var phase := fmod(distance_walked / 255.0, 1.0)
+		var frame := int(phase * 6.0)
+		walk_sprite.frame = frame
+		walk_sprite.position.y = -(float(SOLES[frame]) - 212.0) * walk_sprite.scale.y
 	else:
-		walk_sprite.stop()
 		walk_sprite.hide()
 		sprite.show()
 		sprite.texture = front_texture
+		sprite.position.y = -144.0
 
 func _input(event: InputEvent) -> void:
 	if unified_interactions:
@@ -150,7 +213,7 @@ func _update_interaction_target() -> void:
 		var distance := global_position.distance_to(
 			object.global_position
 		)
-		if unified_interactions:
+		if unified_interactions or room_controls_prompt:
 			# In these rooms the player moves along the floor, while objects
 			# sit at different heights and may have an offset collision shape.
 			distance = absf(global_position.x - _get_interaction_position(object).x)

@@ -2,6 +2,7 @@ extends Control
 
 
 func _ready() -> void:
+	theme = GameState.menu_theme
 	$control/VBoxContainer/continuebutton.disabled = not GameState.has_save()
 
 

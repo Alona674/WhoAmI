@@ -4,16 +4,28 @@ extends InteractableBase
 @onready var room = get_parent()
 
 func _ready() -> void:
-	_update_box()
-
-func _update_box() -> void:
+	preload("res://scripts/core/paper_stage.gd").apply_cutout(sprite)
 	if GameState.get_flag("underbed_box_retrieved"):
-		interaction_action = "Открыть"
-		sprite.modulate = Color.WHITE
-		sprite.position = Vector2(0, 39)
-		$Shadow.position = Vector2(-2, 69)
-		sprite.scale = Vector2.ONE * 0.10
-		$Shadow.scale = Vector2.ONE * 1.9
+		_update_box()
+	else:
+		_place_box(0.0)
+
+func _update_box(animate := false) -> void:
+	interaction_action = "Открыть"
+	if animate:
+		var pull := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		pull.tween_method(_place_box, 0.0, 1.0, 0.46)
+	else:
+		_place_box(1.0)
+
+func _place_box(progress: float) -> void:
+	sprite.position = Vector2(-54, 65) * progress
+	sprite.scale = Vector2(0.355, 0.27).lerp(Vector2.ONE * 0.42, progress)
+	sprite.self_modulate = Color("ac9f97").lerp(Color.WHITE, progress)
+	$CollisionShape2D.position = sprite.position
+	# Atlas lower edge is 78 texels below the centre, excluding transparency.
+	$Shadow.position = sprite.position + Vector2(-4, 78 * sprite.scale.y)
+	$Shadow.scale = Vector2(1.35, 0.65).lerp(Vector2(1.62, 0.85), progress)
 
 func interact() -> void:
 	if GameState.get_flag("underbed_box_retrieved"):
@@ -36,7 +48,7 @@ func interact() -> void:
 	match id:
 		"ruler":
 			GameState.set_flag("underbed_box_retrieved")
-			_update_box()
+			_update_box(true)
 			await room.say("Михаил", "Так... Кажется, получится. Ещё немного... Есть!")
 		"super_weapon":
 			if not InventoryManager.remove_item("super_weapon"):

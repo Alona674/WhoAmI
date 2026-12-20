@@ -14,6 +14,7 @@ extends Node2D
 
 
 func _ready() -> void:
+	_end_wall()
 	SvetikWorld.restore_room(self)
 	if GameState.next_spawn_point != "":
 		var spawn_point = get_node_or_null(GameState.next_spawn_point)
@@ -80,3 +81,35 @@ func interact_item(item_id: String) -> void:
 
 		"globe":
 			dialogue_manager.show_dialogue("Михаил", "Мы живём на этом шаре?")
+
+
+# Compress the original exit into the receding left wall. The latch remains
+# inside the same Area2D so saves from the yard still land next to it.
+func _end_wall() -> void:
+	# Narrow strips keep the horizontal planks straight in perspective.
+	var wall := Polygon2D.new()
+	wall.texture = $background.texture
+	wall.z_index = -4
+	var vertices := PackedVector2Array()
+	var coords := PackedVector2Array()
+	var strips: Array[PackedInt32Array] = []
+	for i in range(25):
+		var a := i / 24.0
+		vertices.append(Vector2(253*a, -80+149*a))
+		vertices.append(Vector2(253*a, 676-64*a))
+		coords.append(Vector2(255*a, 97))
+		coords.append(Vector2(255*a, 620))
+		var j := i * 2
+		if i > 0:
+			strips.append(PackedInt32Array([j-2, j, j+1, j-1]))
+	wall.polygon = vertices
+	wall.polygons = strips
+	wall.uv = coords
+	wall.color = Color("c2b1af")
+	add_child(wall)
+	var trim := Line2D.new()
+	trim.points = PackedVector2Array([Vector2(0,-80),Vector2(253,69),Vector2(253,612),Vector2(0,676)])
+	trim.width = 9
+	trim.default_color = Color("382634")
+	trim.z_index = -3
+	add_child(trim)

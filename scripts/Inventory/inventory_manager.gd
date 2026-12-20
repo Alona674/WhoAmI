@@ -4,6 +4,10 @@ signal inventory_updated
 
 # Добавили пустую строку "icon_path": "" по умолчанию ко всем известным предметам
 const KNOWN_ITEMS := {
+	"greed_book": {"name": "Книга об Алчности", "description": "На обложке тёплое золотое тиснение.", "icon_path": "res://art/items/bedroom/book.png"},
+	"yard_green_glass": {"name": "Зелёное стёклышко", "description": "Поднести к окну в спальне.", "icon_path": "res://art/rooms/yard/glass.tres"},
+	"yard_dark_feather": {"name": "Тёмное перо", "description": "Крепкий стержень и синий отлив.", "icon_path": "res://art/rooms/yard/feather.tres"},
+	"yard_red_thread": {"name": "Катушка красной нитки", "description": "Прочная садовая нить для подвязки побегов.", "icon_path": "res://art/rooms/yard/thread.tres"},
 	"teddy": {"name": "Тедди", "description": "Друг Михаила с самого детства.", "icon_path": "res://art/items/bedroom/Teddy.png"},
 	"chess_king": {"name": "Шахматный король", "description": "Шахматная фигура из шкафа.", "icon_path": "res://art/items/bedroom/шахматный король из шкафа.png"},
 	"super_weapon": {"name": "Супероружие", "description": "Сокровище из шкафа.", "icon_path": "res://art/items/bedroom/вилка из шкафа.png"},
@@ -44,6 +48,11 @@ func add_item(item_id: String, item_name: String, description: String, icon_path
 		inventory_updated.emit()
 	else:
 		GameState.add_item(item_id)
+		if GameState.svetik_has_appeared and item_id in ["chess_king", "evil_blaster", "super_weapon", "teddy", "secret_box", "red_drawer_key", "medallion", "yard_dark_feather", "yard_red_thread", "family_drawing"]:
+			var key := "journal_pickup_" + item_id
+			if not GameState.get_flag(key):
+				GameState.set_flag(key)
+				GameState.journal_event("Миша забрал находку — " + item_name + ".")
 
 
 func remove_item(item_id: String) -> bool:

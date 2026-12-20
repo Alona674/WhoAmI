@@ -2,6 +2,9 @@
 extends Node
 
 signal inventory_updated
+signal journal_changed
+const PENDING := "Черновик · "
+var journal_session := 0
 
 const SAVE_PATH: String = "user://savegame.json"
 
@@ -64,6 +67,31 @@ func remove_item(item_id: String) -> void:
 	if inventory.has(item_id):
 		inventory.erase(item_id)
 		inventory_updated.emit()
+
+
+func journal_event(fact: String) -> void:
+	var page := PENDING + fact
+	if diary_history_pages.has(page):
+		return
+	if diary_history_pages == [""]:
+		diary_history_pages.clear()
+	diary_history_pages.append(page)
+	journal_changed.emit()
+
+
+func add_diary_quest(title: String, description: String) -> void:
+	for quest in diary_active_quests:
+		if quest.get("title", "") == title:
+			return
+	diary_active_quests.append({"title": title, "description": description})
+
+
+func finish_diary_quest(title: String) -> void:
+	for index in range(diary_active_quests.size()):
+		if diary_active_quests[index].get("title", "") == title:
+			diary_completed_quests.append(diary_active_quests[index])
+			diary_active_quests.remove_at(index)
+			return
 
 
 func has_save() -> bool:
@@ -218,6 +246,7 @@ func reset_progress() -> void:
 
 
 func _apply_progress(save_data: Dictionary) -> void:
+	journal_session += 1
 	# Восстанавливаем сюжетные данные
 	flags = save_data.get("flags", {})
 
@@ -283,3 +312,60 @@ func _load_diary_quests(value: Variant, target: Array[Dictionary]) -> void:
 	for quest in value:
 		if quest is Dictionary and quest.get("title") is String and quest.get("description") is String:
 			target.append({"title": quest["title"], "description": quest["description"]})
+
+
+# Короткий деревянный удар с двумя резонансами и затухающим шумом.
+func play_knocks() -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	var sound := AudioStreamWAV.new()
+	sound.format = AudioStreamWAV.FORMAT_16_BITS
+	sound.mix_rate = 22050
+	var data := PackedByteArray()
+	data.resize(22050 * 2)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 481
+	for start in [0, 3600, 14800]:
+		for i in range(4000):
+			var t := float(i) / sound.mix_rate
+			var tone := sin(TAU * 318.0 * t) + 0.54 * sin(TAU * 827.0 * t)
+			var sample := tone * exp(-38.0 * t) + rng.randf_range(-1.0, 1.0) * exp(-155.0 * t)
+			data.encode_s16((start + i) * 2, int(sample * 6800.0))
+	sound.data = data
+	var audio := AudioStreamPlayer.new()
+	audio.stream = sound
+	add_child(audio)
+	audio.finished.connect(audio.queue_free)
+	audio.play()
+
+
+var menu_theme: Theme
+
+func _ready() -> void:
+	var paper := ThemeDB.get_project_theme()
+	if paper == null:
+		paper = ThemeDB.get_default_theme()
+	menu_theme = paper.duplicate() as Theme
+	var typeface := SystemFont.new()
+	typeface.font_names = PackedStringArray(["Georgia", "Cambria", "Times New Roman"])
+	paper.default_font = typeface
+	paper.set_font("normal_font", "RichTextLabel", typeface)
+	paper.default_font_size = 24
+	for kind in ["Button", "Label", "LineEdit", "CheckButton", "OptionButton", "CheckBox"]:
+		paper.set_font("font", kind, typeface)
+		paper.set_color("font_color", kind, Color("f5dab5"))
+		paper.set_color("font_hover_color", kind, Color("ace1d6"))
+		paper.set_color("font_pressed_color", kind, Color("eeb269"))
+	for kind in ["Button","LineEdit","Panel","PanelContainer","OptionButton"]:
+		for mode in ["normal","hover","pressed","disabled","focus","panel"]:
+			var skin := StyleBoxFlat.new()
+			skin.bg_color = Color("292535f5") if mode in ["normal","panel"] else Color("483844f5")
+			skin.set_corner_radius_all(3)
+			skin.border_color = Color("aa8567") if mode != "hover" else Color("a9d8d1")
+			skin.set_border_width_all(1)
+			if mode == "focus":
+				skin.draw_center = false
+			if kind == "Button":
+				skin.content_margin_left = 10
+				skin.content_margin_right = 10
+			paper.set_stylebox(mode,kind,skin)

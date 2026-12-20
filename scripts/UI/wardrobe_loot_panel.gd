@@ -48,7 +48,7 @@ func open_container(items: Array[Dictionary]) -> void:
 		card.setup(
 			item.get("id", ""),
 			item.get("name", "Предмет"),
-			item.get("texture", null)
+			ChapterItems.icon_texture(item.id, item.get("icon_path", "")) if ResourceLoader.exists("res://art/paper/" + item.id + ".tres") else item.get("texture", null)
 		)
 
 		card.item_selected.connect(_on_item_selected)

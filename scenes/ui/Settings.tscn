@@ -1,8 +1,8 @@
 [gd_scene format=3 uid="uid://cc6bks18banv2"]
 
 [ext_resource type="Script" uid="uid://d3x3w302rap3r" path="res://scripts/UI/settings.gd" id="1_asmva"]
-[ext_resource type="Texture2D" uid="uid://dmh7ur7wg22qg" path="res://art/background/backset.png" id="1_o2bc3"]
-[ext_resource type="FontFile" uid="uid://c6nq3oblim1n3" path="res://assets/fonts/21063.otf" id="3_3lbg7"]
+[ext_resource type="Texture2D" path="res://art/paper/bed.png" id="1_o2bc3"]
+[ext_resource type="FontFile" path="res://assets/fonts/21063.otf" id="3_3lbg7"]
 
 [node name="Settings" type="Control" unique_id=1627857673]
 process_mode = 3
@@ -22,7 +22,9 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 texture = ExtResource("1_o2bc3")
-stretch_mode = 4
+expand_mode = 1
+stretch_mode = 6
+modulate = Color(0.35,0.34,0.44,1)
 
 [node name="CenterContainer" type="CenterContainer" parent="." unique_id=208024061]
 layout_mode = 1
@@ -98,7 +100,6 @@ custom_minimum_size = Vector2(100, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 1
-theme_override_fonts/font = ExtResource("3_3lbg7")
 theme_override_font_sizes/font_size = 25
 text = "A / D"
 horizontal_alignment = 1
@@ -108,7 +109,6 @@ custom_minimum_size = Vector2(400, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 1
-theme_override_fonts/font = ExtResource("3_3lbg7")
 theme_override_font_sizes/font_size = 25
 text = "Движение персонажа"
 
@@ -121,7 +121,6 @@ custom_minimum_size = Vector2(100, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 1
-theme_override_fonts/font = ExtResource("3_3lbg7")
 theme_override_font_sizes/font_size = 25
 text = "E"
 horizontal_alignment = 1
@@ -131,7 +130,6 @@ custom_minimum_size = Vector2(400, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 1
-theme_override_fonts/font = ExtResource("3_3lbg7")
 theme_override_font_sizes/font_size = 25
 text = "Взаимодействие"
 
@@ -144,7 +142,6 @@ custom_minimum_size = Vector2(100, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 1
-theme_override_fonts/font = ExtResource("3_3lbg7")
 theme_override_font_sizes/font_size = 25
 text = "Q"
 horizontal_alignment = 1
@@ -154,7 +151,6 @@ custom_minimum_size = Vector2(400, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 1
-theme_override_fonts/font = ExtResource("3_3lbg7")
 theme_override_font_sizes/font_size = 25
 text = "Инвентарь"
 
@@ -167,7 +163,6 @@ custom_minimum_size = Vector2(100, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 1
-theme_override_fonts/font = ExtResource("3_3lbg7")
 theme_override_font_sizes/font_size = 25
 text = "W"
 horizontal_alignment = 1
@@ -177,7 +172,6 @@ custom_minimum_size = Vector2(400, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 1
-theme_override_fonts/font = ExtResource("3_3lbg7")
 theme_override_font_sizes/font_size = 25
 text = "Дневник"
 
@@ -190,7 +184,6 @@ custom_minimum_size = Vector2(100, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 1
-theme_override_fonts/font = ExtResource("3_3lbg7")
 theme_override_font_sizes/font_size = 25
 text = "Tab"
 horizontal_alignment = 1
@@ -200,7 +193,6 @@ custom_minimum_size = Vector2(400, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 1
-theme_override_fonts/font = ExtResource("3_3lbg7")
 theme_override_font_sizes/font_size = 25
 text = "Чат со Светиком"
 
@@ -213,7 +205,6 @@ custom_minimum_size = Vector2(100, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 1
-theme_override_fonts/font = ExtResource("3_3lbg7")
 theme_override_font_sizes/font_size = 25
 text = "Esc"
 horizontal_alignment = 1
@@ -223,7 +214,6 @@ custom_minimum_size = Vector2(400, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 1
-theme_override_fonts/font = ExtResource("3_3lbg7")
 theme_override_font_sizes/font_size = 25
 text = "Пауза / закрыть окно"
 
@@ -236,7 +226,6 @@ custom_minimum_size = Vector2(100, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 1
-theme_override_fonts/font = ExtResource("3_3lbg7")
 theme_override_font_sizes/font_size = 25
 text = "R"
 horizontal_alignment = 1
@@ -246,7 +235,6 @@ custom_minimum_size = Vector2(400, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 1
-theme_override_fonts/font = ExtResource("3_3lbg7")
 theme_override_font_sizes/font_size = 25
 text = "Забрать всё из контейнера"
 
@@ -259,7 +247,6 @@ custom_minimum_size = Vector2(100, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 1
-theme_override_fonts/font = ExtResource("3_3lbg7")
 theme_override_font_sizes/font_size = 25
 text = "Двойной ЛКМ"
 horizontal_alignment = 1
@@ -269,7 +256,6 @@ custom_minimum_size = Vector2(400, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 1
-theme_override_fonts/font = ExtResource("3_3lbg7")
 theme_override_font_sizes/font_size = 25
 text = "Забрать предмет"
 

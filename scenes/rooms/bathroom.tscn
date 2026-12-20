@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://bp70bp8c6owfi"]
 
 [ext_resource type="Script" uid="uid://0jthas5v584n" path="res://scripts/core/bathroom.gd" id="1_room"]
-[ext_resource type="Texture2D" uid="uid://c68isjtt0fwyb" path="res://art/rooms/bathroom/bathroom.png" id="2_bg"]
+[ext_resource type="Texture2D" path="res://art/paper/bathroom.tres" id="2_bg"]
 [ext_resource type="PackedScene" uid="uid://bu8vxbbtt4e44" path="res://scenes/characters/player.tscn" id="3_player"]
 [ext_resource type="PackedScene" uid="uid://b1d7m4myvd8ma" path="res://scenes/ui/DialogueManager.tscn" id="4_dialogue"]
 [ext_resource type="Script" uid="uid://ceu0h1yy7x0j0" path="res://scripts/dialogue/dialogue_manager.gd" id="5_dialogue"]
@@ -81,33 +81,35 @@ size = Vector2(32, 80)
 script = ExtResource("1_room")
 
 [node name="Background" type="Sprite2D" parent="." unique_id=1142485759]
-material = SubResource("ShaderMaterial_room_floor")
+z_index = -5
+scale = Vector2(1.41406, 1.41961)
 texture = ExtResource("2_bg")
 centered = false
 
 [node name="MirrorGlass" type="Polygon2D" parent="." unique_id=553749775]
+color = Color(0.39,0.38,0.46,1)
+polygon = PackedVector2Array(1448.0, 225.0, 1446.8, 242.8, 1443.2, 259.8, 1437.4, 275.6, 1429.5, 289.3, 1420.0, 300.7, 1409.1, 309.1, 1397.3, 314.3, 1385.0, 316.0, 1372.7, 314.3, 1360.9, 309.1, 1350.0, 300.7, 1340.5, 289.3, 1332.6, 275.6, 1326.8, 259.8, 1323.2, 242.8, 1322.0, 225.0, 1323.2, 207.2, 1326.8, 190.2, 1332.6, 174.4, 1340.5, 160.7, 1350.0, 149.3, 1360.9, 140.9, 1372.7, 135.7, 1385.0, 134.0, 1397.3, 135.7, 1409.1, 140.9, 1420.0, 149.3, 1429.5, 160.7, 1437.4, 174.4, 1443.2, 190.2, 1446.8, 207.2)
 clip_children = 2
 antialiased = true
-polygon = PackedVector2Array(1353, 236, 1360, 226, 1380, 224, 1395, 217, 1410, 220, 1424, 226, 1450, 226, 1459, 236, 1459, 349, 1451, 358, 1361, 358, 1353, 349)
-vertex_colors = PackedColorArray(0.32, 0.39, 0.39, 1, 0.34, 0.41, 0.41, 1, 0.37, 0.44, 0.43, 1, 0.4, 0.46, 0.45, 1, 0.44, 0.49, 0.47, 1, 0.47, 0.52, 0.49, 1, 0.52, 0.55, 0.5, 1, 0.55, 0.57, 0.52, 1, 0.49, 0.52, 0.48, 1, 0.46, 0.5, 0.47, 1, 0.31, 0.39, 0.39, 1, 0.3, 0.38, 0.38, 1)
 script = ExtResource("9_mirror")
 
 [node name="Reflection" type="Sprite2D" parent="MirrorGlass" unique_id=1276522541]
 modulate = Color(0.82, 0.88, 0.84, 0.88)
 
 [node name="BloodyPortrait" type="Sprite2D" parent="MirrorGlass"]
+position = Vector2(1385,225)
 visible = false
-position = Vector2(1406, 295)
 scale = Vector2(0.113, 0.113)
 texture = ExtResource("bloody_portrait")
 
 [node name="Glint" type="Polygon2D" parent="MirrorGlass" unique_id=1962659058]
+visible = false
 color = Color(0.94, 0.94, 0.87, 0.07)
 antialiased = true
 polygon = PackedVector2Array(1386, 217, 1400, 217, 1353, 305, 1353, 280)
 
 [node name="Player" parent="." unique_id=401445112 groups=["player"] instance=ExtResource("3_player")]
-position = Vector2(1080, 630)
+position = Vector2(1080, 664)
 script = ExtResource("10_player")
 unified_interactions = true
 
@@ -118,7 +120,7 @@ sprite_frames = SubResource("SpriteFrames_vdg82")
 animation = &"walk_right"
 
 [node name="BathroomEntryPoint" type="Marker2D" parent="." unique_id=1065003386]
-position = Vector2(1080, 630)
+position = Vector2(1080, 664)
 
 [node name="CorridorDoor" type="Area2D" parent="." unique_id=1150884386]
 position = Vector2(1080, 420)
@@ -172,7 +174,7 @@ anchors_preset = 0
 script = ExtResource("container")
 
 [node name="Basket" type="Area2D" parent="." unique_id=740611096]
-position = Vector2(1590, 590)
+position = Vector2(1680,590)
 script = ExtResource("8_item")
 item_id = "basket"
 interaction_name = "Корзина с бельём"
@@ -202,21 +204,25 @@ shape = SubResource("item_shape")
 position = Vector2(0, -155)
 
 [node name="brush" type="Sprite2D" parent="." unique_id=1423148086]
+visible = false
 position = Vector2(1731, 556)
 scale = Vector2(0.07604983, 0.05371097)
 texture = ExtResource("25_fws4r")
 
 [node name="paper" type="Sprite2D" parent="." unique_id=511508973]
+visible = false
 position = Vector2(1949.0001, 426)
 scale = Vector2(0.061018117, 0.06392435)
 texture = ExtResource("26_mg5fj")
 
 [node name="towel" type="Sprite2D" parent="." unique_id=1116668010]
+visible = false
 position = Vector2(836, 329)
 scale = Vector2(0.13940424, 0.09712729)
 texture = ExtResource("27_xv5l2")
 
 [node name="wisp" type="Sprite2D" parent="." unique_id=239217302]
+visible = false
 position = Vector2(464, 355.00003)
 scale = Vector2(0.053524043, 0.033889268)
 texture = ExtResource("28_mej02")

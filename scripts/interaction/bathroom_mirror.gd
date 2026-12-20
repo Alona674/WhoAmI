@@ -19,4 +19,4 @@ func _process(_delta: float) -> void:
 		# A mirror on the back wall preserves the direction along that wall.
 		reflection.flip_h = player_sprite.flip_h
 	reflection.global_scale = player_sprite.global_scale * 0.85
-	reflection.global_position = Vector2(player_sprite.global_position.x, 360.0)
+	reflection.global_position = Vector2(player_sprite.global_position.x, 310.0)

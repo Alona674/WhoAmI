@@ -8,7 +8,7 @@ var wardrobe_items: Array[Dictionary] = [
 	{
 		"id": "chess_king",
 		"name": "Шахматный король",
-		"description": "Шахматная фигура из шкафа.",
+		"description": "Нашёлся на троне Тедди. На донышке две короткие зарубки и одна длинная.",
 		"texture": preload("res://art/items/bedroom/шахматный король из шкафа.png"),
 		"icon_path": "res://art/items/bedroom/шахматный король из шкафа.png"
 	},
@@ -37,7 +37,13 @@ var wardrobe_items: Array[Dictionary] = [
 
 
 
+var doors := preload("res://scripts/core/hinges.gd").new()
+var reveal: Tween
+
 func _ready() -> void:
+	var backdrop := get_node("../Background") as Sprite2D
+	backdrop.add_child(doors)
+	doors.setup(backdrop.texture, Rect2(320, 204, 294, 296), true)
 	wardrobe_open.hide()
 	loot_panel.closed.connect(_close)
 
@@ -45,12 +51,19 @@ func interact() -> void:
 	if is_open:
 		return
 	is_open = true
-	wardrobe_open.show()
+	wardrobe_open.hide()
+	doors.swing(true)
 	loot_panel.open_container("Содержимое шкафа", wardrobe_items)
+	loot_panel.modulate.a = 0.0
+	reveal = create_tween()
+	reveal.tween_property(loot_panel, "modulate:a", 1.0, 0.17).set_delay(0.32)
 
 func _close() -> void:
 	if not is_open:
 		return
 	is_open = false
 	wardrobe_open.hide()
+	reveal.kill()
+	loot_panel.modulate.a = 1.0
+	doors.swing(false)
 	get_parent().wardrobe_closed()

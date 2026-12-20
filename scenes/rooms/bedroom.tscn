@@ -1,7 +1,8 @@
 [gd_scene format=3 uid="uid://cdhvfv8s0fewa"]
 
+[ext_resource type="Script" path="res://scripts/core/family_motion.gd" id="motion"]
 [ext_resource type="Script" uid="uid://bvnst66gtk202" path="res://scripts/core/bedroom.gd" id="1_thvn2"]
-[ext_resource type="Texture2D" uid="uid://bilqve8uwhj5u" path="res://art/rooms/bedroom/bedroom.png" id="2_1wu2a"]
+[ext_resource type="Texture2D" path="res://art/paper/misha_room.png" id="2_1wu2a"]
 [ext_resource type="PackedScene" uid="uid://bu8vxbbtt4e44" path="res://scenes/characters/player.tscn" id="3_thvn2"]
 [ext_resource type="Texture2D" uid="uid://b70wm3x1upr1b" path="res://art/characters/mikhail_walk/mikhail_walk_07.png" id="4_ahye8"]
 [ext_resource type="Script" uid="uid://co4g6gokhb7x7" path="res://scripts/interaction/teddy.gd" id="4_khs6t"]
@@ -12,37 +13,30 @@
 [ext_resource type="Texture2D" uid="uid://rlx3wkmfw223" path="res://art/characters/mikhail_walk/mikhail_walk_02.png" id="7_viqco"]
 [ext_resource type="Texture2D" uid="uid://bwn4atv47ltmc" path="res://art/characters/mikhail_walk/mikhail_walk_04.png" id="8_0nqal"]
 [ext_resource type="Script" uid="uid://3c4xkneuemol" path="res://scripts/interaction/mama.gd" id="8_ohr7v"]
-[ext_resource type="Texture2D" uid="uid://i1t15iuqka12" path="res://art/characters/mama.png" id="9_63ydc"]
+[ext_resource type="Texture2D" uid="uid://cp708ub55hx7p" path="res://art/characters/mama.png" id="9_63ydc"]
 [ext_resource type="Texture2D" uid="uid://dhn73k7m11jhe" path="res://art/characters/mikhail_walk/mikhail_walk_01.png" id="9_ml6jx"]
 [ext_resource type="Texture2D" uid="uid://0qnboxc7xjm8" path="res://art/characters/mikhail_walk/mikhail_walk_03.png" id="10_rpohc"]
 [ext_resource type="Texture2D" uid="uid://ehybgvmm0uk7" path="res://art/characters/mikhail_walk/mikhail_walk_05.png" id="11_xlgi6"]
 [ext_resource type="Texture2D" uid="uid://c8mrulclpbeg5" path="res://art/characters/mikhail_walk/mikhail_walk_06.png" id="12_01ici"]
 [ext_resource type="Script" uid="uid://cs47lryboowoa" path="res://scripts/transitions/doors.gd" id="12_uq8jf"]
-[ext_resource type="Texture2D" uid="uid://cocyq7lskurvm" path="res://art/rooms/bedroom/87e1d269-48e0-44a7-9280-0a88eecf26dc.png" id="14_1c8ys"]
+[ext_resource type="Texture2D" path="res://art/paper/misha_window.png" id="14_1c8ys"]
 [ext_resource type="PackedScene" uid="uid://hisq1d0ohn27" path="res://scenes/ui/PauseMenu.tscn" id="14_uq8jf"]
 [ext_resource type="PackedScene" uid="uid://t8svf7fsxox8" path="res://scenes/rooms/diary.tscn" id="15_ykv2i"]
 [ext_resource type="Script" uid="uid://c0tvycnscamio" path="res://scripts/interaction/diary_interaction.gd" id="22_ah6rp"]
 [ext_resource type="Script" uid="uid://bp7d4ullk61nu" path="res://scenes/rooms/tutorial_overlay.gd" id="25_irqvl"]
-[ext_resource type="FontFile" uid="uid://c6nq3oblim1n3" path="res://assets/fonts/21063.otf" id="25_l2mfn"]
-[ext_resource type="Texture2D" uid="uid://c54qe3bq2omeb" path="res://art/items/bedroom/beg.png" id="bag_texture"]
-[ext_resource type="Texture2D" uid="uid://qhkwp65p6hru" path="res://art/items/bedroom/book.png" id="book_texture"]
+[ext_resource type="Texture2D" path="res://art/paper/diary.tres" id="book_texture"]
 [ext_resource type="PackedScene" uid="uid://b1b43a1qe8u1t" path="res://scenes/rooms/objects/Wardrobe.tscn" id="cabinet"]
 [ext_resource type="Script" uid="uid://byku8vb135aw5" path="res://scripts/UI/container_panel.gd" id="container"]
-[ext_resource type="Texture2D" uid="uid://cd3ys7o6daln5" path="res://art/items/bedroom/flower.png" id="flower_texture"]
 [ext_resource type="PackedScene" uid="uid://bpngtabee34q0" path="res://scenes/ui/interaction_prompt.tscn" id="interaction_prompt"]
-[ext_resource type="Texture2D" uid="uid://dtbvh5uaokt80" path="res://art/items/bedroom/lamp.png" id="lamp_texture"]
-[ext_resource type="Texture2D" uid="uid://ckuhsrn88jl4w" path="res://art/items/bedroom/map.png" id="map_texture"]
-[ext_resource type="Texture2D" uid="uid://nwvhex7g6qgq" path="res://art/rooms/bedroom/dver (2).png" id="open_door"]
-[ext_resource type="Shader" uid="uid://b75gx3h2ff0cv" path="res://scripts/effects/room_floor.gdshader" id="room_floor"]
 [ext_resource type="PackedScene" path="res://scenes/characters/svetik.tscn" id="svetik_companion"]
-[ext_resource type="Texture2D" uid="uid://g2wyjg1jcghb" path="res://art/items/bedroom/bear.png" id="teddy_texture"]
+[ext_resource type="Texture2D" path="res://art/paper/teddy.tres" id="teddy_texture"]
 [ext_resource type="Script" uid="uid://bshjoqphy5l4k" path="res://scripts/interaction/window_view.gd" id="window_script"]
 
 [ext_resource type="Script" path="res://scripts/interaction/writing_desk.gd" id="desk"]
 
 [ext_resource type="Script" path="res://scripts/interaction/underbed_box.gd" id="bed_box"]
 
-[ext_resource type="Texture2D" path="res://art/items/bedroom/underbed_box.png" id="box_image"]
+[ext_resource type="Texture2D" path="res://art/paper/trunk.tres" id="box_image"]
 
 [sub_resource type="Gradient" id="BoxShadowGradient"]
 offsets = PackedFloat32Array(0, 0.53, 1)
@@ -55,11 +49,6 @@ height = 24
 fill = 1
 fill_from = Vector2(0.5, 0.5)
 fill_to = Vector2(1, 0.5)
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_room_floor"]
-shader = ExtResource("room_floor")
-shader_parameter/floor_edge = 709.0
-shader_parameter/wood_region = Vector4(150, 667, 260, 32)
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_mgcre"]
 animations = [{
@@ -109,7 +98,7 @@ size = Vector2(219, 726)
 size = Vector2(120, 300)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_biue8"]
-size = Vector2(1644.1338, 553.38696)
+size = Vector2(188, 315)
 
 [sub_resource type="RectangleShape2D" id="chapter_reach"]
 size = Vector2(58, 112)
@@ -118,17 +107,27 @@ size = Vector2(58, 112)
 script = ExtResource("1_thvn2")
 
 [node name="Background" type="Sprite2D" parent="." unique_id=815008149]
-material = SubResource("ShaderMaterial_room_floor")
+z_index = -5
+scale = Vector2(0.95534, 1.047)
 texture = ExtResource("2_1wu2a")
 centered = false
 
+[node name="BedRail" type="Sprite2D" parent="Background"]
+z_index = 2
+position = Vector2(1060, 501)
+centered = false
+texture = ExtResource("2_1wu2a")
+region_enabled = true
+region_rect = Rect2(1060, 501, 180, 26)
+
 [node name="Player" parent="." unique_id=32208314 groups=["player"] instance=ExtResource("3_thvn2")]
 z_index = 2
-position = Vector2(1030, 706)
+position = Vector2(795, 684)
+scale = Vector2(1.075, 1.075)
 room_controls_prompt = true
 left_limit = 80.0
 right_limit = 1995.0
-floor_y = 706.0
+floor_y = 684.0
 
 [node name="Camera2D" parent="Player" index="3" unique_id=380615917]
 limit_right = 2075
@@ -143,19 +142,20 @@ frame = 4
 frame_progress = 0.2735458
 
 [node name="Teddy" type="Area2D" parent="." unique_id=2146307104]
-position = Vector2(919.813, 240.50655)
-scale = Vector2(0.74528, 0.69915)
+position = Vector2(925, 418)
 script = ExtResource("4_khs6t")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Teddy" unique_id=229909424]
-position = Vector2(41.84607, 332.97803)
-scale = Vector2(1, 0.99999994)
 shape = SubResource("RectangleShape2D_b2v72")
+
+[node name="Shade" type="Sprite2D" parent="Teddy"]
+position = Vector2(-9, 41)
+scale = Vector2(1.35, 0.82)
+texture = SubResource("BoxShadow")
 
 [node name="bear" type="Sprite2D" parent="Teddy" unique_id=1795360650]
 z_index = 1
-position = Vector2(38.323853, 326.19025)
-scale = Vector2(0.09075201, 0.09988106)
+scale = Vector2(0.385, 0.385)
 texture = ExtResource("teddy_texture")
 
 [node name="DialogueManager" parent="." unique_id=1465301247 instance=ExtResource("6_u2o5o")]
@@ -163,23 +163,25 @@ script = ExtResource("7_v47ap")
 
 [node name="Mama" type="Area2D" parent="." unique_id=1098316269]
 visible = false
-position = Vector2(750, 706)
+position = Vector2(750, 684)
 script = ExtResource("8_ohr7v")
 
 [node name="Sprite2D" type="Sprite2D" parent="Mama" unique_id=140265819]
 z_index = 1
-position = Vector2(-467, -179)
+position = Vector2(0, -179)
 scale = Vector2(0.22, 0.22)
 texture = ExtResource("9_63ydc")
+script = ExtResource("motion")
 flip_h = true
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Mama" unique_id=906429439]
-position = Vector2(-467.7709, -167.2763)
+position = Vector2(0, -167.2763)
 scale = Vector2(0.22, 0.22)
 shape = SubResource("RectangleShape2D_ispgn")
 
 [node name="Svetik" parent="." unique_id=1762688217 instance=ExtResource("svetik_companion")]
 position = Vector2(1117, 371)
+flight_height = 332.0
 
 [node name="CorridorDoor" type="Area2D" parent="." unique_id=1990220822]
 position = Vector2(919.813, 240.50655)
@@ -193,7 +195,7 @@ position = Vector2(-1091.5, 270)
 shape = SubResource("RectangleShape2D_thvn2")
 
 [node name="BedroomEntryPoint" type="Marker2D" parent="." unique_id=327456511]
-position = Vector2(130, 706)
+position = Vector2(130, 684)
 
 [node name="UILayer" type="CanvasLayer" parent="." unique_id=1246127785]
 
@@ -287,14 +289,12 @@ layout_mode = 2
 
 [node name="TitleLabel" type="Label" parent="UILayer/TutorialOverlay/TutorialPanel/PanelMargin/VBoxContainer" unique_id=118994590]
 layout_mode = 2
-theme_override_fonts/font = ExtResource("25_l2mfn")
 theme_override_font_sizes/font_size = 40
 text = "УПРАВЛЕНИЕ"
 horizontal_alignment = 1
 
 [node name="TitleLabel2" type="Label" parent="UILayer/TutorialOverlay/TutorialPanel/PanelMargin/VBoxContainer" unique_id=1235504246]
 layout_mode = 2
-theme_override_fonts/font = ExtResource("25_l2mfn")
 theme_override_font_sizes/font_size = 10
 horizontal_alignment = 1
 
@@ -308,18 +308,22 @@ layout_mode = 2
 
 [node name="KeyLabel" type="Label" parent="UILayer/TutorialOverlay/TutorialPanel/PanelMargin/VBoxContainer/ControlsRow/MoveGroup" unique_id=914787011]
 layout_mode = 2
-theme_override_fonts/font = ExtResource("25_l2mfn")
 theme_override_font_sizes/font_size = 50
 text = "A / D"
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="ActionLabel" type="Label" parent="UILayer/TutorialOverlay/TutorialPanel/PanelMargin/VBoxContainer/ControlsRow/MoveGroup" unique_id=1348324612]
+layout_mode = 2
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 25
+text = "Движение"
 
 [node name="InteractGroup" type="VBoxContainer" parent="UILayer/TutorialOverlay/TutorialPanel/PanelMargin/VBoxContainer/ControlsRow" unique_id=1168935447]
 layout_mode = 2
 
 [node name="KeyLabel" type="Label" parent="UILayer/TutorialOverlay/TutorialPanel/PanelMargin/VBoxContainer/ControlsRow/InteractGroup" unique_id=13444559]
 layout_mode = 2
-theme_override_fonts/font = ExtResource("25_l2mfn")
 theme_override_font_sizes/font_size = 50
 text = "E"
 horizontal_alignment = 1
@@ -327,7 +331,6 @@ vertical_alignment = 1
 
 [node name="ActionLabel" type="Label" parent="UILayer/TutorialOverlay/TutorialPanel/PanelMargin/VBoxContainer/ControlsRow/InteractGroup" unique_id=2094134840]
 layout_mode = 2
-theme_override_fonts/font = ExtResource("25_l2mfn")
 theme_override_font_sizes/font_size = 25
 text = "Взаимодействие"
 
@@ -336,25 +339,13 @@ layout_mode = 2
 
 [node name="KeyLabel" type="Label" parent="UILayer/TutorialOverlay/TutorialPanel/PanelMargin/VBoxContainer/ControlsRow/InventoryGroup" unique_id=1167381523]
 layout_mode = 2
-theme_override_fonts/font = ExtResource("25_l2mfn")
 theme_override_font_sizes/font_size = 50
 text = "Q"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="ActionLabel" type="Label" parent="UILayer/TutorialOverlay/TutorialPanel/PanelMargin/VBoxContainer/ControlsRow/InventoryGroup/KeyLabel" unique_id=1348324612]
-layout_mode = 0
-offset_left = -563.0
-offset_top = 64.0
-offset_right = -428.0
-offset_bottom = 94.0
-theme_override_fonts/font = ExtResource("25_l2mfn")
-theme_override_font_sizes/font_size = 25
-text = "Движение"
-
 [node name="ActionLabel" type="Label" parent="UILayer/TutorialOverlay/TutorialPanel/PanelMargin/VBoxContainer/ControlsRow/InventoryGroup" unique_id=1154962301]
 layout_mode = 2
-theme_override_fonts/font = ExtResource("25_l2mfn")
 theme_override_font_sizes/font_size = 25
 text = "Инвентарь"
 
@@ -363,7 +354,6 @@ layout_mode = 2
 
 [node name="KeyLabel" type="Label" parent="UILayer/TutorialOverlay/TutorialPanel/PanelMargin/VBoxContainer/ControlsRow/PauseGroup" unique_id=586152346]
 layout_mode = 2
-theme_override_fonts/font = ExtResource("25_l2mfn")
 theme_override_font_sizes/font_size = 50
 text = "Esc"
 horizontal_alignment = 1
@@ -371,20 +361,18 @@ vertical_alignment = 1
 
 [node name="ActionLabel" type="Label" parent="UILayer/TutorialOverlay/TutorialPanel/PanelMargin/VBoxContainer/ControlsRow/PauseGroup" unique_id=1571888827]
 layout_mode = 2
-theme_override_fonts/font = ExtResource("25_l2mfn")
 theme_override_font_sizes/font_size = 25
 text = "Пауза"
 
 [node name="Label" type="Label" parent="UILayer/TutorialOverlay/TutorialPanel/PanelMargin/VBoxContainer" unique_id=1901272564]
 layout_mode = 2
-theme_override_fonts/font = ExtResource("25_l2mfn")
 text = "
-Нажмите любую клавишу, чтобы продолжить"
+Стук доносится из шкафа слева.   W — дневник   •   Tab — Светик после знакомства.\nНажмите любую клавишу, чтобы продолжить"
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="Wardrobe" parent="." unique_id=686645348 instance=ExtResource("cabinet")]
-position = Vector2(420, 650)
+position = Vector2(446, 650)
 
 [node name="WindowArea" type="Area2D" parent="." unique_id=1167849880]
 position = Vector2(1930, 450)
@@ -397,58 +385,24 @@ shape = SubResource("window_shape")
 [node name="InteractionPromptAnchor" type="Marker2D" parent="WindowArea" unique_id=1772969386]
 position = Vector2(0, -220)
 
-[node name="DoorOpen" type="Node2D" parent="." unique_id=1894370306]
-visible = false
-
-[node name="Interior" type="Polygon2D" parent="DoorOpen" unique_id=1016054044]
-position = Vector2(-7, 6)
-color = Color(0.035, 0.025, 0.02, 1)
-polygon = PackedVector2Array(49, 209, 143, 235, 143, 638, 49, 663)
-
-[node name="Door" type="Sprite2D" parent="DoorOpen" unique_id=107707869]
-z_index = 2
-position = Vector2(-118, 136)
-scale = Vector2(0.32, 0.39388022)
-texture = ExtResource("open_door")
-centered = false
-
-[node name="beg" type="Sprite2D" parent="." unique_id=1237257507]
-position = Vector2(208.81407, 593.2917)
-scale = Vector2(0.09069059, 0.08878832)
-texture = ExtResource("bag_texture")
-
-[node name="beg2" type="Sprite2D" parent="." unique_id=1784082708]
-position = Vector2(211, 590)
-scale = Vector2(0.087628864, 0.096203625)
-texture = ExtResource("bag_texture")
-
 [node name="book" type="Sprite2D" parent="." unique_id=256590257]
-position = Vector2(1198.0001, 489)
-scale = Vector2(0.07229426, 0.07567648)
+position = Vector2(1218, 449)
+scale = Vector2(0.36, 0.146)
 texture = ExtResource("book_texture")
+
+[node name="Shade" type="Sprite2D" parent="book"]
+show_behind_parent = true
+position = Vector2(-13, 69)
+scale = Vector2(3.35, 5.2)
+texture = SubResource("BoxShadow")
 
 [node name="InteractionArea" type="Area2D" parent="book" unique_id=1509142691]
 script = ExtResource("22_ah6rp")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="book/InteractionArea" unique_id=1060195439]
-position = Vector2(-33.625, -14.018066)
+position = Vector2(0, 0)
 scale = Vector2(0.99999976, 0.99999976)
 shape = SubResource("RectangleShape2D_biue8")
-
-[node name="flower" type="Sprite2D" parent="." unique_id=251590616]
-position = Vector2(657, 431.62497)
-scale = Vector2(0.08079268, 0.07944117)
-texture = ExtResource("flower_texture")
-
-[node name="lamp" type="Sprite2D" parent="." unique_id=1938211621]
-position = Vector2(1375, 451)
-scale = Vector2(0.06606182, 0.060667746)
-texture = ExtResource("lamp_texture")
-
-[node name="map" type="Sprite2D" parent="." unique_id=788447196]
-position = Vector2(1012.00006, 337)
-scale = Vector2(0.21010251, 0.2082972)
-texture = ExtResource("map_texture")
 
 [node name="IntroFade" type="CanvasLayer" parent="." unique_id=1345472615]
 layer = 10
@@ -463,7 +417,7 @@ grow_vertical = 2
 color = Color(0, 0, 0, 1)
 
 [node name="WritingDesk" type="Area2D" parent="."]
-position = Vector2(1750, 535)
+position = Vector2(1705, 463)
 script = ExtResource("desk")
 interaction_name = "Письменный стол"
 interaction_action = "Осмотреть"
@@ -473,7 +427,7 @@ interaction_action = "Осмотреть"
 shape = SubResource("chapter_reach")
 
 [node name="UnderbedBox" type="Area2D" parent="."]
-position = Vector2(1150, 620)
+position = Vector2(1110, 579)
 script = ExtResource("bed_box")
 interaction_name = "Коробка под кроватью"
 interaction_action = "Осмотреть"
@@ -483,16 +437,15 @@ interaction_action = "Осмотреть"
 shape = SubResource("chapter_reach")
 
 [node name="Shadow" type="Sprite2D" parent="UnderbedBox"]
-z_index = 1
-position = Vector2(-1, 17)
-rotation = -0.14
+z_index = -4
+position = Vector2(-4, 21.06)
+scale = Vector2(1.35, 0.65)
 texture = SubResource("BoxShadow")
 
 [node name="Sprite2D" type="Sprite2D" parent="UnderbedBox"]
-z_index = 1
-modulate = Color(0.66, 0.6, 0.55, 1)
-position = Vector2(0, 2)
-scale = Vector2(0.052, 0.052)
+z_index = -4
+self_modulate = Color(0.69, 0.63, 0.59, 1)
+scale = Vector2(0.355, 0.27)
 texture = ExtResource("box_image")
 
 [editable path="Player"]

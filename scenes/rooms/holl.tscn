@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://bd7pw3brcnrsi"]
 
 [ext_resource type="Shader" uid="uid://b75gx3h2ff0cv" path="res://scripts/effects/room_floor.gdshader" id="1_qg4ow"]
-[ext_resource type="Texture2D" uid="uid://3847n748rq7n" path="res://art/rooms/Holl/holl.png" id="2_7n4h2"]
+[ext_resource type="Texture2D" path="res://art/paper/living_room.tres" id="2_7n4h2"]
 [ext_resource type="PackedScene" uid="uid://bu8vxbbtt4e44" path="res://scenes/characters/player.tscn" id="3_abv4x"]
 [ext_resource type="Texture2D" uid="uid://b70wm3x1upr1b" path="res://art/characters/mikhail_walk/mikhail_walk_07.png" id="4_e7v0q"]
 [ext_resource type="Texture2D" uid="uid://dpkrqpugn4bxw" path="res://art/characters/mikhail_walk/mikhail_walk_08.png" id="5_x0g6m"]
@@ -72,8 +72,8 @@ size = Vector2(140, 384.125)
 [node name="Holl" type="Sprite2D" unique_id=227932720]
 
 [node name="Background" type="Sprite2D" parent="." unique_id=295985579]
-material = SubResource("ShaderMaterial_7283q")
-scale = Vector2(1.0004606, 1)
+z_index = -5
+scale = Vector2(1.41406, 1.41961)
 texture = ExtResource("2_7n4h2")
 centered = false
 

@@ -9,8 +9,10 @@ extends Area2D
 @export var interaction_name: String = "Взять предмет"
 @export var interaction_action: String = "Подобрать"
 
+var dropped := false
+
 func _ready() -> void:
-	if GameState.get_flag("collected_" + item_id) or InventoryManager.has_item(item_id):
+	if (not dropped and GameState.get_flag("collected_" + item_id)) or InventoryManager.has_item(item_id):
 		queue_free()
 		return
 

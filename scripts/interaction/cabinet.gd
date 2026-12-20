@@ -24,11 +24,12 @@ func _ready() -> void:
 		var door := Sprite2D.new()
 		door.texture = background.texture
 		door.region_enabled = true
-		door.region_rect = Rect2(r.position+Vector2(side*r.size.x/2,0),Vector2(r.size.x/2,r.size.y))
+		door.region_rect = Rect2((r.position+Vector2(side*r.size.x/2,0))/background.scale,Vector2(r.size.x/2,r.size.y)/background.scale)
+		door.scale = background.scale
 		door.centered = false
 		door.position = r.position+Vector2(side*r.size.x,0)
 		if side == 1:
-			door.offset.x = -r.size.x/2
+			door.offset.x = -r.size.x/2/background.scale.x
 		get_parent().add_child.call_deferred(door)
 		door.hide()
 		doors.append(door)
@@ -40,7 +41,7 @@ func interact() -> void:
 	interior.show()
 	for door in doors:
 		door.show()
-		door.scale.x = 1.0
+		door.scale.x = door.scale.y
 		create_tween().tween_property(door,"scale:x",0.25,0.25)
 	var remaining: Array = ChapterItems.remaining(item_ids)
 	for item in contents:

@@ -27,6 +27,9 @@ const ITEMS := {
 
 # The medallion source includes a large transparent border.
 static func icon_texture(id: String, path: String) -> Texture2D:
+	var paper := "res://art/paper/" + id + ".tres"
+	if id.is_valid_identifier() and ResourceLoader.exists(paper):
+		return load(paper)
 	var texture: Texture2D = load(path)
 	if id != "medallion":
 		return texture

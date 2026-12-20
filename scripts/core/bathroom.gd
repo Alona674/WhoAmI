@@ -32,13 +32,13 @@ func interact_item(item_id: String) -> void:
 	match item_id:
 		"sink":
 			if GameState.get_flag("bathroom_washed"):
-				text = "Я уже умылся. Теперь бы не забыть про завтрак."
+				text = "Я уже умылся. И волосы опять торчат."
 			else:
 				GameState.set_flag("bathroom_washed")
 				text = "Умоюсь прохладной водой. Вот теперь я окончательно проснулся."
 		"mirror":
 			if GameState.get_flag("bathroom_washed"):
-				text = "Ну вот, теперь на меня смотрит вполне проснувшийся Михаил. Можно идти завтракать."
+				text = "Ну вот, теперь на меня смотрит вполне проснувшийся Михаил. А за плечом опять этот огонёк."
 			else:
 				text = "Это я. Только ещё немного сонный. Надо умыться."
 	if not text.is_empty():

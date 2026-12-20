@@ -1,0 +1,7 @@
+torch>=2.4
+diffusers>=0.32,<0.38
+transformers>=4.41,<5
+accelerate>=0.30
+rembg[cpu]>=2.0.60
+sentencepiece
+protobuf

@@ -4,12 +4,25 @@ extends Node
 signal chat_reply(text: String, actions: Array)
 
 const SERVER_URL := "http://127.0.0.1:8000"
-const TIMEOUT_SEC := 130.0
+const TIMEOUT_SEC := 1800.0
 
 var _http: HTTPRequest
 
 
+var journal_request: HTTPRequest
+var journal_page := ""
+var journal_session := -1
+var journal_room := 0
+var shadow_offer := false
+var retry_after := 0.0
+
 func _ready() -> void:
+	journal_request = HTTPRequest.new()
+	journal_request.timeout = 140
+	add_child(journal_request)
+	journal_request.request_completed.connect(_journal_response)
+	if DisplayServer.get_name() == "headless" and not "--test-diary" in OS.get_cmdline_user_args():
+		set_process(false)
 	_http = HTTPRequest.new()
 	_http.timeout = TIMEOUT_SEC
 	add_child(_http)
@@ -23,6 +36,7 @@ func send_chat(message: String) -> void:
 		"location": scene_root.name if scene_root else "unknown",
 		"context": SvetikWorld.get_chat_context(scene_root),
 	}
+	payload.context.shadow_allowed = message.to_lower().contains("тен") and SvetikWorld.shadow_ready()
 	var error := _http.request(
 		SERVER_URL + "/chat",
 		["Content-Type: application/json"],
@@ -65,17 +79,6 @@ func _on_request_completed(result: int, response_code: int, _headers: PackedStri
 					var tween = create_tween()
 					tween.tween_property(room, "modulate", Color(val, val, val, 1.0), 1.5)
 
-		# Внутри _on_request_completed в Godot:
-		if should_spawn:
-						_spawn_generated_item_on_floor(spawn_id, spawn_name)
-		else:
-				print("[GODOT]: Получен текстовый ответ без необходимости спавна.")
-	
-# Текст диалога выведется в любом случае!
-				# ОЧИСТКА МУСОРА: Удаляем технические слова, кавычки и скобки, если они пролезли в текст
-				# МОЩНАЯ ОЧИСТКА ХУДОЖЕСТВЕННОГО ТЕКСТА ОТ ТЕХНИЧЕСКОГО МУСОРА
-				# МОЩНАЯ ОЧИСТКА ХУДОЖЕСТВЕННОГО ТЕКСТА ОТ ТЕХНИЧЕСКОГО МУСОРА
-				# ЖЕЛЕЗОБЕТОННАЯ ОЧИСТКА ХУДОЖЕСТВЕННОГО ТЕКСТА
 		var final_clean_text: String = text_reply
 		
 		# 1. Если ИИ выдал технический блок в любом формате, отрезаем всё, что после реплики
@@ -247,3 +250,56 @@ func _on_body_exited(body):
 		
 		current_scene.add_child(drop_node)
 		print("[РЕЖИССЕР]: Предмет с парящим текстом 'E' создан на полу!")
+
+
+# The page itself is the durable queue. Never key by index: the prologue
+# inserts a page at the beginning and the player can load another save.
+func _process(delta: float) -> void:
+	if journal_session != GameState.journal_session:
+		journal_request.cancel_request()
+		journal_session = GameState.journal_session
+		journal_page = ""
+		retry_after = 0.0
+	retry_after -= delta
+	if retry_after > 0 or not journal_page.is_empty() or not GameState.svetik_has_appeared:
+		return
+	retry_after = 1.0
+	var room := get_tree().current_scene
+	if not room or not room.has_node("Player") or _http.get_http_client_status() != HTTPClient.STATUS_DISCONNECTED:
+		return
+	for page in GameState.diary_history_pages:
+		if not page.begins_with(GameState.PENDING):
+			continue
+		journal_page = page
+		journal_room = room.get_instance_id()
+		shadow_offer = SvetikWorld.shadow_ready() and randf() < 0.03
+		var payload := {
+			"event": page.trim_prefix(GameState.PENDING).left(400),
+			"relationship": clampi(GameState.get_fragment_relationship(), -10, 10),
+			"shadow_allowed": shadow_offer
+		}
+		if journal_request.request(SERVER_URL + "/diary", ["Content-Type: application/json"],
+				HTTPClient.METHOD_POST, JSON.stringify(payload)) != OK:
+			journal_page = ""
+			retry_after = 25.0
+		return
+
+func _journal_response(result: int, code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
+	var page := journal_page
+	journal_page = ""
+	if journal_session != GameState.journal_session or page.is_empty():
+		return
+	var index := GameState.diary_history_pages.find(page)
+	if index < 0:
+		return
+	var data: Variant = JSON.parse_string(body.get_string_from_utf8()) if result == HTTPRequest.RESULT_SUCCESS and code == 200 else null
+	if not data is Dictionary or not data.get("text") is String or data.text.strip_edges().is_empty():
+		retry_after = 25.0
+		return
+	GameState.diary_history_pages[index] = data.text
+	GameState.journal_changed.emit()
+	var room := get_tree().current_scene
+	if shadow_offer and room and room.get_instance_id() == journal_room and room.get("busy") != true and room.get_node("Player").can_move:
+		for action in data.get("actions", []):
+			if action is Dictionary and action.get("type") == "shadow_scare":
+				SvetikWorld.apply_actions([action])

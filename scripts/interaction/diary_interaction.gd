@@ -5,7 +5,8 @@ extends InteractableBase
 
 
 func _ready() -> void:
-	interaction_name = "Открыть дневник"
+	interaction_name = "Дневник"
+	interaction_action = "Открыть"
 
 	# Если дневник уже забрали, убираем его с кровати.
 	if GameState.get_flag("bedroom_diary_taken"):
@@ -24,6 +25,7 @@ func interact() -> void:
 
 	# Запоминаем, что дневник уже забрали.
 	GameState.set_flag("bedroom_diary_taken")
+	get_parent().hide()
 
 	# Сначала ждём закрытия дневника.
 	await diary.diary_closed

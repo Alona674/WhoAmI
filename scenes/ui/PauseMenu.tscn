@@ -109,7 +109,6 @@ theme_override_constants/separation = 14
 
 [node name="ContinueButton" type="Button" parent="VBoxContainer" unique_id=174704780]
 layout_mode = 2
-theme_override_fonts/font = SubResource("FontVariation_vb6pq")
 theme_override_font_sizes/font_size = 23
 text = "Продолжить"
 
@@ -120,7 +119,6 @@ text = "Сохранить игру"
 
 [node name="Settings" type="Button" parent="VBoxContainer" unique_id=273048654]
 layout_mode = 2
-theme_override_fonts/font = SubResource("FontFile_vb6pq")
 theme_override_font_sizes/font_size = 23
 text = "Настройки"
 

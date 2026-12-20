@@ -1,35 +1,40 @@
 extends ChapterView
 
-var surface := ShaderMaterial.new()
 var drawing_button: Button
 
 func _ready() -> void:
 	design_size = Vector2(840, 473)
 	super()
-	var desk := picture(preload("res://art/items/bedroom/writing_desk.png"), Rect2(Vector2.ZERO, design_size))
-	surface.shader = preload("res://scripts/effects/desk_surface.gdshader")
-	desk.material = surface
-	_refresh_surface()
-	if not ChapterItems.taken("family_drawing"):
-		drawing_button = hotspot("Детский рисунок семьи", Rect2(190, 188, 346, 182), _drawing_pressed)
-		_update_drawing_label()
-	if not ChapterItems.taken("pencil"):
-		var pencil := hotspot("Карандаш", Rect2(570, 226, 154, 97), _take.bind("pencil"))
-		pencil.name = "Pencil"
-	if not ChapterItems.taken("ruler"):
-		# Lay the ruler along the left edge, clear of the drawing and books.
-		var center := Vector2(123, 328)
-		var rect := Rect2(center - Vector2(105, 36), Vector2(210, 72))
-		var ruler := picture(ChapterItems.details("ruler").texture, rect)
-		ruler.name = "RulerImage"
-		ruler.material = ChapterItems.RULER_MATERIAL
-		ruler.pivot_offset = ruler.size / 2
-		ruler.rotation_degrees = 76
-		# The wood is tilted by -10° inside the source image.
-		var hit := hotspot("Линейка", Rect2(center - Vector2(105, 19), Vector2(210, 38)), _take.bind("ruler"))
-		hit.name = "Ruler"
-		hit.pivot_offset = hit.size / 2
-		hit.rotation_degrees = ruler.rotation_degrees - 10
+	picture(preload("res://art/paper/misha_desk.png"), Rect2(Vector2.ZERO, design_size))
+	for data in [
+		["family_drawing", Rect2(237, 61, 336, 339), "Рисунок"],
+		["pencil", Rect2(580, 150, 187, 190), "Карандаш"],
+		["ruler", Rect2(36, 172, 206, 210), "Линейка"]
+	]:
+		var id: String = data[0]
+		if ChapterItems.taken(id):
+			continue
+		var item := picture(ChapterItems.details(id).texture, data[1])
+		item.name = id
+		var ink := ShaderMaterial.new()
+		ink.shader = preload("res://scripts/effects/cutout.gdshader")
+		item.material = ink
+		item.self_modulate = Color.WHITE
+		# Only the solid areas of the cutouts should intercept clicks.
+		var bounds: Rect2 = data[1]
+		bounds = bounds.grow_individual(-24, -45, -24, -45)
+		var shade := picture(item.texture, Rect2(Vector2(-3, 3), item.size), item)
+		shade.show_behind_parent = true
+		shade.self_modulate = Color.WHITE
+		var shadow_ink := ShaderMaterial.new()
+		shadow_ink.shader = preload("res://scripts/effects/desk_contact.gdshader")
+		shade.material = shadow_ink
+		var hit := hotspot(data[2], bounds, _drawing_pressed if id == "family_drawing" else _take.bind(id))
+		if id == "family_drawing":
+			drawing_button = hit
+			_update_drawing_label()
+		else:
+			hit.pressed.connect(hit.hide)
 
 func _input(event: InputEvent) -> void:
 	if is_visible_in_tree() and not event.is_echo() and event.is_action_pressed("interact"):
@@ -39,16 +44,12 @@ func _input(event: InputEvent) -> void:
 	super(event)
 
 func _refresh_surface() -> void:
-	surface.set_shader_parameter("paper_taken", ChapterItems.taken("family_drawing"))
-	surface.set_shader_parameter("pencil_taken", ChapterItems.taken("pencil"))
+	for id in ["family_drawing", "ruler", "pencil"]:
+		if canvas.has_node(id) and ChapterItems.taken(id):
+			canvas.get_node(id).hide()
 
 func _take(id: String) -> void:
 	ChapterItems.take(id)
-	if id == "ruler":
-		canvas.get_node("RulerImage").hide()
-		canvas.get_node("Ruler").hide()
-	else:
-		canvas.get_node("Pencil").hide()
 	_refresh_surface()
 
 func _update_drawing_label() -> void:

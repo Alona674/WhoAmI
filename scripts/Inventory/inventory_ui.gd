@@ -17,7 +17,7 @@ func _ready() -> void:
 
 	# The editor instantiates this autoload before importing fonts on a fresh checkout.
 	var theme := Theme.new()
-	theme.default_font = load("res://assets/fonts/21063.otf")
+	theme.default_font = ThemeDB.get_default_theme().default_font
 	$PanelContainer.theme = theme
 
 	get_tree().scene_changed.connect(_restore_chapter_drops)
@@ -200,7 +200,7 @@ func _on_drop_button_pressed() -> void:
 		var drops: Dictionary = GameState.flags.get("chapter_item_drops", {})
 		drops[id] = {"room": current_room.scene_file_path, "x": drop_position.x, "y": drop_position.y}
 		GameState.flags["chapter_item_drops"] = drops
-	_spawn_dropped_item(current_room, item_to_drop, drop_position)
+	_spawn_dropped_item(current_room, item_to_drop, drop_position, true)
 	refresh_ui()
 
 
@@ -222,8 +222,9 @@ func _restore_chapter_drops() -> void:
 		_spawn_dropped_item(room, item, Vector2(drop.x, drop.y))
 
 
-func _spawn_dropped_item(current_room: Node, item_to_drop: Dictionary, drop_position: Vector2) -> void:
+func _spawn_dropped_item(current_room: Node, item_to_drop: Dictionary, drop_position: Vector2, falling := false) -> void:
 	var drop_node := PICKABLE_ITEM_SCENE.instantiate() as Area2D
+	drop_node.set("dropped", true)
 
 	drop_node.set("item_id", item_to_drop.get("id", ""))
 	drop_node.set("interaction_name", item_to_drop.name)
@@ -236,17 +237,48 @@ func _spawn_dropped_item(current_room: Node, item_to_drop: Dictionary, drop_posi
 
 	if not icon_path.is_empty() and ResourceLoader.exists(icon_path):
 		sprite.texture = ChapterItems.icon_texture(item_to_drop.id, icon_path)
+		var cutout := preload("res://scripts/core/paper_stage.gd").apply_cutout(sprite)
 		# World sizes are independent of inventory card dimensions and source resolution.
 		match item_to_drop.id:
 			"ruler":
-				sprite.material = ChapterItems.RULER_MATERIAL
+				if not cutout:
+					sprite.material = ChapterItems.RULER_MATERIAL
 				sprite.scale = Vector2.ONE * (108.0 / sprite.texture.get_width())
 			"pencil":
 				sprite.scale = Vector2.ONE * (84.0 / sprite.texture.get_width())
 			"medallion":
 				sprite.scale = Vector2.ONE * (80.0 / sprite.texture.get_height())
 			_:
-				sprite.scale = Vector2.ONE * 0.08
+				sprite.scale = Vector2.ONE * (76.0 / maxf(sprite.texture.get_width(), sprite.texture.get_height()))
+		# Saved drop positions are 50 pixels above the floor.
+		var img := sprite.texture.get_image()
+		if img and not img.is_empty():
+			var bottom := img.get_used_rect().end.y
+			if cutout:
+				if img.is_compressed():
+					img.decompress()
+				for y in range(bottom - 1, -1, -1):
+					var solid := 0
+					for x in range(img.get_width()):
+						var pixel := img.get_pixel(x, y)
+						if pixel.a > 0.5 and pixel.r - pixel.b > 0.04:
+							solid += 1
+					if solid >= 4:
+						bottom = y + 1
+						break
+			sprite.position.y = 50.0 - (bottom - img.get_height() * 0.5) * sprite.scale.y
+			drop_node.get_node("CollisionShape2D").position = sprite.position
 
 	current_room.add_child(drop_node)
 	drop_node.global_position = drop_position
+	var actor := current_room.get_node_or_null("Player") as CharacterBody2D
+	if actor:
+		drop_node.global_position.y = float(actor.get("floor_y")) - 50.0
+	if falling:
+		var floor_position := sprite.position.y
+		var fall := sprite.create_tween().set_trans(Tween.TRANS_QUAD)
+		fall.tween_property(sprite, "position:y", floor_position, 0.34).from(floor_position - 143).set_ease(Tween.EASE_IN)
+		for height in [16.0, 3.0]:
+			var duration := sqrt(2.0 * height / 2470.0)
+			fall.tween_property(sprite, "position:y", floor_position - height, duration).set_ease(Tween.EASE_OUT)
+			fall.tween_property(sprite, "position:y", floor_position, duration).set_ease(Tween.EASE_IN)
