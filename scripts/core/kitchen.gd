@@ -452,7 +452,6 @@ func start_dinner() -> void:
 	# Показываем изображение ужина под чёрным экраном
 	dinner_trigger.hide()
 	dinner_transition.show()
-	dinner_overlay.show()
 	dinner_image.show()
 	dinner_overlay.show()
 	dinner_overlay.color = Color.BLACK

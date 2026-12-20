@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://bnrnxc43dyqjq"]
 
 [ext_resource type="Script" uid="uid://df1w3kvbkk3vv" path="res://scripts/UI/main_menu.gd" id="1_6jbdy"]
-[ext_resource type="Texture2D" uid="uid://da85iykia21cs" path="res://art/background/mainmenu.png" id="1_vjtqc"]
+[ext_resource type="Texture2D" path="res://art/background/mainmenu.png" id="1_vjtqc"]
 
 [node name="Mainmenu" type="Control" unique_id=776764471]
 layout_mode = 3

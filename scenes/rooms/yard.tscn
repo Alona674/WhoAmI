@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/core/yard.gd" id="1_yard"]
-[ext_resource type="Texture2D" path="res://art/paper/yard.tres" id="2_bg"]
+[ext_resource type="Texture2D" path="res://art/paper/yard_dusk.png" id="2_bg"]
 [ext_resource type="PackedScene" path="res://scenes/characters/player.tscn" id="3_player"]
 [ext_resource type="PackedScene" path="res://scenes/characters/svetik.tscn" id="4_svetik"]
 [ext_resource type="PackedScene" path="res://scenes/ui/DialogueManager.tscn" id="5_dialogue"]
@@ -63,7 +63,6 @@ script = ExtResource("1_yard")
 
 [node name="Background" type="Sprite2D" parent="."]
 z_index = -5
-scale = Vector2(1.41406, 1.41961)
 texture = ExtResource("2_bg")
 centered = false
 
@@ -71,7 +70,7 @@ centered = false
 position = Vector2(172, 664)
 
 [node name="ReturnDoor" type="Area2D" parent="."]
-position = Vector2(130, 474)
+position = Vector2(163, 402)
 script = ExtResource("7_door")
 interaction_name = "Дверь дома"
 interaction_action = "Вернуться в коридор"

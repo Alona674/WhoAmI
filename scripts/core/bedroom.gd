@@ -11,17 +11,7 @@ var busy: bool = false
 
 var door := preload("res://scripts/core/hinges.gd").new()
 
-var lamp_shadow: Sprite2D
-var mother_lamp_shadow: Sprite2D
-
 func _ready() -> void:
-	var stage = player.get_node("PaperStage")
-	lamp_shadow = stage.silhouette()
-	mother_lamp_shadow = stage.silhouette()
-	var shade := ShaderMaterial.new()
-	shade.shader = preload("res://scripts/effects/bedroom_shadow.gdshader")
-	for shape in [stage.shadow, stage.parent_shadow, lamp_shadow, mother_lamp_shadow]:
-		shape.material = shade
 	$Background.add_child(door)
 	door.setup($Background.texture, Rect2(58, 205, 156, 370), false)
 	svetik.visible = GameState.bedroom_intro_completed
@@ -191,45 +181,3 @@ func _unhandled_input(event: InputEvent) -> void:
 		$UILayer/PauseMenu.show()
 		get_tree().paused = true
 		get_viewport().set_input_as_handled()
-
-
-# Window and lamp anchors are in background pixels. Cast along the floor,
-# downstage from the furniture, with a shorter falloff for the oil lamp.
-func cast_bedroom_shadows(stage, source: Node2D, lag: float) -> void:
-	var visible_shadow := not GameState.get_flag("greed_pledge") or GameState.get_flag("greed_paid")
-	stage.shadow.visible = visible_shadow
-	lamp_shadow.visible = visible_shadow
-	if visible_shadow:
-		_cast_pair(stage.shadow, lamp_shadow, source, player.global_position, stage.fright, lag)
-	stage.parent_shadow.visible = mama.is_visible_in_tree()
-	mother_lamp_shadow.visible = stage.parent_shadow.visible
-	if stage.parent_shadow.visible:
-		stage.parent_shadow.texture = stage.adult.texture
-		stage.parent_shadow.flip_h = stage.adult.flip_h
-		_cast_pair(stage.parent_shadow, mother_lamp_shadow, stage.adult, mama.global_position, 0.0, 0.0)
-		stage.parent_shadow.modulate.a *= mama.modulate.a
-		mother_lamp_shadow.modulate.a *= mama.modulate.a
-
-func _cast_pair(sun: Sprite2D, lamp: Sprite2D, source: Node2D, feet: Vector2, fright: float, lag: float) -> void:
-	var window_x: float = $Background.to_global(Vector2(2070, 270)).x
-	var lamp_x: float = $Background.to_global(Vector2(1438, 342)).x
-	var sun_dx := feet.x - window_x
-	var lamp_dx := feet.x - lamp_x
-	var distance := absf(lamp_dx)
-	var sunlight := 1.0 - smoothstep(450.0, 1900.0, absf(sun_dx))
-	var lamp_light := 1.0 - smoothstep(40.0, 570.0, distance)
-	sun.modulate.a = 0.32 + 0.25 * sunlight + 0.35 * fright
-	lamp.texture = sun.texture
-	lamp.flip_h = sun.flip_h
-	lamp.modulate.a = 0.42 * lamp_light * (1.0 - fright)
-	var reach := Vector2(clampf(sun_dx * 0.32, -185.0, 24.0), 43.0)
-	reach = reach.lerp(Vector2(174 + lag, -385), fright)
-	_floor_projection(sun, source, feet, reach)
-	_floor_projection(lamp, source, feet, Vector2(lamp_dx * 0.43, 48.0))
-
-func _floor_projection(shape: Sprite2D, source: Node2D, feet: Vector2, reach: Vector2) -> void:
-	var h := float(shape.texture.get_height())
-	var across := Vector2(source.global_scale.x, 0)
-	var up := -reach * source.global_scale.y / 300.0
-	var base := (feet.y - source.global_position.y) / source.global_scale.y
-	shape.global_transform = Transform2D(across, up, feet - up * minf(base, h * 0.5))

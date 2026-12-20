@@ -50,11 +50,10 @@ func _ready() -> void:
 	
 
 
-	var handwriting := SystemFont.new()
-	handwriting.font_names = PackedStringArray(["Segoe Print","Georgia"])
-	for label in [quest_text,history_text]:
-		label.add_theme_font_override("normal_font",handwriting)
-		label.add_theme_font_size_override("normal_font_size",27)
+	history_text.theme_type_variation = &"Handwriting"
+	quest_text.add_theme_font_size_override("normal_font_size", 23)
+	history_text.add_theme_font_size_override("normal_font_size", 30)
+	for label in [quest_text, history_text]:
 		label.add_theme_color_override("default_color",Color("392c3f"))
 	GameState.journal_changed.connect(_refresh_entry)
 	history_text.bbcode_enabled = true

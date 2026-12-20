@@ -28,8 +28,10 @@ func _run() -> void:
 		return
 	var targets := {
 		"bedroom": {466:"Wardrobe", 927:"Teddy", 1150:"UnderbedBox", 1250:"InteractionArea", 1750:"WritingDesk", 1930:"WindowArea"},
-		"kitchen": {943:"Sugar", 1380:"Chest", 1713:"Salt"},
-		"living_room": {175:"Камин", 982:"Папа", 2010:"Комната родителей"}
+		"kitchen": {320:"Mama", 623:"DishCabinet", 790:"Scales", 943:"Sugar", 1380:"Chest", 1585:"Pan", 1713:"Salt", 1835:"Jug", 2020:"CorridorDoor"},
+		"bathroom": {818:"BathCabinet", 1116:"CorridorDoor", 1345:"Sink", 1448:"Mirror", 1701:"Basket"},
+		"corridor": {120:"Door", 698:"HallDoor", 1190:"BathroomDoor", 1425:"FirstDresser", 1654:"KitchenDoor", 1850:"SecondDresser", 2046:"BedroomDoor"},
+		"living_room": {175:"Камин", 982:"Папа", 1366:"Шахматный столик", 1690:"Книжный шкаф", 2010:"Комната родителей"}
 	}
 	gs.call("set_flag", "kitchen_mama_intro_done")
 	for room in targets:

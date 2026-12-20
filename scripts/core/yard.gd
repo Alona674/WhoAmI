@@ -37,20 +37,42 @@ func _ready() -> void:
 		GameState.next_spawn_point = ""
 	$Svetik.visible = GameState.svetik_has_appeared or GameState.bedroom_intro_completed
 	SvetikWorld.restore_room(self)
-	thread_spot = _make_spot("Катушка", "Осмотреть", Vector2(532, 375), _take_thread, "thread.tres")
-	feather_spot = _make_spot("Перо на заборе", "Осмотреть", Vector2(1360, 406), _take_feather, "feather.tres")
-	wind_spot = _make_spot("Вертушка", "Осмотреть", Vector2(1820, 395), _at_wind_toy, "pinwheel.tres")
-	_make_spot("Калитка", "Осмотреть", Vector2(1060, 454), _gate, "")
+	thread_spot = _make_spot("Катушка", "Осмотреть", Vector2(534, 416), _take_thread, "thread.tres")
+	feather_spot = _make_spot("Перо на заборе", "Осмотреть", Vector2(1342, 427), _take_feather, "feather.tres")
+	wind_spot = _make_spot("Вертушка", "Осмотреть", Vector2(1732, 426), _at_wind_toy, "pinwheel.tres")
+	_make_spot("Калитка", "Осмотреть", Vector2(1106, 454), _gate, "")
 	var pole := Line2D.new()
-	pole.points = PackedVector2Array([Vector2(1820, 393), Vector2(1820, 564)])
+	pole.points = PackedVector2Array([Vector2(1732, 426), Vector2(1732, 612)])
 	pole.width = 9
 	pole.default_color = Color("754222")
 	pole.z_index = -1
+	var pole_shadow := Line2D.new()
+	pole_shadow.points = PackedVector2Array([Vector2(1732,612), Vector2(1594,639)])
+	pole_shadow.width = 7
+	pole_shadow.default_color = Color("381e3555")
+	pole_shadow.z_index = -3
+	add_child(pole_shadow)
 	add_child(pole)
 	wind_icon = wind_spot.get_node("Sprite2D")
 	_refresh_spots()
 	if GameState.get_flag(STARTED) and not GameState.get_flag(DONE):
 		_update_quest()
+
+
+func _draw() -> void:
+	# The father's incised repair sketch, above the diagonal brace on the gate.
+	var centre := Vector2(1072, 464)
+	for pass_index in range(2):
+		var colour := Color("e8ac69") if pass_index == 0 else Color("632e22")
+		var hub := centre + Vector2(0, 1.6 if pass_index == 0 else 0.0)
+		draw_arc(hub, 4, 0, TAU, 18, colour, 1.8, true)
+		for blade in range(4):
+			var axis := Vector2.RIGHT.rotated(blade * PI / 2)
+			var tip := hub + axis * 26
+			draw_polyline(PackedVector2Array([hub + axis * 5, tip, tip + axis.orthogonal() * 14, hub + axis * 5]), colour, 1.7, true)
+			for knot in [9, 21]:
+				var pin: Vector2 = hub + axis * float(knot)
+				draw_line(pin - axis.orthogonal() * 3, pin + axis.orthogonal() * 3, colour, 1.6, true)
 
 
 func _make_spot(label: String, verb: String, where: Vector2, handler: Callable, icon: String) -> YardSpot:

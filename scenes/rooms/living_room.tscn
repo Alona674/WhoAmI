@@ -4,19 +4,19 @@
 [ext_resource type="Script" path="res://scripts/core/living_room.gd" id="23_room"]
 [ext_resource type="Texture2D" path="res://art/paper/avarice.png" id="25_embers"]
 
-[ext_resource type="Texture2D" path="res://art/paper/living_room.tres" id="2_7n4h2"]
+[ext_resource type="Texture2D" path="res://art/paper/living_room_dusk.png" id="2_7n4h2"]
 [ext_resource type="PackedScene" uid="uid://bu8vxbbtt4e44" path="res://scenes/characters/player.tscn" id="3_abv4x"]
-[ext_resource type="Texture2D" uid="uid://b70wm3x1upr1b" path="res://art/characters/mikhail_walk/mikhail_walk_07.png" id="4_e7v0q"]
-[ext_resource type="Texture2D" uid="uid://dpkrqpugn4bxw" path="res://art/characters/mikhail_walk/mikhail_walk_08.png" id="5_x0g6m"]
-[ext_resource type="Texture2D" uid="uid://ydh3abdxk5rl" path="res://art/characters/mikhail_walk/mikhail_walk_09.png" id="6_bj071"]
-[ext_resource type="Texture2D" uid="uid://rlx3wkmfw223" path="res://art/characters/mikhail_walk/mikhail_walk_02.png" id="7_jm1ka"]
-[ext_resource type="Texture2D" uid="uid://bwn4atv47ltmc" path="res://art/characters/mikhail_walk/mikhail_walk_04.png" id="8_x4umr"]
-[ext_resource type="Texture2D" uid="uid://dhn73k7m11jhe" path="res://art/characters/mikhail_walk/mikhail_walk_01.png" id="9_o5vb1"]
-[ext_resource type="Texture2D" uid="uid://0qnboxc7xjm8" path="res://art/characters/mikhail_walk/mikhail_walk_03.png" id="10_6gcse"]
-[ext_resource type="Texture2D" uid="uid://ehybgvmm0uk7" path="res://art/characters/mikhail_walk/mikhail_walk_05.png" id="11_cpwsl"]
-[ext_resource type="Texture2D" uid="uid://c8mrulclpbeg5" path="res://art/characters/mikhail_walk/mikhail_walk_06.png" id="12_p3gac"]
+[ext_resource type="Texture2D" path="res://art/characters/mikhail_walk/mikhail_walk_07.png" id="4_e7v0q"]
+[ext_resource type="Texture2D" path="res://art/characters/mikhail_walk/mikhail_walk_08.png" id="5_x0g6m"]
+[ext_resource type="Texture2D" path="res://art/characters/mikhail_walk/mikhail_walk_09.png" id="6_bj071"]
+[ext_resource type="Texture2D" path="res://art/characters/mikhail_walk/mikhail_walk_02.png" id="7_jm1ka"]
+[ext_resource type="Texture2D" path="res://art/characters/mikhail_walk/mikhail_walk_04.png" id="8_x4umr"]
+[ext_resource type="Texture2D" path="res://art/characters/mikhail_walk/mikhail_walk_01.png" id="9_o5vb1"]
+[ext_resource type="Texture2D" path="res://art/characters/mikhail_walk/mikhail_walk_03.png" id="10_6gcse"]
+[ext_resource type="Texture2D" path="res://art/characters/mikhail_walk/mikhail_walk_05.png" id="11_cpwsl"]
+[ext_resource type="Texture2D" path="res://art/characters/mikhail_walk/mikhail_walk_06.png" id="12_p3gac"]
 [ext_resource type="Script" uid="uid://3c4xkneuemol" path="res://scripts/interaction/mama.gd" id="13_ivg5j"]
-[ext_resource type="Texture2D" uid="uid://csyoe761cboa3" path="res://art/characters/father.png" id="14_lbow3"]
+[ext_resource type="Texture2D" path="res://art/characters/father.png" id="14_lbow3"]
 [ext_resource type="PackedScene" uid="uid://b1d7m4myvd8ma" path="res://scenes/ui/DialogueManager.tscn" id="15_r28ru"]
 [ext_resource type="Script" uid="uid://ceu0h1yy7x0j0" path="res://scripts/dialogue/dialogue_manager.gd" id="16_2swri"]
 [ext_resource type="PackedScene" uid="uid://hisq1d0ohn27" path="res://scenes/ui/PauseMenu.tscn" id="17_e4pqf"]
@@ -73,13 +73,13 @@ script = ExtResource("23_room")
 
 [node name="Background" type="Sprite2D" parent="." unique_id=295985579]
 z_index = -5
-scale = Vector2(1.41406, 1.41961)
 texture = ExtResource("2_7n4h2")
 centered = false
 
 
 [node name="Player" parent="." unique_id=32208314 groups=["player"] instance=ExtResource("3_abv4x")]
-position = Vector2(700, 664)
+floor_y = 610
+position = Vector2(700, 610)
 unified_interactions = true
 
 [node name="WalkSprite" type="AnimatedSprite2D" parent="Player" unique_id=1836638710]
@@ -126,7 +126,7 @@ visible = false
 [node name="Svetik" parent="." unique_id=880932496 instance=ExtResource("21_a0ftj")]
 
 [node name="CorridorDoor" type="Area2D" parent="."]
-position = Vector2(515, 490)
+position = Vector2(554, 395)
 script = ExtResource("22_8xybb")
 interaction_name = "Коридор"
 interaction_action = "Выйти"
@@ -137,6 +137,6 @@ target_spawn_point = "FromLivingRoom"
 shape = SubResource("RectangleShape2D_4rgpo")
 
 [node name="FromCorridor" type="Marker2D" parent="."]
-position = Vector2(700, 664)
+position = Vector2(700, 610)
 
 [editable path="Player"]

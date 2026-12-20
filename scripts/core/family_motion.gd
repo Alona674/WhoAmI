@@ -10,7 +10,7 @@ func _ready() -> void:
 	texture = preload("res://art/paper/father.tres") if name == "PapaArt" else preload("res://art/paper/mother.tres")
 	scale = Vector2.ONE * (0.65 if name == "PapaArt" else 0.71)
 	if name == "PapaArt":
-		position = Vector2(973, 474)
+		position = Vector2(973, 410)
 	else:
 		position.y = -174
 		pose.shader = preload("res://scripts/effects/family.gdshader")

@@ -1,6 +1,6 @@
 extends Node2D
 
-const WAVE := preload("res://art/paper/wave.tres")
+var wave: Texture2D
 var player: CharacterBody2D
 var room: Node
 var shadow: Sprite2D
@@ -9,6 +9,10 @@ var parent_shadow: Sprite2D
 var adult: Sprite2D
 var history: Array[Dictionary] = []
 var age := 0.0
+var window_x := 0.0
+var local_light_x := -1.0
+var fill: Sprite2D
+var parent_fill: Sprite2D
 var ink := ShaderMaterial.new()
 
 func mount(actor: CharacterBody2D) -> void:
@@ -16,7 +20,13 @@ func mount(actor: CharacterBody2D) -> void:
 	player = actor
 	room = actor.get_parent()
 	actor.add_child(self)
-	ink.shader = preload("res://scripts/effects/ink.gdshader")
+	ink.shader = preload("res://scripts/effects/bedroom_shadow.gdshader")
+	# Emitter centres in scene coordinates, after scaling the backdrop.
+	window_x = {"Bedroom":1989.0, "Kitchen":114.0, "Bathroom":155.0,
+		"corridor":396.0, "LivingRoom":984.0, "Yard":3600.0}.get(room.name, 984.0)
+	local_light_x = {"Bedroom":1374.0, "corridor":1405.0, "LivingRoom":230.0}.get(room.name, -1.0)
+	if local_light_x >= 0:
+		fill = silhouette()
 	shadow = silhouette()
 	second = silhouette()
 	second.hide()
@@ -25,8 +35,8 @@ func mount(actor: CharacterBody2D) -> void:
 		adult = room.get_node_or_null("Mama/Sprite2D") as Sprite2D
 	if adult:
 		parent_shadow = silhouette()
-	second = silhouette()
-	second.hide()
+		if fill:
+			parent_fill = silhouette()
 	call_deferred("_dress")
 
 func silhouette() -> Sprite2D:
@@ -38,28 +48,24 @@ func silhouette() -> Sprite2D:
 	return shape
 
 func _dress() -> void:
+	if room.name != "Kitchen":
+		return
+	# Node, atlas cell, width, opaque base in texels, local surface, shadow width.
 	for data in [
-		["Chest/Sprite2D","chest",120,-1,0],
-		["Scales/Sprite2D","scales",136,-1,0],
-		["Jug/Sprite2D","jug",127,-1,0],
-		["Pan/Sprite2D","pan",107,-1,0],
-		["Salt/Sprite2D","kitchen_salt",55,-1,0],
-		["Sugar/Sprite2D","kitchen_sugar",55,-1,0]]:
-		var item := room.get_node_or_null(data[0]) as Sprite2D
-		if not item:
-			continue
+		["Chest", "chest", 120, 94, 33, 100],
+		["Scales", "scales", 136, 107, 51, 84],
+		["Jug", "jug", 119, 110, 50, 49],
+		["Pan", "pan", 107, 96, 35, 63],
+		["Salt", "kitchen_salt", 55, 108, 24, 42],
+		["Sugar", "kitchen_sugar", 55, 108, 24, 42]]:
+		var prop := room.get_node(data[0]) as Node2D
+		var item := prop.get_node("Sprite2D") as Sprite2D
 		item.texture = load("res://art/paper/" + data[1] + ".tres")
-		item.global_scale = Vector2.ONE * float(data[2]) / item.texture.get_width()
-		# Contact points measured at the opaque base, relative to each atlas cell.
-		var bases := {"chest": 94, "scales": 107, "jug": 110, "pan": 96, "kitchen_salt": 108, "kitchen_sugar": 108}
-		if bases.has(data[1]):
-			# Keep the offset local when Svetik restores a moved object.
-			var offsets := {"chest":33, "scales":51, "jug":50, "pan":35, "kitchen_salt":24, "kitchen_sugar":24}
-			var surface := (item.get_parent() as Node2D).global_position.y + float(offsets[data[1]])
-			item.global_position.y = surface - float(bases[data[1]]) * item.global_scale.y
-			var contact := item.get_parent().get_node_or_null("ContactShadow") as Sprite2D
-			if contact:
-				contact.global_position.y = surface
+		item.scale = Vector2.ONE * float(data[2]) / item.texture.get_width()
+		item.position.y = float(data[4]) - float(data[3]) * item.scale.y
+		var contact := prop.get_node("ContactShadow") as Sprite2D
+		contact.position = Vector2(3, data[4])
+		contact.scale = Vector2(float(data[5]) / contact.texture.get_width(), 0.32)
 		apply_cutout(item)
 
 static func apply_cutout(item: Sprite2D) -> bool:
@@ -96,30 +102,61 @@ func _process(delta: float) -> void:
 	var gesture := fright > 0.48
 	# Delay only the upper body's lean. The feet follow the current frame.
 	var source: Node2D = player.walk_sprite if walking else player.sprite
-	shadow.texture = WAVE if gesture else tex
+	if gesture and not wave:
+		wave = load("res://art/paper/wave.tres")
+	shadow.texture = wave if gesture else tex
 	shadow.flip_h = flip
 	var lag := clampf(float(pose.x) - player.global_position.x, -65.0, 65.0)
-	if room.name == "Bedroom":
-		room.cast_bedroom_shadows(self, source, lag)
-		return
-	var side := 1.0 if room.name in ["Kitchen","Bathroom","corridor"] else -1.0
-	project_shadow(shadow, source, (0.466 if walking else 0.459), side * (111.0 - 312.0 * fright) + lag)
-	second.visible = GameState.get_flag("greed_double")
-	shadow.visible = second.visible or not GameState.get_flag("greed_pledge") or GameState.get_flag("greed_paid")
-	if second.visible:
+	var doubled := GameState.get_flag("greed_double")
+	second.visible = doubled
+	shadow.visible = doubled or not GameState.get_flag("greed_pledge") or GameState.get_flag("greed_paid")
+	if fill:
+		fill.visible = shadow.visible and not doubled
+	if doubled:
+		# The hearth is to the left, Svetik is hovering to the right.
 		second.texture = tex
 		second.flip_h = flip
-		project_shadow(second, source, 0.459, -side * 163.0)
+		for shape in [shadow, second]:
+			shape.modulate.a = 0.87
+		_floor_projection(shadow, source, player.global_position, Vector2(192, 65))
+		_floor_projection(second, source, player.global_position, Vector2(-175, 65))
+	elif shadow.visible:
+		_cast(shadow, fill, source, player.global_position, fright, lag)
 	if is_instance_valid(adult):
 		parent_shadow.visible = adult.is_visible_in_tree()
-		parent_shadow.texture = adult.texture
-		parent_shadow.flip_h = adult.flip_h
-		project_shadow(parent_shadow, adult, 0.47 if adult.name == "PapaArt" else 0.48, side * 135.0)
-		parent_shadow.modulate.a = adult.get_parent().modulate.a
+		if parent_fill:
+			parent_fill.visible = parent_shadow.visible
+		if parent_shadow.visible:
+			parent_shadow.texture = adult.texture
+			parent_shadow.flip_h = adult.flip_h
+			var soles := adult.global_position + Vector2(0, 157 if adult.name == "PapaArt" else 174)
+			_cast(parent_shadow, parent_fill, adult, soles, 0.0, 0.0)
+			parent_shadow.modulate.a *= adult.get_parent().modulate.a
+			if parent_fill:
+				parent_fill.modulate.a *= adult.get_parent().modulate.a
 
-func project_shadow(shape: Sprite2D, source: Node2D, base: float, reach: float) -> void:
-	var height := float(shape.texture.get_height())
-	var size := source.global_scale
-	var foot := source.to_global(Vector2(0, height * base))
-	var vertical := Vector2(-reach / height, size.y * (1.13 + (fright * 0.55 if shape == shadow else 0.0)))
-	shape.global_transform = Transform2D(Vector2(size.x, 0), vertical, foot - vertical * height * base)
+func _cast(sun: Sprite2D, lamp: Sprite2D, source: Node2D, feet: Vector2, scare_amount: float, lag: float) -> void:
+	var dx := feet.x - window_x
+	var outside := room.name == "Yard"
+	var depth := 32.0 if feet.y > 650 else 43.0
+	var reach := Vector2(clampf(dx * 0.36, -190.0, 190.0), depth)
+	sun.modulate.a = 0.3 + 0.3 * (1.0 - smoothstep(410.0, 1700.0, absf(dx)))
+	if outside:
+		reach = Vector2(-236, 43)
+		sun.modulate.a = 0.59
+	reach = reach.lerp(Vector2(174 + lag, -385), scare_amount)
+	sun.modulate.a += 0.34 * scare_amount
+	_floor_projection(sun, source, feet, reach)
+	if lamp:
+		var offset := feet.x - local_light_x
+		lamp.texture = sun.texture
+		lamp.flip_h = sun.flip_h
+		lamp.modulate.a = 0.47 * (1.0 - smoothstep(60.0, 570.0, absf(offset))) * (1.0 - scare_amount)
+		_floor_projection(lamp, source, feet, Vector2(offset * 0.46, depth + 5.0))
+
+func _floor_projection(shape: Sprite2D, source: Node2D, feet: Vector2, reach: Vector2) -> void:
+	var h := float(shape.texture.get_height())
+	var across := Vector2(source.global_scale.x, 0)
+	var up := -reach * source.global_scale.y / 300.0
+	var base := (feet.y - source.global_position.y) / source.global_scale.y
+	shape.global_transform = Transform2D(across, up, Vector2(source.global_position.x, feet.y) - up * minf(base, h * 0.5))

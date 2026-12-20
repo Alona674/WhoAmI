@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://dul7ddr6wykou"]
 
 [ext_resource type="Script" uid="uid://dmumnuus0ubgk" path="res://scripts/UI/savedzone.gd" id="1_dv178"]
-[ext_resource type="Texture2D" path="res://art/paper/bed.png" id="1_s2l0t"]
+[ext_resource type="Texture2D" path="res://art/paper/bedroom_dusk.png" id="1_s2l0t"]
 
 [node name="Savedzone" type="Control" unique_id=1467109664]
 layout_mode = 3

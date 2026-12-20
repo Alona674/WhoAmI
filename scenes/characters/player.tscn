@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://bu8vxbbtt4e44"]
 
 [ext_resource type="Script" uid="uid://bkfw255kjjliw" path="res://scripts/player/player.gd" id="1_yewv4"]
-[ext_resource type="Texture2D" uid="uid://oema56fwcf1y" path="res://art/characters/Michael_front.png" id="2_76oj4"]
+[ext_resource type="Texture2D" path="res://art/characters/Michael_front.png" id="2_76oj4"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_whf2s"]
 size = Vector2(72, 270)

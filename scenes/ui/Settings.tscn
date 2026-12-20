@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://cc6bks18banv2"]
 
 [ext_resource type="Script" uid="uid://d3x3w302rap3r" path="res://scripts/UI/settings.gd" id="1_asmva"]
-[ext_resource type="Texture2D" path="res://art/paper/bed.png" id="1_o2bc3"]
+[ext_resource type="Texture2D" path="res://art/paper/bedroom_dusk.png" id="1_o2bc3"]
 
 [node name="Settings" type="Control" unique_id=1627857673]
 process_mode = 3

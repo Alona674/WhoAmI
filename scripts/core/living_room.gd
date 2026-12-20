@@ -37,22 +37,15 @@ func _ready() -> void:
 		player.global_position.x = spawn.global_position.x
 	svetik.visible = can_talk_to_svetik()
 	_spot(FATHER_X, "Папа", "Поговорить", _talk_father)
-	_spot(1395.0, "Шахматный столик", "Изучить партию", _board)
+	_spot(1366.0, "Шахматный столик", "Изучить партию", _board)
 	_spot(1690.0, "Книжный шкаф", "Осмотреть", _bookshelf)
-	_spot(2010.0, "Комната родителей", "Проверить дверь", _parents_door)
-	var door := Sprite2D.new()
-	door.texture = $Background.texture
-	door.region_enabled = true
-	door.region_rect = Rect2(281, 89, 206, 360)
-	door.centered = false
-	door.position = Vector2(1299, 89)
-	$Background.add_child(door)
+	_spot(1983.0, "Комната родителей", "Проверить дверь", _parents_door)
 	add_child(hearth)
-	hearth.position = Vector2(202, 568)
-	_spot(175.0, "Камин", "Осмотреть", _fireplace)
+	hearth.position = Vector2(230, 509)
+	_spot(230.0, "Камин", "Осмотреть", _fireplace)
 	SvetikWorld.restore_room(self)
 	var sparks := CPUParticles2D.new()
-	sparks.position = Vector2(202, 543)
+	sparks.position = Vector2(230, 490)
 	sparks.amount = 18
 	sparks.lifetime = 1.4
 	sparks.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
