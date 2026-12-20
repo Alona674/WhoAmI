@@ -1,7 +1,6 @@
 [gd_scene format=3 uid="uid://dt47yh0iwir0"]
 
 [ext_resource type="Script" uid="uid://ddmxti6ny68ff" path="res://scenes/ui/intro.gd" id="1_h5dgs"]
-[ext_resource type="FontFile" path="res://assets/fonts/21063.otf" id="2_rm0p8"]
 
 [node name="Intro" type="Control" unique_id=1137335719]
 custom_minimum_size = Vector2(1, 0)
@@ -21,6 +20,7 @@ grow_vertical = 2
 color = Color(0.14, 0.12, 0.19, 1)
 
 [node name="StoryText" type="RichTextLabel" parent="." unique_id=158832134]
+theme_type_variation = &"Narration"
 custom_minimum_size = Vector2(1, 0)
 layout_mode = 1
 anchors_preset = 15
@@ -32,13 +32,15 @@ offset_right = 1859.0
 offset_bottom = 1057.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_colors/default_color = Color(0.96,0.85,0.71,1)
-theme_override_font_sizes/normal_font_size = 38
+theme_override_colors/default_color = Color(0.6484881, 0.6484881, 0.6484881, 1)
+bbcode_enabled = true
 autowrap_mode = 2
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="ContinueHint" type="Label" parent="." unique_id=1783736188]
+theme_type_variation = &"Caption"
+theme_override_font_sizes/font_size = 22
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
@@ -52,7 +54,6 @@ offset_bottom = 1025.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_colors/font_color = Color(0.64705884, 0.64705884, 0.64705884, 1)
-theme_override_font_sizes/font_size = 20
 horizontal_alignment = 1
 vertical_alignment = 1
 

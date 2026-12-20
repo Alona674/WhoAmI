@@ -50,7 +50,7 @@ func dinner(spice: String) -> void:
 	current_scene.call("interact_item", spice)
 	await advance([])
 	current_scene.call("mama_interacted")
-	await advance(["kitchen_" + spice])
+	await advance(["continue", "kitchen_" + spice])
 	check(state.call("get_flag", "kitchen_seasoning_delivered"), "deliver " + spice)
 	var player := current_scene.get_node("Player") as CharacterBody2D
 	player.position.x = 1294

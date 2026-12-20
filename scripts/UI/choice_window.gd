@@ -4,9 +4,12 @@ extends Control
 signal option_selected(option_id: String)
 
 @onready var title_label: Label = $CenterContainer/PanelContainer/VBoxContainer/TitleLabel
+@onready var content_container: VBoxContainer = $CenterContainer/PanelContainer/VBoxContainer
 @onready var options_container: VBoxContainer = $CenterContainer/PanelContainer/VBoxContainer/OptionsContainer
 
 var can_cancel := false
+var message_label: RichTextLabel
+
 
 func _ready() -> void:
 	var choice_theme := Theme.new()
@@ -16,6 +19,21 @@ func _ready() -> void:
 	choice_theme.set_stylebox("pressed", "Button", _card_style(Color("38271d"), Color("edbd78")))
 	choice_theme.set_color("font_color", "Button", Color("fff0d6"))
 	theme = choice_theme
+
+	# Создаём универсальное поле пояснения
+	message_label = RichTextLabel.new()
+	message_label.bbcode_enabled = true
+	message_label.fit_content = true
+	message_label.scroll_active = false
+	message_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	message_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	message_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	message_label.add_theme_color_override("default_color", Color("fff0d6"))
+
+	content_container.add_child(message_label)
+	content_container.move_child(message_label, options_container.get_index())
+	message_label.hide()
+
 	hide()
 
 
@@ -42,8 +60,17 @@ func _option_texture(id: String) -> Texture2D:
 	return null
 
 
-func open_choice(window_title: String, options: Array[Dictionary]) -> void:
+func open_choice(window_title: String, options: Array[Dictionary], message: String = "") -> void:
 	title_label.text = window_title
+
+	# Показываем пояснение, если оно передано
+	if message.is_empty():
+		message_label.clear()
+		message_label.hide()
+	else:
+		message_label.parse_bbcode(message)
+		message_label.show()
+
 	can_cancel = options.any(func(option): return option.get("id") == "")
 
 	# Удаляем кнопки от предыдущего использования
@@ -61,12 +88,17 @@ func open_choice(window_title: String, options: Array[Dictionary]) -> void:
 		var option_id: String = str(option.get("id", ""))
 
 		button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		button.add_theme_font_size_override("font_size", 26 if option_id.is_empty() else 30)
+		if option_id.is_empty():
+			button.theme_type_variation = &"SecondaryButton"
+		else:
+			button.add_theme_font_size_override("font_size", 28)
 		button.custom_minimum_size.y = 56 if option_id.is_empty() else 84
+
 		var texture := _option_texture(option_id)
 		if texture:
 			button.custom_minimum_size.y = 98
 			button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+
 			var icon := TextureRect.new()
 			icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -79,6 +111,7 @@ func open_choice(window_title: String, options: Array[Dictionary]) -> void:
 				cut.shader = preload("res://scripts/effects/cutout.gdshader")
 				icon.material = cut
 			button.add_child(icon)
+
 			for state in ["normal", "hover", "pressed"]:
 				var style := theme.get_stylebox(state, "Button").duplicate() as StyleBoxFlat
 				style.content_margin_left = 138

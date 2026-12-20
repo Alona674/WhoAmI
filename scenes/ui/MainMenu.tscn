@@ -40,21 +40,25 @@ offset_bottom = 976.0
 theme_override_constants/separation = 40
 
 [node name="continuebutton" type="Button" parent="control/VBoxContainer"]
+theme_type_variation = &"MenuButtonText"
 custom_minimum_size = Vector2(470, 100)
 layout_mode = 2
 text = "Продолжить"
 
 [node name="startbutton" type="Button" parent="control/VBoxContainer" unique_id=1717710086]
+theme_type_variation = &"MenuButtonText"
 custom_minimum_size = Vector2(470, 100)
 layout_mode = 2
 text = "Новая игра"
 
 [node name="settingsbutton" type="Button" parent="control/VBoxContainer" unique_id=1285526680]
+theme_type_variation = &"MenuButtonText"
 custom_minimum_size = Vector2(470, 100)
 layout_mode = 2
 text = "Настройки"
 
 [node name="endbutton" type="Button" parent="control/VBoxContainer" unique_id=657951105]
+theme_type_variation = &"MenuButtonText"
 custom_minimum_size = Vector2(470, 100)
 layout_mode = 2
 text = "Выход"

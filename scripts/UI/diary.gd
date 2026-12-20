@@ -209,13 +209,13 @@ func _update_pages() -> void:
 	var footer := "\n\n[center]‹   %d / %d   ›[/center]" % [history_page_index+1,history_pages.size()]
 	history_text.text = "[center][b]ЗАПИСКИ СВЕТИКА[/b][/center]\n\n" + entry + footer
 	if quest_page_index == 0:
-		quest_text.text = "[center][b]АКТИВНЫЕ ЗАДАНИЯ[/b][/center]\n\n"
+		quest_text.text = "[center][b]Активные задания[/b][/center]\n\n"
 
 		for quest in active_quests:
 			quest_text.text += "[b]" + quest["title"] + "[/b]\n"
 			quest_text.text += quest["description"] + "\n\n"
 	else:
-		quest_text.text = "[center][b]ЗАВЕРШЁННЫЕ ЗАДАНИЯ[/b][/center]\n\n"
+		quest_text.text = "[center][b]Завершённые задания[/b][/center]\n\n"
 
 		for quest in completed_quests:
 			quest_text.text += "[b]" + quest["title"] + "[/b]\n"

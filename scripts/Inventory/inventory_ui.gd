@@ -89,7 +89,7 @@ func refresh_ui() -> void:
 
 func _create_item_card(item: Dictionary, index: int) -> void:
 	var card := Button.new()
-	card.custom_minimum_size = Vector2(150, 175)
+	card.custom_minimum_size = Vector2(150, 190)
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	card.size_flags_vertical = Control.SIZE_FILL
 	card.focus_mode = Control.FOCUS_NONE
@@ -118,6 +118,7 @@ func _create_item_card(item: Dictionary, index: int) -> void:
 	layout.add_child(icon)
 
 	var item_label := Label.new()
+	item_label.theme_type_variation = &"Caption"
 	item_label.text = str(item.get("name", "Предмет"))
 	item_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	item_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER

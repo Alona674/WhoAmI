@@ -33,6 +33,10 @@ window/stretch/mode="canvas_items"
 
 project/assembly_name="WhoAmI"
 
+[gui]
+
+theme/custom="res://assets/fonts/typography.tres"
+
 [input]
 
 move_up={
