@@ -237,6 +237,19 @@ func _integer_in_range(value: Variant, low: int, high: int) -> bool:
 	return typeof(value) in [TYPE_INT, TYPE_FLOAT] and value >= low and value <= high and value == floor(value)
 
 
+const TILE_QUEST := "Пропавшая девятка"
+const TILE_HINT := "На крышке след красного карандаша. Проверь стол в спальне, где лежал рисунок семьи."
+
+func box_needs_tile() -> bool:
+	return not get_flag("secret_box_open") and not get_flag("burned_secret_box") and not get_flag("box_nine_found")
+
+func find_box_tile() -> void:
+	if not box_needs_tile():
+		return
+	set_flag("box_nine_found")
+	finish_diary_quest(TILE_QUEST)
+	journal_event("Миша нашёл на письменном столе деревянную девятку от шкатулки.")
+
 func consume_secret_box() -> void:
 	set_flag("secret_box_open")
 	set_flag("collected_secret_box")

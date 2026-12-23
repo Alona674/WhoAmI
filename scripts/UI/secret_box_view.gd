@@ -1,26 +1,32 @@
 extends ChapterView
 
+const SecretBoard := preload("res://scripts/UI/secret_box_board.gd")
+
 var box: TextureRect
-var board: Control
+var board: SecretBoard
 var instructions: Label
 
 func _ready() -> void:
 	design_size = Vector2(760, 600)
 	super()
 	box = picture(preload("res://art/paper/box_closed.png"), Rect2(90, 0, 580, 580))
-	board = preload("res://scripts/UI/secret_box_board.gd").new()
+	board = SecretBoard.new()
 	box.add_child(board)
-	board.solved.connect(_solve, CONNECT_ONE_SHOT)
+	board.solved.connect(_solve)
 	instructions = Label.new()
-	instructions.text = "Щелчок — повернуть. Перетаскивание — поменять местами."
+	if GameState.box_needs_tile():
+		GameState.add_diary_quest(GameState.TILE_QUEST, GameState.TILE_HINT)
+		instructions.text = "Не хватает девятки. На крышке след красного карандаша.\nКажется, я рисовал за своим столом…"
+	else:
+		instructions.text = "Собери числа от 1 до 9, точками вверх.\nЩелчок — поворот. Перетаскивание — обмен местами."
 	instructions.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	instructions.position = Vector2(0, 562)
+	instructions.position = Vector2(0, 547)
 	instructions.size.x = design_size.x
 	instructions.add_theme_font_size_override("font_size", 21)
 	canvas.add_child(instructions)
 
 func _solve() -> void:
-	if GameState.get_flag("secret_box_open") or not GameState.has_item("secret_box"):
+	if not board.is_solved():
 		return
 	GameState.consume_secret_box()
 	ChapterItems.take("medallion")

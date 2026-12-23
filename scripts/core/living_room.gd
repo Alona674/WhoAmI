@@ -236,6 +236,9 @@ func _fireplace() -> void:
 func _burn(item: String) -> void:
 	hearth.flare = 0.62
 	GameState.set_flag("burned_" + item)
+	if item == "secret_box":
+		GameState.flags.erase("secret_box_board")
+		GameState.diary_active_quests = GameState.diary_active_quests.filter(func(q): return q.title != GameState.TILE_QUEST)
 	if item in ["kitchen_salt", "kitchen_sugar"] and not GameState.get_flag("kitchen_seasoning_delivered"):
 		GameState.set_flag(item + "_chosen", false)
 	if item in ["yard_dark_feather", "yard_red_thread"]:
