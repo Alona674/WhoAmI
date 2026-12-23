@@ -1,0 +1,106 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/core/parents.gd" id="1_yard"]
+[ext_resource type="Texture2D" path="res://art/paper/parents.png" id="2_bg"]
+[ext_resource type="PackedScene" path="res://scenes/characters/player.tscn" id="3_player"]
+[ext_resource type="PackedScene" path="res://scenes/characters/svetik.tscn" id="4_svetik"]
+[ext_resource type="PackedScene" path="res://scenes/ui/DialogueManager.tscn" id="5_dialogue"]
+[ext_resource type="PackedScene" path="res://scenes/ui/PauseMenu.tscn" id="6_pause"]
+[ext_resource type="Script" path="res://scripts/transitions/doors.gd" id="7_door"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/diary.tscn" id="8_diary"]
+
+[ext_resource type="Texture2D" path="res://art/characters/mikhail_walk/mikhail_walk_07.png" id="4_nyj86"]
+[ext_resource type="Texture2D" path="res://art/characters/mikhail_walk/mikhail_walk_08.png" id="5_mwn1g"]
+[ext_resource type="Texture2D" path="res://art/characters/mikhail_walk/mikhail_walk_09.png" id="6_fdypv"]
+[ext_resource type="Texture2D" path="res://art/characters/mikhail_walk/mikhail_walk_02.png" id="7_di4b6"]
+[ext_resource type="Texture2D" path="res://art/characters/mikhail_walk/mikhail_walk_04.png" id="8_p1swp"]
+[ext_resource type="Texture2D" path="res://art/characters/mikhail_walk/mikhail_walk_01.png" id="9_inq4i"]
+[ext_resource type="Texture2D" path="res://art/characters/mikhail_walk/mikhail_walk_03.png" id="10_rtyor"]
+[ext_resource type="Texture2D" path="res://art/characters/mikhail_walk/mikhail_walk_05.png" id="11_se7pk"]
+[ext_resource type="Texture2D" path="res://art/characters/mikhail_walk/mikhail_walk_06.png" id="12_msjcg"]
+[ext_resource type="Script" path="res://scripts/dialogue/dialogue_manager.gd" id="9_dialogue_script"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_fdfr2"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("4_nyj86")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5_mwn1g")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6_fdypv")
+}, {
+"duration": 1.0,
+"texture": ExtResource("7_di4b6")
+}, {
+"duration": 1.0,
+"texture": ExtResource("8_p1swp")
+}, {
+"duration": 1.0,
+"texture": ExtResource("9_inq4i")
+}, {
+"duration": 1.0,
+"texture": ExtResource("10_rtyor")
+}, {
+"duration": 1.0,
+"texture": ExtResource("11_se7pk")
+}, {
+"duration": 1.0,
+"texture": ExtResource("12_msjcg")
+}],
+"loop": true,
+"name": &"walk_right",
+"speed": 10.0
+}]
+
+[sub_resource type="RectangleShape2D" id="DoorShape"]
+size = Vector2(158, 280)
+
+[node name="Parents" type="Node2D"]
+script = ExtResource("1_yard")
+
+[node name="Background" type="Sprite2D" parent="."]
+z_index = -5
+texture = ExtResource("2_bg")
+centered = false
+
+[node name="Entry" type="Marker2D" parent="."]
+position = Vector2(335, 650)
+
+[node name="ReturnDoor" type="Area2D" parent="."]
+position = Vector2(210, 402)
+script = ExtResource("7_door")
+interaction_name = "Дверь спальни"
+interaction_action = "Вернуться в гостиную"
+target_scene = "res://scenes/rooms/living_room.tscn"
+target_spawn_point = "FromParents"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ReturnDoor"]
+shape = SubResource("DoorShape")
+
+[node name="Player" parent="." unique_id=32208314 groups=["player"] instance=ExtResource("3_player")]
+position = Vector2(335, 650)
+unified_interactions = true
+floor_y = 650.0
+
+[node name="WalkSprite" type="AnimatedSprite2D" parent="Player" unique_id=1345791670]
+position = Vector2(5, -154.72)
+scale = Vector2(0.3515624, 0.3130493)
+sprite_frames = SubResource("SpriteFrames_fdfr2")
+animation = &"walk_right"
+
+[node name="Svetik" parent="." instance=ExtResource("4_svetik")]
+
+[node name="DialogueManager" parent="." unique_id=1465301247 instance=ExtResource("5_dialogue")]
+script = ExtResource("9_dialogue_script")
+
+[node name="InteractionUI" type="CanvasLayer" parent="."]
+
+[node name="UILayer" type="CanvasLayer" parent="."]
+
+[node name="Diary" parent="UILayer" instance=ExtResource("8_diary")]
+
+[node name="PauseMenu" parent="UILayer" instance=ExtResource("6_pause")]
+visible = false

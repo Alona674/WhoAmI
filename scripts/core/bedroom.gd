@@ -16,8 +16,7 @@ func _ready() -> void:
 	door.setup($Background.texture, Rect2(58, 205, 156, 370), false)
 	svetik.visible = GameState.bedroom_intro_completed
 	if not GameState.bedroom_intro_completed:
-		get_tree().create_timer(0.55, false).timeout.connect(GameState.play_knocks)
-		GameState.add_diary_quest("Тук-тук… тук", "Проверь шкаф в спальне. Там что-то стукнуло в ответ.")
+		GameState.add_diary_quest("Тук-тук… тук", "Проверь шкаф в спальне. За дверцами мелькнул огонёк.")
 	scene_stage = 3 if GameState.bedroom_intro_completed else 0
 	var intro_fade: ColorRect = $IntroFade/Fade
 
@@ -94,7 +93,7 @@ func teddy_interacted() -> void:
 		"teddy",
 		"Тедди",
 		"Друг Михаила с самого детства.",
-		"res://art/items/bedroom/Teddy.png"
+		"res://art/paper/teddy.tres"
 	)
 
 	GameState.set_flag("collected_teddy")
@@ -159,18 +158,20 @@ func wardrobe_closed() -> void:
 	svetik.start_following()
 	player.greet()
 	await say("Михаил", "Эй… Привет. Ты откуда взялся?")
-	await say("Светик", "Тук-тук… тук! Я Светик. А ты всегда прячешь шахматы от собственного папы?")
+	await say("Светик", "Нашёл! Я Светик. А ты всегда прячешь шахматы от собственного папы?")
 	GameState.bedroom_intro_completed = true
 	GameState.svetik_has_appeared = true
 	GameState.finish_diary_quest("Тук-тук… тук")
-	GameState.add_diary_quest("До ужина", "Папа в гостиной ищет короля. Мама ждёт на кухне. Посмотри, кто стучал в окно.")
+	GameState.add_diary_quest("До ужина", "Зайди на кухню и спроси маму, чем ей помочь.")
 	GameState.journal_event("Миша поздоровался со мной, когда я вылетел из шкафа. Мы познакомились.")
 
 	await say(
 		"Михаил",
-		"Я ничего не прятал… Надо посмотреть в окно. А тебя, Светик, позову на Tab."
+		"Я его не прятал. Хотя… что-то такое помню. Надо спросить папу."
 	)
 
+	SvetikWorld.prepare_task()
+	GameState.tip("Tab    Поговорить со Светиком")
 	scene_stage = 3
 	busy = false
 	player.can_move = true

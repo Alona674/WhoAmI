@@ -87,7 +87,7 @@ func interact_item(item_id: String) -> void:
 
 			dialogue_manager.show_dialogue(
 				"Михаил",
-				"На чаше две короткие царапины и одна длинная. Кто-то отбивал по ней наш стук."
+				"На чаше соль. Наверное, мама отмеряла её здесь."
 			)
 
 		"chest":
@@ -107,7 +107,7 @@ func interact_item(item_id: String) -> void:
 				"id": "old_key",
 				"name": "Старый ключ",
 				"description": "Старый ключ, найденный в хлебнице. Интересно, от чего он?",
-				"texture": preload("res://art/items/kitchen/key.png")
+				"texture": preload("res://art/paper/old_key.tres")
 			}])
 
 			await $UILayer/ContainerPanel.closed
@@ -124,12 +124,6 @@ func interact_item(item_id: String) -> void:
 			dialogue_manager.show_dialogue(
 				"Михаил",
 				"В кувшине стоят свежие ромашки. Они пахнут домом."
-			)
-
-		"pan":
-			dialogue_manager.show_dialogue(
-				"Михаил",
-				"Тяжелая чугунная сковорода. На ней явно готовили что-то вкусное."
 			)
 
 		"salt":
@@ -208,6 +202,10 @@ func mama_interacted() -> void:
 	busy = true
 	player.can_move = false
 
+	if await GameState.question_parent(true):
+		busy = false
+		player.can_move = true
+		return
 	# ПЕРВАЯ ВСТРЕЧА
 	if not GameState.get_flag("kitchen_mama_intro_done"):
 
@@ -231,20 +229,9 @@ func mama_interacted() -> void:
 		salt.monitorable = true
 		sugar.monitorable = true
 
-		# Добавляем задания
-		if not GameState.get_flag("kitchen_search_quest_started"):
-			diary.add_quest(
-				"Найти соль",
-				"Проверь банку справа от стола. У соли синяя метка."
-			)
-			GameState.set_flag("kitchen_search_quest_started")
-
-		if not GameState.get_flag("kitchen_svetik_quest_started"):
-			diary.add_quest(
-				"Подсластить этот вечер",
-				"Светик предлагает заменить соль сахаром. Сахар стоит слева от стола. Реши, что отдать маме."
-			)
-			GameState.set_flag("kitchen_svetik_quest_started")
+		GameState.objective("До ужина", "Отдай маме соль с синей меткой справа от стола или подшути над ней и выбери сахар слева.")
+		GameState.set_flag("kitchen_search_quest_started")
+		GameState.set_flag("kitchen_svetik_quest_started")
 
 		player.can_move = false
 		await get_tree().create_timer(0.35).timeout
@@ -252,7 +239,7 @@ func mama_interacted() -> void:
 		# Светик вмешивается после разговора с мамой
 		await say(
 			"Светик",
-			"Фу, соль, я больше люблю сахар, давай подсластим этот вечер."
+			"Миш, а если дать ей сахар? Спорим, папа попросит к котлетам чай?"
 		)
 
 		busy = false
@@ -348,12 +335,17 @@ func mama_interacted() -> void:
 		diary.complete_quest("Подсластить этот вечер")
 
 		# Добавляем новое задание
-		diary.add_quest(
-			"Как всегда званый ужин",
-			"Подойди к обеденному столу и нажми E, когда будешь готов."
+		GameState.objective(
+			"До ужина",
+			"Подойди к столу в центре кухни и позови всех ужинать."
 		)
 	elif GameState.get_flag("kitchen_dinner_finished"):
-		await say("Мама", "Выбирай сказку, я скоро приду.")
+		if GameState.get_flag("song_test"):
+			await say("Мама", "Кто в окошке ждёт… Кто в окошке ждёт…")
+		elif GameState.get_flag("echo_seen"):
+			await say("Мама", "Заведи шкатулку у нас в спальне, если хочешь дослушать песенку.")
+		else:
+			await say("Мама", "Посмотри, кто там во дворе, Мишенька. И сразу домой.")
 	elif GameState.get_flag("kitchen_seasoning_delivered"):
 		await say("Мама", "Все готовы. Садись за стол, когда закончишь дела.")
 	else:
@@ -414,7 +406,7 @@ func invite_dinner() -> void:
 		return
 	var prompt := "Сесть за стол?"
 	if not GameState.get_flag("echo_seen"):
-		prompt = "За окном стучат. Ещё можно проверить двор. Сесть за стол?"
+		prompt = "Сесть за стол? Во двор можно будет выйти и после ужина."
 	var answer := await ChapterChoice.choose(self, prompt, [{"id": "eat", "text": "Позвать всех к ужину"}])
 	if answer == "eat":
 		start_dinner()
@@ -476,24 +468,20 @@ func start_dinner() -> void:
 			await say("Мама", "Наверное, я перепутала банки. Завтра подпишу обе.")
 	else:
 		await say("Мама", "Спасибо за соль. Ну что, ещё одна партия после ужина?")
-		await say("Михаил", "Я опять выиграл! И на этот раз честно.")
+		await say("Михаил", "Давай. Только теперь я играю белыми.")
 	if GameState.get_flag("living_king_burned"):
 		await say("Папа", "Завтра вырежем нового короля. Поможешь мне?" if GameState.get_flag("living_father_told_king") else "Странно. Из камина пахнет лаком, совсем как от моих шахмат.")
 	elif GameState.get_flag("living_king_returned"):
 		await say("Папа", "Спасибо, что нашёл короля. Только кто вырезал на донышке три зарубки?")
 	else:
 		await say("Папа", "Если найдёшь моего короля, положи на доску. А то играю напёрстком.")
-	GameState.play_knocks()
-	await say("Мама", "Тук-тук… тук. Миша, зачем ты опять стучишь по стеклу?")
-	await say("Михаил", "Мам, я же здесь. Обе руки на столе.")
-	if GameState.get_flag("echo_seen"):
-		await say("Папа", "Кто-то в твоём окне машет нам." if GameState.get_flag("echo_answered") else "В твоём окне мальчик. Он приложил палец к губам.")
-		await say("Михаил", "Он повторяет то, что я сделал у окна. Только теперь мы по разные стороны.")
-	else:
-		await say("Папа", "Я видел твою зелёную куртку в окне спальни. Секунду назад.")
-	if GameState.get_flag("echo_seen"):
-		await say("Михаил", "Тук-тук… тук. Так я сам себя и разбудил?")
-	await say("Мама", "Проверим вместе. А потом я почитаю тебе сказку.")
+	await say("Михаил", "Мам, спой про кораблик. Как раньше." if GameState.get_flag("echo_seen") else "Мам, что ты напеваешь? Про кораблик?")
+	await say("Мама", "Спи, кораблик, до рассвета. Кто в окошке ждёт…")
+	await say("Папа", "Кто в окошке ждёт…")
+	await say("Михаил · про себя", "Мама всегда поёт «котлета», чтобы я смеялся и поправлял её. Почему они замолчали?")
+	await say("Мама", "Опять эта последняя нота. Шкатулка у нас в спальне, я оставила дверь открытой.")
+	if not GameState.get_flag("echo_seen"):
+		await say("Папа", "Миш, а кто стоит у яблони? Я думал, ты сегодня никого не звал.")
 
 	player.can_move = false
 	# Затемняем экран перед завершением кат-сцены
@@ -521,10 +509,10 @@ func start_dinner() -> void:
 	var verdict := "Миша поужинал с родителями."
 	if sugar_dinner:
 		verdict = "За ужином Миша признался в подмене соли." if GameState.get_flag("sugar_confessed") else "Миша промолчал о сахаре в котлетах."
-	GameState.journal_event(verdict + " Из пустой спальни постучали.")
-	if GameState.get_flag("echo_seen"):
-		diary.update_quest("По ту сторону", "Стук повторился с другой стороны стекла. Кто из нас был первым?")
-		diary.complete_quest("По ту сторону")
-	else:
-		diary.add_quest("По ту сторону", "Проверь вертушку во дворе, затем посмотри в окно спальни через зелёное стёклышко.")
-	GameState.set_flag("prologue_one_complete", GameState.get_flag("echo_seen"))
+	GameState.journal_event(verdict + " Родители оборвали песню на одном слове.")
+	if not GameState.get_flag("echo_seen"):
+		if GameState.get_flag("yard_bird_done"):
+			GameState.objective("По ту сторону", "Посмотри в окно своей спальни через зелёное стекло.")
+		else:
+			GameState.objective("След на подоконнике", "Проверь, кто стоит во дворе у яблони. Осмотри вертушку.")
+	GameState.advance_mystery()

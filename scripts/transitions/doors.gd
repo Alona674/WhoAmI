@@ -56,7 +56,7 @@ func interact_with_door() -> void:
 	if player != null and not player.can_move:
 		return
 	if name == "CorridorDoor" and get_parent().name == "Bedroom" and not GameState.bedroom_intro_completed:
-		get_parent().get_node("DialogueManager").show_dialogue("Михаил", "В шкафу что-то стукнуло в ответ. Сначала загляну туда.")
+		get_parent().get_node("DialogueManager").show_dialogue("Михаил", "Из шкафа пробивается свет. Сначала загляну туда.")
 		return
 	# Если указана сцена, переходим в неё.
 	if target_scene != "":
@@ -91,5 +91,3 @@ func interact_with_door() -> void:
 		await dialogue_manager.dialogue_closed
 
 	interaction_in_progress = false
-	
-	

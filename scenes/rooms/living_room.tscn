@@ -140,3 +140,6 @@ shape = SubResource("RectangleShape2D_4rgpo")
 position = Vector2(700, 610)
 
 [editable path="Player"]
+
+[node name="FromParents" type="Marker2D" parent="."]
+position = Vector2(1890, 664)

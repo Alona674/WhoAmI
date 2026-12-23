@@ -42,9 +42,9 @@ func _ready() -> void:
 			frames.add_frame("walk_right", load("res://art/paper/stride%d.tres" % index))
 		walk_sprite.sprite_frames = frames
 		walk_sprite.animation = "walk_right"
-		walk_sprite.position = Vector2(0, -146)
-		walk_sprite.scale = Vector2.ONE * 0.73
-	sprite.scale = Vector2.ONE * 0.61
+		walk_sprite.position = Vector2(0, -162)
+		walk_sprite.scale = Vector2.ONE * 0.81
+	sprite.scale = Vector2.ONE * 0.677
 	sprite.texture = front_texture
 
 	sprite.show()
@@ -75,6 +75,7 @@ func _ready() -> void:
 
 
 var greeting := false
+var scripted_pose := false
 
 func greet() -> void:
 	greeting = true
@@ -143,7 +144,7 @@ func _physics_process(delta: float) -> void:
 	_update_interaction_target()
 	
 func _update_mikhail_animation(direction: float) -> void:
-	if greeting:
+	if greeting or scripted_pose:
 		return
 	# Если в комнате нет WalkSprite, используем старые изображения
 	if walk_sprite == null:
@@ -171,7 +172,7 @@ func _update_mikhail_animation(direction: float) -> void:
 		walk_sprite.hide()
 		sprite.show()
 		sprite.texture = front_texture
-		sprite.position.y = -144.0
+		sprite.position.y = -160.0
 
 func _input(event: InputEvent) -> void:
 	if unified_interactions:

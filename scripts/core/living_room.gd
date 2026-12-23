@@ -24,8 +24,15 @@ var hearth := preload("res://scripts/core/hearth.gd").new()
 func _parents_door() -> void:
 	if busy:
 		return
+	if GameState.get_flag("parents_unlocked"):
+		GameState.next_spawn_point = "Entry"
+		get_tree().change_scene_to_file("res://scenes/rooms/parents.tscn")
+		return
 	busy = true
-	await _say("Михаил", "Заперто. Мама просила не заходить к ним без стука.")
+	if GameState.get_flag("kitchen_dinner_finished"):
+		await _say("Михаил", "Дверь приоткрыта. Но сперва я хочу узнать, кого папа видел во дворе.")
+	else:
+		await _say("Михаил", "Заперто. Мама просила не заходить к ним без стука.")
 	busy = false
 
 
@@ -86,7 +93,7 @@ func _spot(x: float, title: String, verb: String, callback: Callable) -> void:
 func _process(_delta: float) -> void:
 	if busy or not player.can_move or not can_talk_to_svetik():
 		return
-	if GameState.get_flag("living_king_requested") and not _king_resolved() and not GameState.get_flag("living_king_prank_offered") and absf(player.position.x - FATHER_X) > 230.0:
+	if not GameState.get_flag("song_test") and GameState.get_flag("living_king_requested") and not _king_resolved() and not GameState.get_flag("living_king_prank_offered") and absf(player.position.x - FATHER_X) > 230.0:
 		_offer_prank()
 
 
@@ -126,10 +133,15 @@ func _talk_father() -> void:
 	if busy:
 		return
 	busy = true
-	if not GameState.get_flag("living_king_requested"):
+	if await GameState.question_parent(false):
+		busy = false
+		return
+	if not GameState.get_flag("living_king_requested") and not _king_resolved():
 		GameState.set_flag("living_king_requested")
 		diary.add_quest(FATHER_QUEST, "Папа потерял короля. Осмотри шахматный столик справа от дивана.")
-		if GameState.get_flag("board_seen"):
+		if InventoryManager.has_item(KING):
+			diary.update_quest(FATHER_QUEST, "Король уже у тебя. Реши, вернуть ли его папе.")
+		elif GameState.get_flag("board_seen"):
 			diary.update_quest(FATHER_QUEST, "Проверь шкаф в спальне, где Миша построил трон Тедди.")
 		await _say("Папа", "Помнишь, ты задремал, я отнёс тебя в спальню? Вернулся, а белого короля нет. Ты его не видел?")
 	var options: Array[Dictionary] = [{"id": "", "text": "Уйти"}]
@@ -159,7 +171,7 @@ func _talk_father() -> void:
 				await _say("Папа", "Молодчина. Завтра дам тебе реванш. На этот раз не буду подыгрывать.")
 		"tell_king":
 			GameState.set_flag("living_father_told_king")
-			await _say("Папа", "Походу, ничего уже не поделаешь. На будущее: не так ставится шах и мат.")
+			await _say("Папа", "Эх, Миша. Это, конечно, самый верный способ убрать короля с доски. Давай в следующий раз по правилам?")
 		"tell_greed":
 			GameState.set_flag("living_father_reassured")
 			await _say("Михаил", "Пап, там в камине кто-то был. Страшный.")
@@ -178,7 +190,7 @@ func _bookshelf() -> void:
 		var answer: String = await _pick("«Алчность берёт самое дорогое». Край страницы обуглен.", [{"id": BOOK, "text": "Взять книгу об Алчности"}, {"id": "", "text": "Оставить"}])
 		if answer == BOOK:
 			GameState.set_flag("living_book_taken")
-			InventoryManager.add_item(BOOK, "Книга об Алчности", "Золотое тиснение теплее, чем должно быть.", "res://art/items/bedroom/book.png")
+			InventoryManager.add_item(BOOK, "Книга об Алчности", "Золотое тиснение теплее, чем должно быть.", "res://art/paper/greed_book.tres")
 			GameState.journal_event("Миша взял с полки обугленную книгу об Алчности.")
 	else:
 		await _say("Михаил", "Другого интересного здесь не вижу.")
@@ -189,23 +201,25 @@ func _fireplace() -> void:
 	if busy:
 		return
 	busy = true
-	var options: Array[Dictionary] = [{"id": "", "text": "Отойти"}]
+	var actions: Array[Dictionary] = []
 	if _in_debt() or (GameState.get_flag("living_greed_encounter") and not GameState.get_flag("greed_pledge")):
-		options.push_front({"id": "wager", "text": "Позвать Алчность"})
-	if not _king_resolved() and GameState.get_flag("living_king_prank_offered") and InventoryManager.has_item(KING):
-		options.push_front({"id": KING, "text": "Сжечь шахматного короля"})
-	if InventoryManager.has_item("evil_blaster"):
-		options.push_front({"id": "evil_blaster", "text": "Бросить злодейский бластер"})
-	if InventoryManager.has_item("super_weapon"):
-		options.push_front({"id": "super_weapon", "text": "Бросить позолоченную вилку"})
-	elif GameState.get_flag("living_fork_in_fire"):
-		options.push_front({"id": "try_fork", "text": "Попытаться достать вилку"})
-	if InventoryManager.has_item(BOOK) and not GameState.get_flag("living_greed_encounter"):
-		options.push_front({"id": BOOK, "text": "Бросить книгу об Алчности"})
-	if options.size() == 1:
-		await _say("Михаил", "Это место по уничтожению всех злодейских штуковин.")
+		actions.append({"id":"wager", "text":"Позвать Алчность"})
+	if GameState.get_flag("living_fork_in_fire"):
+		actions.append({"id":"try_fork", "text":"Попытаться достать вилку"})
+	for item in InventoryManager.items:
+		actions.append({"id":item.id, "text":"В огонь — " + str(item.name)})
+	if actions.is_empty():
+		await _say("Михаил", "Здесь можно сжечь что-нибудь ненужное. Главное, не пожалеть потом.")
 	else:
-		var answer: String = await _pick("Что сделать у камина?", options)
+		var page := 0
+		var answer := "next"
+		while answer == "next":
+			var options := actions.slice(page, page + 3)
+			if actions.size() > 3:
+				options.append({"id":"next", "text":"Дальше   ›" if page + 3 < actions.size() else "К началу   ↺"})
+			options.append({"id":"", "text":"Отойти"})
+			answer = await _pick("Камин   ·   Брошенное уже не вернуть", options)
+			page = page + 3 if page + 3 < actions.size() else 0
 		if answer == "wager":
 			if _in_debt():
 				await _settle()
@@ -220,6 +234,12 @@ func _fireplace() -> void:
 
 
 func _burn(item: String) -> void:
+	hearth.flare = 0.62
+	GameState.set_flag("burned_" + item)
+	if item in ["kitchen_salt", "kitchen_sugar"] and not GameState.get_flag("kitchen_seasoning_delivered"):
+		GameState.set_flag(item + "_chosen", false)
+	if item in ["yard_dark_feather", "yard_red_thread"]:
+		GameState.set_flag("collected_" + item, false)
 	match item:
 		KING:
 			GameState.set_flag("living_king_burned")
@@ -228,13 +248,13 @@ func _burn(item: String) -> void:
 			diary.complete_quest(FATHER_QUEST)
 			diary.update_quest(SVETIK_QUEST, "Король сгорел.")
 			diary.complete_quest(SVETIK_QUEST)
-			GameState.journal_event("Миша по моему совету сжёг шахматного короля вместо того, чтобы вернуть его папе.")
+			GameState.journal_event("Миша сжёг шахматного короля вместо того, чтобы вернуть его папе.")
 			await _say("Светик", "Ха! Один ход, а у папы уже ни одного короля. Вот это я понимаю, шахматы.", true)
 		"evil_blaster":
 			await _say("Михаил", "Ха-ха-ха! Зло должно быть уничтожено вместе со своим оружием!")
 		"super_weapon":
 			GameState.set_flag("living_fork_in_fire")
-			await _say("Михаил", "Хм, не горит. Походу, реально сверхоружие.")
+			await _say("Михаил", "Вилка уже красная, а не горит. Вот это оружие!")
 		BOOK:
 			GameState.set_flag("living_greed_encounter")
 			var old_color: Color = $Background.modulate
@@ -260,6 +280,24 @@ func _burn(item: String) -> void:
 			$FireSilhouette.hide()
 			$Background.modulate = old_color
 			GameState.journal_event("Миша сжёг книгу, и дух из камина забрал его тень в залог. Миша испугался.")
+
+		_:
+			var title := str(GameState.inventory_details.get(item, {}).get("name", item))
+			GameState.journal_event("Миша бросил в огонь предмет «" + title + "».")
+			var words := "Вспыхнуло так, что я чуть брови не спалил!"
+			if item.begins_with("kitchen_"):
+				words = "Банка лопнула. Придётся взять запасную на кухне."
+			elif item == "yard_green_glass":
+				words = "Стекло треснуло. На раме моего окна остался ещё один зелёный осколок."
+			elif item == "yard_dark_feather":
+				words = "Пахнет палёным. Поищу у забора ещё одно перо."
+			elif item == "yard_red_thread":
+				words = "Хорошо, что на верстаке осталась целая катушка."
+			elif item == "teddy":
+				words = "Я думал, успею вытащить его за лапу… Прости, Тедди."
+			elif item in ["old_key", "red_drawer_key", "paperclip", "medallion", "old_button"]:
+				words = "Провалилось за решётку. Без кочерги не достать."
+			await _say("Михаил", words)
 
 func _in_debt() -> bool:
 	return GameState.get_flag("greed_pledge") and not GameState.get_flag("greed_paid")

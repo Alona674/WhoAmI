@@ -97,9 +97,9 @@ class EventResponse(BaseModel):
 
 
 WORLD_OBJECTS = {
-    "Kitchen": {"Scales", "Chest", "Jug", "Pan"},
+    "Kitchen": {"Scales", "Chest", "Jug"},
 }
-ROOMS = {"Bedroom", "corridor", "Kitchen", "Bathroom", "LivingRoom", "Yard"}
+ROOMS = {"Bedroom", "corridor", "Kitchen", "Bathroom", "LivingRoom", "Yard", "Parents"}
 
 
 def validate_actions(actions: list, context: Optional[dict]) -> list[dict]:
@@ -166,15 +166,18 @@ def validate_actions(actions: list, context: Optional[dict]) -> list[dict]:
 
 OBJECT_WORDS = {
     "Scales": {"accusative": "весы", "broken": "весы разбиты"},
-    "Chest": {"accusative": "сундук", "broken": "сундук разбит"},
+    "Chest": {"accusative": "хлебницу", "broken": "хлебница разбита"},
     "Jug": {"accusative": "вазу", "broken": "ваза разбита"},
-    "Pan": {"accusative": "сковороду", "broken": "сковорода разбита"},
+
 }
 ROOM_WORDS = {
     "Bedroom": "спальню",
     "corridor": "коридор",
     "Kitchen": "кухню",
     "Bathroom": "ванную",
+    "Parents": "спальню родителей",
+    "Yard": "двор",
+    "LivingRoom": "гостиную",
 }
 
 
@@ -321,6 +324,50 @@ class JournalRequest(BaseModel):
     event: str = Field(min_length=2, max_length=400)
     relationship: int = Field(default=0, ge=-10, le=10)
     shadow_allowed: bool = False
+
+
+class ChallengeRequest(BaseModel):
+    games: list[str] = Field(min_length=1, max_length=4)
+    last: str = Field(default="", max_length=24)
+
+
+@app.post("/challenge")
+async def challenge(req: ChallengeRequest):
+    games = {"jump_rope": "прыжки на скакалке во дворе", "soap": "отмыть кляксы в ванной",
+             "toy_robot": "повторить команды робота в спальне", "memory": "найти пропажу в коридоре"}
+    choices = {k: games[k] for k in req.games if k in games}
+    if len(choices) > 1:
+        choices.pop(req.last or "memory", None)
+    if not choices:
+        raise HTTPException(422, "Нет доступных игр")
+    prompt = ("Ты Светик. Придумай озорное пари для Миши. Выбери игру из списка и число успехов от 3 до 5. "
+              "Верни JSON с полями game (ключ игры), goal (целое), line (дерзкая фраза о пари по-русски, "
+              "до 65 символов, только шутка о предмете, без чисел, времени и инструкций). Упомяни только выбранную вещь (скакалка, мыло, робот или пропажа).")
+    schema = {"type": "object", "additionalProperties": False, "required": ["game", "goal", "line"],
+              "properties": {"game": {"type": "string", "enum": list(choices)},
+                             "goal": {"type": "integer", "enum": [3, 4, 5]},
+                             "line": {"type": "string", "maxLength": 78}}}
+    try:
+        raw = await asyncio.to_thread(ask_ollama, prompt, json.dumps(choices, ensure_ascii=False),
+                                      temperature=0.63, max_tokens=140, timeout=40, response_format=schema)
+        result = json.loads(raw)
+        game, goal, line = result["game"], result["goal"], result["line"]
+        if (game not in choices or type(goal) is not int or not 3 <= goal <= 5 or
+                not isinstance(line, str) or not re.search("[А-Яа-яЁё]{3}", line) or not 5 <= len(line) <= 100):
+            raise ValueError()
+        line = re.sub(r"[\[\]{}\r\n]", "", line).strip()
+        subjects = {"jump_rope": "скакал|прыг|прыж", "soap": "мыл|пен[ауые]|клякс",
+                    "toy_robot": "робот|стрелк|сигнал", "memory": "пропаж|укра|спряч|памят|пропал"}
+        extra_rules = r"\d|\b(за|до|без|один|одну|два|две|три|четыре|пять|срок|пока|быстрее|подряд|раз|время|ночь|день|успей)\b|секунд|минут"
+        mentions = {key for key, pattern in subjects.items() if re.search(pattern, line, re.I)}
+        if mentions != {game} or re.search(extra_rules, line, re.I) or len(line) > 70:
+            line = {"jump_rope": "Проверим, кто выше взлетит, ты или я?",
+                    "soap": "Мои кляксы мыла не боятся! Наверное.",
+                    "toy_robot": "Твой робот уже хвастается, что он умнее тебя!",
+                    "memory": "Сейчас кое-что спрячу. Глянем, у кого память лучше!"}[game]
+        return {"game": game, "goal": goal, "line": line}
+    except (LLMError, ValueError, TypeError, KeyError) as exc:
+        raise HTTPException(503, "Испытание пока не готово") from exc
 
 
 @app.post("/diary")

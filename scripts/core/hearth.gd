@@ -4,6 +4,7 @@ const FLAME_COLORS := [Color("de5625cc"), Color("ffac38dd"), Color("ffe194")]
 var elapsed := 0.0
 var haunted := false
 var heat := 0.0
+var flare := 0.0
 
 func _ready() -> void:
 	z_index = -1
@@ -22,7 +23,8 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	elapsed += delta
-	heat = move_toward(heat, 1.0 if haunted else 0.0, delta * 2.8)
+	flare = move_toward(flare, 0.0, delta * 0.53)
+	heat = move_toward(heat, 1.0 if haunted else flare, delta * 2.8)
 	$Glow.scale = Vector2.ONE * (6.2 + sin(elapsed*12.0)*0.23 + heat*4.0)
 	$Glow.position.y = -43 - heat*42
 	if haunted:

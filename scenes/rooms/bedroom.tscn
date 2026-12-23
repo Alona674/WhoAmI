@@ -123,7 +123,7 @@ region_rect = Rect2(1060, 501, 180, 26)
 [node name="Player" parent="." unique_id=32208314 groups=["player"] instance=ExtResource("3_thvn2")]
 z_index = 2
 position = Vector2(795, 684)
-scale = Vector2(1.075, 1.075)
+
 room_controls_prompt = true
 left_limit = 80.0
 right_limit = 1995.0
@@ -363,13 +363,6 @@ vertical_alignment = 1
 layout_mode = 2
 theme_override_font_sizes/font_size = 25
 text = "Пауза"
-
-[node name="Label" type="Label" parent="UILayer/TutorialOverlay/TutorialPanel/PanelMargin/VBoxContainer" unique_id=1901272564]
-layout_mode = 2
-text = "
-Стук доносится из шкафа слева.   W — дневник   •   Tab — Светик после знакомства.\nНажмите любую клавишу, чтобы продолжить"
-horizontal_alignment = 1
-vertical_alignment = 1
 
 [node name="Wardrobe" parent="." unique_id=686645348 instance=ExtResource("cabinet")]
 position = Vector2(446, 650)

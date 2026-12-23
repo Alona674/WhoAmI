@@ -52,7 +52,7 @@ func _option_texture(id: String) -> Texture2D:
 	if ResourceLoader.exists("res://art/paper/" + id + ".tres"):
 		return load("res://art/paper/" + id + ".tres")
 	if id == "diary":
-		return preload("res://art/items/bedroom/diary_closed.png")
+		return preload("res://art/paper/diary.tres")
 	if ChapterItems.ITEMS.has(id):
 		return ChapterItems.details(id).texture
 	if InventoryManager.KNOWN_ITEMS.has(id):

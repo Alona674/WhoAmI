@@ -40,7 +40,7 @@ static func icon_texture(id: String, path: String) -> Texture2D:
 
 static func details(id: String) -> Dictionary:
 	var entry: Array = ITEMS[id]
-	var path := "res://art/items/%s/%s.png" % [entry[2], id]
+	var path := "res://art/paper/" + id + ".tres"
 	return {"id": id, "name": entry[0], "description": entry[1], "icon_path": path, "texture": icon_texture(id, path)}
 
 static func taken(id: String) -> bool:
@@ -60,3 +60,10 @@ static func remaining(ids: Array) -> Array[Dictionary]:
 		if not taken(id):
 			result.append(details(id))
 	return result
+
+static func mat_for(texture: Texture2D) -> Material:
+	if texture is AtlasTexture and texture.atlas.resource_path.ends_with("props.png"):
+		var cut := ShaderMaterial.new()
+		cut.shader = preload("res://scripts/effects/cutout.gdshader")
+		return cut
+	return null

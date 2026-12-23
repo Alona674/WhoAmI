@@ -9,29 +9,29 @@ var wardrobe_items: Array[Dictionary] = [
 		"id": "chess_king",
 		"name": "Шахматный король",
 		"description": "Нашёлся на троне Тедди. На донышке две короткие зарубки и одна длинная.",
-		"texture": preload("res://art/items/bedroom/шахматный король из шкафа.png"),
-		"icon_path": "res://art/items/bedroom/шахматный король из шкафа.png"
+		"texture": preload("res://art/paper/chess_king.tres"),
+		"icon_path": "res://art/paper/chess_king.tres"
 	},
 	{
 		"id": "super_weapon",
 		"name": "Супероружие",
 		"description": "Сокровище из шкафа.",
-		"texture": preload("res://art/items/bedroom/вилка из шкафа.png"),
-		"icon_path": "res://art/items/bedroom/вилка из шкафа.png"
+		"texture": preload("res://art/paper/super_weapon.tres"),
+		"icon_path": "res://art/paper/super_weapon.tres"
 	},
 	{
 		"id": "evil_blaster",
 		"name": "Супер-пупер бластер",
 		"description": "Сокровище из шкафа.",
-		"texture": preload("res://art/items/bedroom/Палка из шкафа.png"),
-		"icon_path": "res://art/items/bedroom/Палка из шкафа.png"
+		"texture": preload("res://art/paper/evil_blaster.tres"),
+		"icon_path": "res://art/paper/evil_blaster.tres"
 	},
 	{
 		"id": "lighter",
 		"name": "Зажигалка",
 		"description": "Зажигалка из шкафа.",
-		"texture": preload("res://art/items/bedroom/Зажигалка из шкафа.png"),
-		"icon_path": "res://art/items/bedroom/Зажигалка из шкафа.png"
+		"texture": preload("res://art/paper/lighter.tres"),
+		"icon_path": "res://art/paper/lighter.tres"
 	}
 ]
 

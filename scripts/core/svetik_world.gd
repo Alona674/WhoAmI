@@ -3,16 +3,16 @@ extends Node
 ## Действия Светика в комнатах. Доступные объекты намеренно перечислены явно:
 ## двери, персонажи и сюжетные узлы командами модели не изменяются.
 const ROOM_OBJECTS := {
-	"Kitchen": ["Scales", "Chest", "Jug", "Pan"],
+	"Kitchen": ["Scales", "Chest", "Jug"],
 }
 ## Имена должны совпадать с корневыми узлами сцен (включая lowercase corridor).
-const ROOM_NAMES := ["Bedroom", "corridor", "Kitchen", "Bathroom", "LivingRoom", "Yard"]
+const ROOM_NAMES := ["Bedroom", "corridor", "Kitchen", "Bathroom", "LivingRoom", "Yard", "Parents"]
 const MOVED_OBJECT_SCRIPT := preload("res://scripts/core/svetik_moved_object.gd")
 const OBJECT_VISUAL_DEFAULTS := {
-	"Kitchen/Scales": {"texture_path": "res://art/items/kitchen/scales.png", "sprite_scale_x": 0.075, "sprite_scale_y": 0.075, "shape_width": 120.0, "shape_height": 150.0, "shape_type": "RectangleShape2D"},
-	"Kitchen/Chest": {"texture_path": "res://art/items/kitchen/chest.png", "sprite_scale_x": 0.078, "sprite_scale_y": 0.078, "shape_width": 150.0, "shape_height": 100.0, "shape_type": "RectangleShape2D"},
-	"Kitchen/Jug": {"texture_path": "res://art/items/kitchen/jug_flowers.png", "sprite_scale_x": 0.09, "sprite_scale_y": 0.09, "shape_width": 100.0, "shape_height": 120.0, "shape_type": "RectangleShape2D"},
-	"Kitchen/Pan": {"texture_path": "res://art/items/kitchen/pan.png", "sprite_scale_x": 0.07, "sprite_scale_y": 0.07, "shape_width": 100.0, "shape_height": 100.0, "shape_type": "RectangleShape2D"},
+	"Kitchen/Scales": {"texture_path": "res://art/paper/scales.tres", "sprite_scale_x": 0.12545, "sprite_scale_y": 0.12545, "shape_width": 120.0, "shape_height": 150.0, "shape_type": "RectangleShape2D"},
+	"Kitchen/Chest": {"texture_path": "res://art/paper/chest.tres", "sprite_scale_x": 0.13469, "sprite_scale_y": 0.13469, "shape_width": 150.0, "shape_height": 100.0, "shape_type": "RectangleShape2D"},
+	"Kitchen/Jug": {"texture_path": "res://art/paper/jug.tres", "sprite_scale_x": 0.391, "sprite_scale_y": 0.391, "shape_width": 100.0, "shape_height": 120.0, "shape_type": "RectangleShape2D"},
+
 }
 
 var brightness: float = 1.0
@@ -23,11 +23,12 @@ var prank_rng := RandomNumberGenerator.new()
 
 func _ready() -> void:
 	prank_rng.randomize()
+	GameState.inventory_updated.connect(item_changed)
 	brightness = GameState.svetik_brightness
 	screen_rotation_degrees = GameState.svetik_screen_rotation_degrees
 
 
-func maybe_interrupt_after_action(context: String) -> void:
+func maybe_interrupt_after_action(_context: String) -> void:
 	if not GameState.svetik_has_appeared or prank_cooldown or prank_rng.randf() > 0.22:
 		return
 	var scene := get_tree().current_scene
@@ -39,67 +40,152 @@ func maybe_interrupt_after_action(context: String) -> void:
 	var player := get_tree().get_first_node_in_group("player") as Node2D
 	if player == null or not bool(player.get("can_move")):
 		return
+	var diary := scene.get_node_or_null("UILayer/Diary") as Control
+	if not task().is_empty() or GameState.get_flag("parents_unlocked") or (diary and diary.visible):
+		return
 	prank_cooldown = true
-	var prank: int = prank_rng.randi_range(0, 4)
-	var lines := [
-		"Пока ты занят — я поменял местами лево и право. Всего на пару секунд!",
-		"Проверка: успеешь поймать меня на ускорении?",
-		"Я переставил тебя на другой конец комнаты. Так было смешнее.",
-		"Ой, ты стал совсем крошечным. Сейчас верну. Наверное.",
-		"Ничего не видно? Это я моргнул за весь дом."
-	]
-	dialogue.show_dialogue("Светик", "Кстати, про «%s»… %s" % [context, lines[prank]], true)
-	match prank:
-		0:
-			_prank_reverse_controls(player)
-		1:
-			_prank_speed_burst(player)
-		2:
-			_prank_teleport(player)
-		3:
-			_prank_shrink_player(player)
-		4:
-			_prank_blackout()
-	await get_tree().create_timer(9.0).timeout
+	var words := challenge(scene, prank_rng.randi_range(0,4))
+	dialogue.show_dialogue("Светик", words, true)
+	await get_tree().create_timer(50.0).timeout
 	prank_cooldown = false
 
+# A model may choose a goal, but only the game can change state or award a win.
+const GAMES := {
+	"jump_rope":["Yard", "Во дворе", "Прыгни через скакалку", "А ну-ка, попрыгай во дворе! Только не взлети выше меня."],
+	"soap":["Bathroom", "В ванной", "Сотри мылом кляксы", "Держу пари, моя клякса переживёт твоё мыло!"],
+	"toy_robot":["Bedroom", "В спальне", "Повтори команды робота", "Твой робот уверяет, что ты разучился маршировать. Проверим?"],
+	"memory":["corridor", "В коридоре", "Найди пропажу", "Помнишь всё, что лежит на комоде? А если я кое-что стащу?"]
+}
+const EFFECTS := ["Украл половину света!", "Дом чуть-чуть набок!", "Всё в карамели!", "Поменял лево и право!", "Приклеил подошвы!"]
+var suggestion := {}
+var preparing := false
 
-func _prank_reverse_controls(player: Node2D) -> void:
-	player.set("controls_reversed", true)
-	await get_tree().create_timer(3.0).timeout
-	if is_instance_valid(player):
-		player.set("controls_reversed", false)
+func task() -> Dictionary:
+	return GameState.flags.get("svetik_task", {})
 
+func available() -> Array:
+	var pool := []
+	for id in GAMES:
+		if id == "memory" or GameState.has_item(id):
+			pool.append(id)
+	return pool
 
-func _prank_speed_burst(player: Node2D) -> void:
-	player.set("speed_multiplier", 1.8)
-	await get_tree().create_timer(4.0).timeout
-	if is_instance_valid(player):
-		player.set("speed_multiplier", 1.0)
+func prepare_task() -> void:
+	if preparing or (suggestion.get("session") == GameState.journal_session and suggestion.get("pool") == available()) or not task().is_empty() or DisplayServer.get_name() == "headless":
+		return
+	var session := GameState.journal_session
+	var pool := available()
+	var req := HTTPRequest.new()
+	req.timeout = 45
+	add_child(req)
+	var data := JSON.stringify({"games":pool, "last":GameState.flags.get("last_game", "")})
+	if req.request(SvetikClient.SERVER_URL + "/challenge", ["Content-Type: application/json"], HTTPClient.METHOD_POST, data) != OK:
+		req.queue_free()
+		return
+	preparing = true
+	var response: Array = await req.request_completed
+	req.queue_free()
+	preparing = false
+	if session != GameState.journal_session or pool != available():
+		if GameState.svetik_has_appeared:
+			prepare_task.call_deferred()
+		return
+	if response[1] != 200 or not task().is_empty():
+		return
+	var draft = JSON.parse_string(response[3].get_string_from_utf8())
+	if draft is Dictionary and draft.get("game") in pool and draft.get("line") is String and draft.get("goal") is float:
+		draft.pool = pool
+		draft.session = session
+		suggestion = draft
 
+func instruction() -> String:
+	var data := task()
+	if data.is_empty():
+		return ""
+	var game: Array = GAMES[data.game]
+	var objective: String = {"jump_rope":"Прыжки через скакалку", "soap":"Сотри кляксы мылом", "memory":"Найди пропажу", "toy_robot":"Повтори сигналы робота"}[data.game]
+	return "%s нажми F. %s · %d." % [game[1],objective,data.goal]
 
-func _prank_teleport(player: Node2D) -> void:
-	var left_limit := float(player.get("left_limit"))
-	var right_limit := float(player.get("right_limit"))
-	player.global_position.x = clampf(left_limit + right_limit - player.global_position.x, left_limit, right_limit)
+func challenge(room: Node, effect: int, step := -1) -> String:
+	if not task().is_empty():
+		return instruction()
+	var pool := available()
+	if pool.size() > 1:
+		pool.erase(GameState.flags.get("last_game","memory"))
+	var planned: bool = suggestion.get("session") == GameState.journal_session and suggestion.get("game") in pool
+	var game: String = suggestion.game if planned else pool.pick_random()
+	var goal := clampi(int(suggestion.goal),3,5) if planned else randi_range(3,5)
+	var words: String = suggestion.line.left(78) if planned else GAMES[game][3]
+	suggestion.clear()
+	GameState.flags.svetik_task = {"game":game, "effect":effect, "goal":goal, "step":step}
+	apply_task(room)
+	update_task()
+	return EFFECTS[effect] + " " + words + " " + instruction()
 
+func update_task() -> void:
+	if int(task().step) >= 0:
+		_prank_quest_update_diary(instruction())
+	else:
+		GameState.objective("Уговор со Светиком",instruction())
 
-func _prank_shrink_player(player: Node2D) -> void:
-	var original_scale := player.scale
-	var tween := player.create_tween()
-	tween.tween_property(player, "scale", original_scale * 0.65, 0.18)
-	await get_tree().create_timer(3.0).timeout
-	if is_instance_valid(player):
-		var restore := player.create_tween()
-		restore.tween_property(player, "scale", original_scale, 0.2)
+func item_changed() -> void:
+	if task().is_empty() and GameState.svetik_has_appeared and get_tree().current_scene:
+		prepare_task.call_deferred()
+	if task().is_empty() or task().game in available():
+		return
+	task().game = "memory"
+	update_task()
+	GameState.tip("Светик изменил условие!  " + instruction())
 
+func apply_task(room: Node) -> void:
+	var actor = room.get_node_or_null("Player")
+	if actor == null: return
+	var effect := int(task().get("effect",-1))
+	actor.controls_reversed = effect == 3
+	actor.speed_multiplier = 0.62 if effect == 4 else 1.0
+	_set_brightness(brightness,room)
+	_rotate_screen(screen_rotation_degrees)
 
-func _prank_blackout() -> void:
-	var old_brightness := brightness
-	_set_brightness(0.35)
-	await get_tree().create_timer(1.8).timeout
-	_set_brightness(old_brightness)
+func finish_task() -> void:
+	if task().is_empty(): return
+	var step := int(task().step)
+	GameState.flags.last_game = task().game
+	GameState.flags.erase("svetik_task")
+	apply_task(get_tree().current_scene)
+	GameState.journal_event("Миша выиграл у меня в игре «%s». Пришлось снять заклятие." % GAMES[GameState.flags.last_game][2])
+	if step >= 0:
+		GameState.set_flag("svetik_quest_" + PRANK_ROOMS[step])
+		if step == 2:
+			_prank_quest_update_diary("3/3. Позови Светика и выбери «Отчитаться Светику».")
+		else:
+			_prank_quest_update_diary("%d/3. Иди в %s и позови Светика." % [step+1, PRANK_ROOMS_RU[step+1]])
+	else:
+		GameState.finish_diary_quest("Уговор со Светиком")
+	prepare_task()
+	GameState.tip("Светик    Ладно, уговор есть уговор. Всё вернул!")
 
+func _unhandled_input(event: InputEvent) -> void:
+	if get_tree().paused or task().is_empty() or not (event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_F):
+		return
+	var room := get_tree().current_scene
+	if not room or not room.has_node("Player") or room.get("busy") or not room.get_node("Player").can_move:
+		return
+	get_viewport().set_input_as_handled()
+	play(task().game)
+
+func play(game: String) -> void:
+	var room := get_tree().current_scene
+	if not game in available() or get_tree().paused: return
+	if str(room.name) != GAMES[game][0]:
+		GameState.tip(GAMES[game][1] + "    " + GAMES[game][2])
+		return
+	var match_task: bool = task().get("game") == game
+	var panel = load("res://scripts/UI/trial.gd").new()
+	panel.game = game
+	panel.goal = int(task().goal) if match_task else 4
+	room.add_child(panel)
+	if match_task:
+		panel.won.connect(finish_task, CONNECT_ONE_SHOT)
 
 func get_chat_context(scene_root: Node) -> Dictionary:
 	var room := str(scene_root.name) if scene_root != null else "unknown"
@@ -198,6 +284,11 @@ func _restore_room_deferred(scene_root: Node) -> void:
 			if item_2d != null:
 				item_2d.global_position = Vector2(float(object_state.x), float(object_state.y))
 	_restore_moved_proxies(scene_root)
+	apply_task(scene_root)
+	if not task().is_empty():
+		GameState.tip(instruction())
+	elif GameState.svetik_has_appeared:
+		prepare_task()
 
 
 func _set_brightness(value: float, scene_root: Node = null) -> void:
@@ -212,7 +303,11 @@ func _set_brightness(value: float, scene_root: Node = null) -> void:
 		modulation = CanvasModulate.new()
 		modulation.name = "SvetikLightModulation"
 		scene_root.add_child(modulation)
-	modulation.color = Color(brightness, brightness, brightness, 1.0)
+	var tint := Color.WHITE
+	match int(task().get("effect",-1)):
+		0: tint = Color(0.60,0.60,0.75)
+		2: tint = Color(1.15,0.90,0.65)
+	modulation.color = tint * Color(brightness, brightness, brightness, 1.0)
 
 
 func _rotate_screen(degrees: float) -> void:
@@ -224,7 +319,7 @@ func _rotate_screen(degrees: float) -> void:
 	if camera != null:
 		# Camera2D игнорирует собственный поворот по умолчанию.
 		camera.ignore_rotation = false
-		camera.rotation_degrees = screen_rotation_degrees
+		camera.rotation_degrees = screen_rotation_degrees + (8 if int(task().get("effect",-1)) == 1 else 0)
 
 
 func _move_object(action: Dictionary) -> void:
@@ -259,6 +354,11 @@ func _move_object(action: Dictionary) -> void:
 			else:
 				_set_item_visible(item, false)
 		_restore_moved_proxies(scene_root)
+	apply_task(scene_root)
+	if not task().is_empty():
+		GameState.tip(instruction())
+	elif GameState.svetik_has_appeared:
+		prepare_task()
 
 
 func _break_object(action: Dictionary) -> void:
@@ -336,6 +436,10 @@ func _restore_moved_proxies(scene_root: Node) -> void:
 			if scene_root.get_node_or_null(NodePath(object_name)) != null:
 				continue
 			var texture_path: String = object_state.get("texture_path", "")
+			if texture_path != OBJECT_VISUAL_DEFAULTS[key]["texture_path"]:
+				var defaults: Dictionary = OBJECT_VISUAL_DEFAULTS[key]
+				texture_path = defaults.texture_path
+				object_state.merge(defaults, true)
 			if texture_path.is_empty() or not ResourceLoader.exists(texture_path, "Texture2D"):
 				texture_path = OBJECT_VISUAL_DEFAULTS[key]["texture_path"]
 			var texture := load(texture_path) as Texture2D
@@ -427,13 +531,6 @@ func _object_key(room: String, object_name: String) -> String:
 const PRANK_QUEST := "Три шалости Светика"
 const PRANK_ROOMS := ["bedroom", "corridor", "kitchen"]
 const PRANK_ROOMS_RU := ["спальню", "коридор", "кухню"]
-const PRANK_LINES := [
-	"Я погасил свет. А в окне ещё секунду светились двое. Ты тоже видел?",
-	"Наклонил коридор. Все тени съехали вправо. Кроме одной.",
-	"Разбудил солнце на кухне! Ой. Кто это моргнул в стекле, когда ты стоял спиной?",
-]
-
-
 func _prank_count() -> int:
 	var count := 0
 	for place in PRANK_ROOMS:
@@ -443,6 +540,7 @@ func _prank_count() -> int:
 
 
 func prank_quest_label(room: Node) -> String:
+	if not task().is_empty(): return "Напомни условие"
 	if room == null or not GameState.svetik_has_appeared or GameState.get_flag("svetik_quest_finished"):
 		return ""
 	if not GameState.get_flag("svetik_quest_started"):
@@ -467,6 +565,7 @@ func _prank_quest_update_diary(description: String, completed := false) -> void:
 
 
 func run_prank_quest(room: Node) -> String:
+	if not task().is_empty(): return instruction()
 	if prank_quest_label(room).is_empty():
 		return "На сегодня хватит. Не хочу, чтобы нас поймали на повторе."
 	if not GameState.get_flag("svetik_quest_started"):
@@ -483,39 +582,4 @@ func run_prank_quest(room: Node) -> String:
 		return "Теперь это наш секрет. И не смей говорить, что я сентиментальный."
 	if str(room.name).to_lower() != PRANK_ROOMS[step]:
 		return "Нам в %s. Позови меня там, и устроим следующую шалость." % PRANK_ROOMS_RU[step]
-	GameState.set_flag("svetik_quest_" + PRANK_ROOMS[step])
-	_play_prank_trial(room, step)
-	GameState.journal_event(["Миша попросил меня погасить свет в спальне.", "Мы с Мишей наклонили коридор.", "Мы с Мишей заставили кухню сиять."][step])
-	var next_step := step + 1
-	if next_step == PRANK_ROOMS.size():
-		_prank_quest_update_diary("3/3. Позови Светика и выбери «Отчитаться Светику».")
-	else:
-		_prank_quest_update_diary("%d/3. Иди в %s и позови Светика." % [next_step, PRANK_ROOMS_RU[next_step]])
-	return PRANK_LINES[step]
-
-
-func _play_prank_trial(room: Node, step: int) -> void:
-	if step == 1:
-		var camera := get_viewport().get_camera_2d()
-		if camera == null:
-			return
-		var restore_ignore := camera.ignore_rotation
-		camera.ignore_rotation = false
-		camera.rotation_degrees = screen_rotation_degrees + 8.0
-		await get_tree().create_timer(0.65).timeout
-		if is_instance_valid(camera) and room == get_tree().current_scene:
-			if is_equal_approx(camera.rotation_degrees, screen_rotation_degrees + 8.0):
-				camera.rotation_degrees = screen_rotation_degrees
-				camera.ignore_rotation = restore_ignore
-		return
-	var tint := room.get_node_or_null("SvetikLightModulation") as CanvasModulate
-	if tint == null:
-		_set_brightness(brightness, room)
-		tint = room.get_node_or_null("SvetikLightModulation") as CanvasModulate
-	if tint == null:
-		return
-	var gag_tint := Color(brightness * 0.60, brightness * 0.60, brightness * 0.75) if step == 0 else Color(brightness * 1.15, brightness * 0.90, brightness * 0.65)
-	tint.color = gag_tint
-	await get_tree().create_timer(0.65).timeout
-	if is_instance_valid(tint) and tint.color.is_equal_approx(gag_tint):
-		tint.color = Color(brightness, brightness, brightness, 1.0)
+	return challenge(room, step, step)

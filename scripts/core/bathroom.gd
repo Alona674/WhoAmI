@@ -61,14 +61,12 @@ func say(speaker: String, words: String) -> void:
 func play_mirror_scene() -> void:
 	busy = true
 	await say("Михаил", "Ух ты, я как всегда выгляжу круто!")
-	$MirrorGlass/Reflection.hide()
-	$MirrorGlass/BloodyPortrait.show()
+	$MirrorGlass.enchanted = true
 	$Svetik.begin_scripted_scene(Vector2(1515, 330))
-	await say("Светик", "А так?")
-	await say("Михаил", "Аааа, убери!!!")
-	await say("Светик", "А мне кажется тебе так больше идёт.")
-	$MirrorGlass/Reflection.show()
-	$MirrorGlass/BloodyPortrait.hide()
+	await say("Светик", "Держи уши торчком!")
+	await say("Михаил", "У меня рога?! Светик, сейчас же верни как было!")
+	await say("Светик", "Ладно, а то ещё свитер порвёшь.")
+	$MirrorGlass.enchanted = false
 	await say("Михаил", "Фух, вроде всё на месте, я опять красавчик.")
 	$Svetik.end_scripted_scene()
 	GameState.set_flag("bathroom_mirror_completed")
@@ -85,7 +83,7 @@ func inspect_basket() -> void:
 		$UILayer/ContainerPanel.open_container("Корзина с грязным бельём", [{
 			"id": "dirty_sock",
 			"name": "Грязный носок",
-			"texture": preload("res://art/items/bathroom/dirty_sock.png")
+			"texture": preload("res://art/paper/dirty_sock.tres")
 		}])
 		await $UILayer/ContainerPanel.closed
 		if GameState.has_item("dirty_sock"):

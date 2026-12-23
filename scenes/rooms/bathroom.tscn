@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://bp70bp8c6owfi"]
 
 [ext_resource type="Script" uid="uid://0jthas5v584n" path="res://scripts/core/bathroom.gd" id="1_room"]
-[ext_resource type="Texture2D" path="res://art/paper/bathroom_dusk.png" id="2_bg"]
+[ext_resource type="Texture2D" path="res://art/paper/bath_fix.png" id="2_bg"]
 [ext_resource type="PackedScene" uid="uid://bu8vxbbtt4e44" path="res://scenes/characters/player.tscn" id="3_player"]
 [ext_resource type="PackedScene" uid="uid://b1d7m4myvd8ma" path="res://scenes/ui/DialogueManager.tscn" id="4_dialogue"]
 [ext_resource type="Script" uid="uid://ceu0h1yy7x0j0" path="res://scripts/dialogue/dialogue_manager.gd" id="5_dialogue"]
@@ -29,7 +29,6 @@
 [ext_resource type="Shader" uid="uid://b75gx3h2ff0cv" path="res://scripts/effects/room_floor.gdshader" id="room_floor"]
 [ext_resource type="PackedScene" path="res://scenes/characters/svetik.tscn" id="svetik"]
 
-[ext_resource type="Texture2D" path="res://art/items/bathroom/bloody_portrait.png" id="bloody_portrait"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_room_floor"]
 shader = ExtResource("room_floor")
@@ -95,12 +94,6 @@ script = ExtResource("9_mirror")
 
 [node name="Reflection" type="Sprite2D" parent="MirrorGlass" unique_id=1276522541]
 modulate = Color(0.82, 0.88, 0.84, 0.88)
-
-[node name="BloodyPortrait" type="Sprite2D" parent="MirrorGlass"]
-position = Vector2(1385,225)
-visible = false
-scale = Vector2(0.113, 0.113)
-texture = ExtResource("bloody_portrait")
 
 [node name="Glint" type="Polygon2D" parent="MirrorGlass" unique_id=1962659058]
 visible = false

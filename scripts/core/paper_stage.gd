@@ -22,9 +22,9 @@ func mount(actor: CharacterBody2D) -> void:
 	actor.add_child(self)
 	ink.shader = preload("res://scripts/effects/bedroom_shadow.gdshader")
 	# Emitter centres in scene coordinates, after scaling the backdrop.
-	window_x = {"Bedroom":1989.0, "Kitchen":114.0, "Bathroom":155.0,
+	window_x = {"Bedroom":1989.0, "Kitchen":114.0, "Parents":2050.0, "Bathroom":163.0,
 		"corridor":396.0, "LivingRoom":984.0, "Yard":3600.0}.get(room.name, 984.0)
-	local_light_x = {"Bedroom":1374.0, "corridor":1405.0, "LivingRoom":230.0}.get(room.name, -1.0)
+	local_light_x = {"Parents":727.0, "Bedroom":1374.0, "corridor":1405.0, "LivingRoom":230.0}.get(room.name, -1.0)
 	if local_light_x >= 0:
 		fill = silhouette()
 	shadow = silhouette()
@@ -52,10 +52,9 @@ func _dress() -> void:
 		return
 	# Node, atlas cell, width, opaque base in texels, local surface, shadow width.
 	for data in [
-		["Chest", "chest", 120, 94, 33, 100],
-		["Scales", "scales", 136, 107, 51, 84],
+		["Chest", "chest", 132, 282, 33, 138],
+		["Scales", "scales", 70, 340, 51, 82],
 		["Jug", "jug", 119, 110, 50, 49],
-		["Pan", "pan", 107, 96, 35, 63],
 		["Salt", "kitchen_salt", 55, 108, 24, 42],
 		["Sugar", "kitchen_sugar", 55, 108, 24, 42]]:
 		var prop := room.get_node(data[0]) as Node2D

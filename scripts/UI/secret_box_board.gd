@@ -13,7 +13,7 @@ const DRAG_DISTANCE := 7.0
 
 var order: Array
 var turns: Array
-var textures: Array[Texture2D] = []
+
 var pressed_cell := -1
 var press_point := Vector2.ZERO
 var pointer := Vector2.ZERO
@@ -28,8 +28,6 @@ func _ready() -> void:
 	var saved: Dictionary = GameState.flags.get("secret_box_board", {})
 	order = saved.get("order", INITIAL_ORDER).duplicate()
 	turns = saved.get("turns", INITIAL_TURNS).duplicate()
-	for digit in range(1, 10):
-		textures.append(load("res://art/items/bedroom/box_tiles/tile_%02d.png" % digit))
 	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 
 func _draw() -> void:
@@ -49,7 +47,12 @@ func _draw_tile(cell: int, center: Vector2) -> void:
 	draw_set_transform(center, rotation_steps * PI / 2)
 	# Keep the outer frame inside the same socket after a quarter turn.
 	var extent := TILE_SIZE if rotation_steps % 2 == 0 else Vector2(TILE_SIZE.y, TILE_SIZE.x)
-	draw_texture_rect(textures[digit - 1], Rect2(-extent / 2, extent), false)
+	var r := Rect2(-extent / 2, extent)
+	draw_rect(r, Color("351e21"))
+	draw_rect(r.grow(-6), Color("743d30"))
+	draw_rect(r.grow(-14), Color("d19856"), false, 4)
+	draw_circle(Vector2(0, -extent.y/2+30), 7, Color("ffc779"))
+	draw_string(ThemeDB.fallback_font, Vector2(-extent.x/2, 45), str(digit), HORIZONTAL_ALIGNMENT_CENTER, extent.x, 122, Color("ffdd96"))
 
 func _cell_at(point: Vector2) -> int:
 	if not Rect2(Vector2.ZERO, size).has_point(point):

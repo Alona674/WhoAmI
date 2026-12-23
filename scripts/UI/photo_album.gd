@@ -1,6 +1,6 @@
 extends ChapterView
 
-const SPREAD := preload("res://art/items/corridor/album_open.png")
+const SPREAD := preload("res://art/paper/album.png")
 # Bounds of the two prints on the supplied 1774 × 887 spread.
 const PHOTOS := [Rect2(168, 96, 698, 539), Rect2(1007, 46, 500, 772)]
 var page := Control.new()

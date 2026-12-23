@@ -27,20 +27,20 @@ func interact() -> void:
 	if not GameState.get_flag("yard_bird_done"):
 		GameState.add_diary_quest("След на подоконнике", "Ворон смотрит вниз с яблони. Проверь вертушку под деревом во дворе.")
 		window_view.get_node("CloseHint").text = "За стеклом ворон. Куда он смотрит?     E — отойти"
-	elif GameState.has_item("yard_green_glass") and not GameState.get_flag("echo_seen"):
+	elif not GameState.get_flag("echo_seen"):
 		GameState.play_knocks()
 		revealing = true
 		get_parent().busy = true
-		window_view.get_node("CloseHint").text = "Стекло холодное. Кто-то смотрит в ответ…     E — отойти"
+		window_view.get_node("CloseHint").text = "В дальнем конце двора кто-то стоит…"
 		var view := window_view.get_node("ViewImage") as TextureRect
-		view.modulate = Color("67afa4")
+		view.modulate = Color("cbe4dc")
 		echo = TextureRect.new()
 		echo.texture = preload("res://art/paper/front.tres")
 		echo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		echo.size = Vector2(554, 831)
-		echo.position = Vector2(274, 140)
+		echo.size = Vector2(207, 310)
+		echo.position = Vector2(555, 535)
 		echo.flip_h = true
-		echo.modulate = Color(0.35, 0.8, 0.68, 0)
+		echo.modulate = Color(1.0, 0.98, 1.0, 0)
 		echo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		view.add_child(echo)
 		# Keep the apparition behind the wooden crossbar and the sill.
@@ -58,47 +58,55 @@ func interact() -> void:
 			view.add_child(frame)
 			echo.tree_exiting.connect(frame.queue_free)
 		var appear := echo.create_tween()
-		appear.tween_property(echo, "modulate:a", 0.72, 0.65)
-		appear.tween_property(echo, "position:x", 358.0, 0.35)
+		appear.tween_property(echo, "modulate:a", 0.94, 0.65)
+		appear.tween_property(echo, "position:x", 610.0, 0.35)
 		await appear.finished
-		revealing = false
+		window_view.get_node("CloseHint").text = ""
+		await _meet()
 	else:
 		window_view.get_node("CloseHint").text = "E — отойти от окна"
 
 func _input(event: InputEvent) -> void:
-	if not window_view.visible or event.is_echo() or not (event.is_action_pressed("interact") or event.is_action_pressed("ui_cancel")):
+	if not window_view.visible or revealing or event.is_echo():
 		return
-	get_viewport().set_input_as_handled()
-	if revealing:
-		return
-	window_view.hide()
-	if not is_instance_valid(echo):
+	if event.is_action_pressed("interact") or event.is_action_pressed("ui_cancel"):
+		get_viewport().set_input_as_handled()
+		window_view.hide()
 		player.can_move = true
-		return
+
+func _meet() -> void:
+	var room := get_parent()
+	var dm := room.get_node("DialogueManager") as CanvasLayer
+	var previous := dm.layer
+	dm.layer = window_view.get_canvas_layer_node().layer + 1
+	if not GameState.has_item("yard_green_glass"):
+		await room.say("Михаил", "В щели рамы застрял осколок. Такой же зелёный, как стекло из вертушки.")
+	await room.say("Мальчик", "Миш. Ты меня слышишь?")
+	await room.say("Михаил · про себя", "Ого, я его так хорошо слышу… Он же вон где, за окном. А рама закрыта.")
+	var choice := await ChapterChoice.choose(self, "Он ждёт ответа", [
+		{"id": "wave", "text": "Помахать ему рукой"},
+		{"id": "hush", "text": "Попросить его говорить тише"}])
+	if not choice.is_empty():
+		var wave := choice == "wave"
+		if wave:
+			echo.texture = preload("res://art/paper/wave.tres")
+		await room.say("Мальчик", "Вижу тебя. Слушай…" if wave else "Я и так шепчу. Они меня не слышат.")
+		await room.say("Мальчик", "Помнишь, как мама поёт под шкатулку? Попроси её допеть. Только сам не подсказывай.")
+		await room.say("Михаил", "Откуда ты знаешь про нашу песенку?")
+		await echo.create_tween().tween_property(echo, "modulate:a", 0.0, 0.38).finished
+		GameState.set_flag("echo_seen")
+		GameState.set_flag("echo_answered", wave)
+		room.diary.add_history_entry("На полях незнакомой рукой написано одно слово. «Допой».")
+		if GameState.get_flag("kitchen_dinner_finished"):
+			await room.say("Михаил", "За ужином они оба сбились на одном месте. Проверю шкатулку в их комнате.")
+		else:
+			room.diary.update_quest("По ту сторону", "Попроси маму спеть за ужином. Не подсказывай ей слова.")
+		GameState.advance_mystery()
+	dm.layer = previous
+	window_view.hide()
 	echo.queue_free()
 	echo = null
 	window_view.get_node("ViewImage").modulate = Color.WHITE
-	var room := get_parent()
-	await room.say("Михаил", "Я не двигался. А он шагнул вбок и постучал. Два раза подряд. Потом ещё раз.")
-	var choice := await ChapterChoice.choose(self, "Мальчик за стеклом ждёт", [
-		{"id": "wave", "text": "Помахать ему рукой"},
-		{"id": "hush", "text": "Приложить палец к губам"}])
-	if choice.is_empty():
-		room.busy = false
-		player.can_move = true
-		return
-	GameState.set_flag("echo_seen")
-	GameState.set_flag("echo_answered", choice == "wave")
-	var gesture := "помахал рукой" if choice == "wave" else "приложил палец к губам"
-	var late := GameState.get_flag("kitchen_dinner_finished")
-	room.diary.add_history_entry("На полях детским почерком: «Я " + gesture + ". Мама видела меня из кухни».")
-	await room.say("Светик", "Эй! Кто пишет на моей странице? И почему у него твой почерк?")
-	if late:
-		await room.say("Михаил", "За ужином папа видел меня здесь. Значит, тот стук, от которого я проснулся… Это был я?")
-		room.diary.update_quest("По ту сторону", "Стук повторился с другой стороны стекла. Кто из нас был первым?")
-		room.diary.complete_quest("По ту сторону")
-		GameState.set_flag("prologue_one_complete")
-	else:
-		room.diary.update_quest("По ту сторону", "Запись появилась сама. Узнай за ужином, что видели родители.")
+	revealing = false
 	room.busy = false
 	player.can_move = true

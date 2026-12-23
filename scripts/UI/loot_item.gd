@@ -27,6 +27,7 @@ func _ready() -> void:
 
 func update_display() -> void:
 	icon_rect.texture = item_texture
+	icon_rect.material = ChapterItems.mat_for(item_texture)
 	name_label.text = item_name
 
 

@@ -109,12 +109,9 @@ func _create_item_card(item: Dictionary, index: int) -> void:
 
 	var icon_path: String = str(item.get("icon_path", ""))
 
-	if not icon_path.is_empty() and ResourceLoader.exists(icon_path):
+	if ResourceLoader.exists("res://art/paper/" + str(item.id) + ".tres") or (not icon_path.is_empty() and ResourceLoader.exists(icon_path)):
 		icon.texture = ChapterItems.icon_texture(item.id, icon_path)
-		if item.id == "ruler":
-			card.custom_minimum_size.x = 304
-			icon.material = ChapterItems.RULER_MATERIAL
-
+		icon.material = ChapterItems.mat_for(icon.texture)
 	layout.add_child(icon)
 
 	var item_label := Label.new()
@@ -141,11 +138,20 @@ func _on_item_card_pressed(index: int) -> void:
 	if index >= 0 and index < current_items.size():
 		description_label.text = current_items[index]["description"]
 		drop_button.disabled = false
-		inspect_button.visible = current_items[index].id in ["secret_box", "photo_album"]
+		var usable: bool = current_items[index].id in ["jump_rope", "soap", "toy_robot"]
+		inspect_button.visible = usable or current_items[index].id in ["secret_box", "photo_album"]
+		inspect_button.text = "Использовать" if usable else "Осмотреть"
+		if usable:
+			description_label.text += " " + str(SvetikWorld.GAMES[current_items[index].id][1]) + " можно сыграть."
 
 
 func _inspect_selected() -> void:
 	if selected_index < 0:
+		return
+	var game: String = InventoryManager.items[selected_index].id
+	if game in ["jump_rope", "soap", "toy_robot"]:
+		toggle_inventory()
+		SvetikWorld.play(game)
 		return
 	var view: ChapterView
 	match InventoryManager.items[selected_index].id:
@@ -236,7 +242,7 @@ func _spawn_dropped_item(current_room: Node, item_to_drop: Dictionary, drop_posi
 	var sprite := drop_node.get_node("Sprite2D") as Sprite2D
 	var icon_path: String = str(item_to_drop.get("icon_path", ""))
 
-	if not icon_path.is_empty() and ResourceLoader.exists(icon_path):
+	if ResourceLoader.exists("res://art/paper/" + str(item_to_drop.id) + ".tres") or (not icon_path.is_empty() and ResourceLoader.exists(icon_path)):
 		sprite.texture = ChapterItems.icon_texture(item_to_drop.id, icon_path)
 		var cutout := preload("res://scripts/core/paper_stage.gd").apply_cutout(sprite)
 		# World sizes are independent of inventory card dimensions and source resolution.

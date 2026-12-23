@@ -30,15 +30,5 @@ func interact() -> void:
 	# Сначала ждём закрытия дневника.
 	await diary.diary_closed
 
-	# Получаем сцену спальни.
-	var bedroom = get_tree().current_scene
-
-	# Михаил произносит реплику.
-	if bedroom != null and bedroom.has_method("say"):
-		await bedroom.say(
-			"Михаил",
-			"Теперь дневник будет со мной. Если захочу что-нибудь вспомнить, смогу заглянуть в него, нажав W."
-		)
-
-	# Только после реплики убираем дневник с кровати.
+	GameState.tip("W    Открыть дневник")
 	get_parent().queue_free()

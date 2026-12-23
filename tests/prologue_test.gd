@@ -86,6 +86,37 @@ func _run() -> void:
 		else:
 			await dinner("sugar")
 			await window("hush")
-		check(state.call("get_flag", "prologue_one_complete"), "ending in either order")
+		check(not state.call("get_flag", "prologue_one_complete") and state.call("get_flag", "parents_unlocked"), "bedroom unlocked before ending")
+		await enter("living_room")
+		current_scene.call("_parents_door")
+		await scene_changed
+		await process_frame
+		check(current_scene.name == "Parents","parents room reachable")
+		current_scene.call("_music")
+		await advance([])
+		current_scene.call("_mirror")
+		await advance(["rocket" if early else "stool"])
+		check(state.call("get_flag","song_test"),"secret word chosen")
+		check(state.call("save_game"), "save in parents bedroom")
+		state.call("reset_progress")
+		check(state.call("load_game"), "reload parents room")
+		await scene_changed
+		await process_frame
+		check(current_scene.name == "Parents" and state.call("get_flag","rocket") == early, "restored choice")
+		for room in (["kitchen","living_room"] if early else ["living_room","kitchen"]):
+			await enter(room)
+			current_scene.call("mama_interacted" if room == "kitchen" else "_talk_father")
+			await advance(["help" if early else "probe"])
+			check(state.call("get_flag","helped_asked_mom" if room == "kitchen" else "helped_asked_dad") == early, "parent response")
+		await enter("parents")
+		current_scene.call("_mirror")
+		await advance([])
+		check(state.call("get_flag","parents_exposed"), "both parents exposed")
+		await enter("yard")
+		current_scene.call("_gate")
+		current_scene.get_node("UILayer").get_child(-1).call("_on_option_pressed","escape")
+		current_scene.get_node("DialogueManager").call("hide_dialogue")
+		await create_timer(2.0).timeout
+		check(state.call("get_flag","prologue_one_complete"), "escaped through gate")
 		check(not str(state.get("diary_active_quests")).contains("По ту сторону"), "mystery resolved")
 	quit(1 if failed else 0)

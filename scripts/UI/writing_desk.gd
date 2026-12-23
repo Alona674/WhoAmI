@@ -9,7 +9,7 @@ func _ready() -> void:
 	for data in [
 		["family_drawing", Rect2(237, 61, 336, 339), "Рисунок"],
 		["pencil", Rect2(580, 150, 187, 190), "Карандаш"],
-		["ruler", Rect2(36, 172, 206, 210), "Линейка"]
+		["ruler", Rect2(0, 115, 300, 300), "Линейка"]
 	]:
 		var id: String = data[0]
 		if ChapterItems.taken(id):
@@ -69,7 +69,7 @@ func _drawing_pressed() -> void:
 			show()
 			return
 		var dialogue = room.get_node("DialogueManager")
-		for line in [["Светик", "А почему ты нарисовал себя таким маленьким?"], ["Михаил", "Потому что я и есть маленький!"], ["Светик", "А-а. Ну да. Наверное"]]:
+		for line in [["Светик", "Ты что, у папы по колено?"], ["Михаил", "Мне тут шесть. Папа обвёл мою ладонь с обратной стороны."], ["Светик", "А теперь не влезет. Придётся обводить на стене!"]]:
 			dialogue.show_dialogue(line[0], line[1])
 			await dialogue.dialogue_closed
 		GameState.set_flag("family_drawing_read")

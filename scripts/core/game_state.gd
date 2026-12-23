@@ -195,6 +195,12 @@ func _valid_save(data: Dictionary) -> bool:
 func _valid_chapter_flags(saved_flags: Dictionary) -> bool:
 	if not _integer_in_range(saved_flags.get("corridor_middle_pulls", 0), 0, 5):
 		return false
+	if saved_flags.has("svetik_task"):
+		var task = saved_flags.svetik_task
+		if not task is Dictionary or not task.get("game") in ["soap","toy_robot","memory","jump_rope"]:
+			return false
+		if not _integer_in_range(task.get("step"),-1,2) or not _integer_in_range(task.get("goal"),3,5) or not _integer_in_range(task.get("effect"),0,4):
+			return false
 	var drops = saved_flags.get("chapter_item_drops", {})
 	if not drops is Dictionary:
 		return false
@@ -288,6 +294,7 @@ func _apply_progress(save_data: Dictionary) -> void:
 		"diary_svetik_intro_seen", false
 	)
 	_load_diary_content(save_data.get("diary", {}))
+	advance_mystery()
 	inventory_updated.emit()
 
 
@@ -369,3 +376,107 @@ func _ready() -> void:
 				skin.content_margin_left = 10
 				skin.content_margin_right = 10
 			paper.set_stylebox(mode,kind,skin)
+
+func tip(message: String) -> void:
+	var room := get_tree().current_scene
+	if not room: return
+	var ui := room.get_node_or_null("UILayer")
+	if not ui:
+		return
+	var old := ui.get_node_or_null("SideTip")
+	if old:
+		ui.remove_child(old)
+		old.queue_free()
+	var note := Label.new()
+	note.name = "SideTip"
+	note.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	note.text = message
+	var paper := StyleBoxFlat.new()
+	paper.bg_color = Color("201b26eb")
+	paper.border_color = Color("e6ad68")
+	paper.border_width_left = 4
+	paper.set_content_margin_all(18)
+	note.add_theme_stylebox_override("normal", paper)
+	ui.add_child(note)
+	note.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, 48)
+	var motion := note.create_tween()
+	motion.tween_property(note, "modulate:a", 1.0, 0.24).from(0.0)
+	motion.tween_interval(5)
+	motion.tween_property(note, "modulate:a", 0.0, 0.4)
+	motion.tween_callback(note.queue_free)
+
+func objective(title: String, goal: String) -> void:
+	add_diary_quest(title, goal)
+	for q in diary_active_quests:
+		if q.title == title:
+			q.description = goal
+	journal_changed.emit()
+
+func advance_mystery() -> void:
+	if not get_flag("echo_seen") or not get_flag("kitchen_dinner_finished") or get_flag("parents_unlocked"):
+		return
+	set_flag("prologue_one_complete", false)
+	set_flag("parents_unlocked")
+	finish_diary_quest("По ту сторону")
+	objective("Последняя нота", "Зайди в спальню родителей через дальнюю дверь гостиной. Проверь музыкальную шкатулку.")
+
+const LAST := "Последняя нота"
+
+func testimony_goal() -> void:
+	if get_flag("asked_mom") and get_flag("asked_dad"):
+		objective(LAST, "Вернись в спальню родителей. Посмотри в овальное зеркало, когда шкатулка замолчит.")
+	elif get_flag("asked_mom"):
+		objective(LAST, "Спроси папу в гостиной, как кончалась песенка. Не называй слова.")
+	elif get_flag("asked_dad"):
+		objective(LAST, "Спроси маму на кухне, как кончалась песенка. Не называй слова.")
+	else:
+		objective(LAST, "Расспроси маму на кухне и папу в гостиной по отдельности. Не подсказывай концовку.")
+
+func _line(who: String, line: String) -> void:
+	var dm = get_tree().current_scene.get_node("DialogueManager")
+	dm.show_dialogue(who, line)
+	await dm.dialogue_closed
+
+func question_parent(mother: bool) -> bool:
+	var voice := "Мама" if mother else "Папа"
+	var key := "asked_mom" if mother else "asked_dad"
+	if get_flag("parents_exposed"):
+		await _line(voice, "Мишенька, вернись за стол. Мы ещё не… Беги, пока я могу тебя отпустить!" if mother else "Я должен закрыть калитку. Дай мне минуту, Миш. Я нарочно буду долго искать ключ.")
+		return true
+	if get_flag("asked_mom") and get_flag("asked_dad") and not get_flag("return_hint_" + key):
+		set_flag("return_hint_" + key)
+		await _line(voice, "Слышишь? Это из нашей комнаты. Закрой за собой дверь, пожалуйста.")
+		return true
+	if not get_flag("song_test") or get_flag(key):
+		return false
+	var last := "ракета" if get_flag("rocket") else "табуретка"
+	var other := get_flag("asked_dad" if mother else "asked_mom")
+	await _line("Михаил", "Мам, а кто у нас в окошке ждёт? Помнишь?" if mother else "Пап, как мама всегда заканчивает песню про кораблик?")
+	if mother:
+		await _line(voice, "Ну как же! Кто в окошке ждёт? Конечно, " + last + "! Ты ещё в кроватке смеялся, когда я так пела.")
+		await _line("Михаил", "Мам, у тебя пальцы совсем белые. Что ты так сжала?")
+		await _line(voice, "Ложку. Горячая… Мишенька, а где ложка? Я же до сих пор чувствую её в руке.")
+	else:
+		await _line(voice, "«В окошке ждёт " + last + "». Ты однажды даже нарисовал её на моём шахматном столике.")
+		await _line("Михаил", "Пап, ты уже в третий раз читаешь одну и ту же строчку.")
+		await _line(voice, "Знаю. Не могу перевернуть страницу. Миш, если я снова начну читать, просто отойди.")
+	var response := await ChapterChoice.choose(get_tree().current_scene, "Мама не разжимает кулаки" if mother else "Папа снова открывает ту же страницу", [
+		{"id":"help","text":"Осторожно разжать её пальцы" if mother else "Закрыть книгу и взять папу за руку"},
+		{"id":"probe","text":"Сказать, что я только что придумал это слово"}])
+	if response == "help":
+		set_flag("helped_" + key)
+		await _line(voice, "Спасибо, Мишенька. Уже не жжёт. Только не отпускай пока." if mother else "Спасибо. Строчки так и бегают перед глазами, а твои пальцы я чувствую.")
+	elif response == "probe":
+		await _line("Михаил", "Вчера этого слова в песне не было. Я придумал его минуту назад.")
+		await _line(voice, "Да, минуту назад. Ты тогда ещё в кроватке лежал…" if mother else "Минуту назад. Помню. Краска на столике до сих пор не высохла.")
+	await _line(voice, "Спи, кораблик, до рассвета. Кто в окошке ждёт…")
+	set_flag(key)
+	if other:
+		journal_event("Миша придумал слово «" + last + "». Оба взрослых помнят его с самого детства. Мише страшно.")
+	testimony_goal()
+	if other:
+		await _line("Михаил · про себя", "Слово одно и то же. Даже запнулись одинаково. Я ведь прошептал его только своему отражению…")
+		await _line("Светик", "В спальне снова играет шкатулка. Пойдём. Я посвечу тебе из кармана.")
+	else:
+		await _line("Михаил · про себя", "Я же только что это придумал. Совпадение? Спрошу ещё кое-кого.")
+	return true

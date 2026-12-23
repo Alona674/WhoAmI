@@ -7,7 +7,7 @@ const DONE := "yard_bird_done"
 const THREAD := "yard_red_thread"
 const FEATHER := "yard_dark_feather"
 const GLASS := "yard_green_glass"
-const ART := "res://art/rooms/yard/"
+const ART := "res://art/paper/"
 
 class YardSpot extends Area2D:
 	var interaction_name: String
@@ -40,7 +40,7 @@ func _ready() -> void:
 	thread_spot = _make_spot("Катушка", "Осмотреть", Vector2(534, 416), _take_thread, "thread.tres")
 	feather_spot = _make_spot("Перо на заборе", "Осмотреть", Vector2(1342, 427), _take_feather, "feather.tres")
 	wind_spot = _make_spot("Вертушка", "Осмотреть", Vector2(1732, 426), _at_wind_toy, "pinwheel.tres")
-	_make_spot("Калитка", "Осмотреть", Vector2(1106, 454), _gate, "")
+	_make_spot("Калитка", "Бежать" if GameState.get_flag("parents_exposed") else "Осмотреть", Vector2(1106, 454), _gate, "")
 	var pole := Line2D.new()
 	pole.points = PackedVector2Array([Vector2(1732, 426), Vector2(1732, 612)])
 	pole.width = 9
@@ -57,22 +57,6 @@ func _ready() -> void:
 	_refresh_spots()
 	if GameState.get_flag(STARTED) and not GameState.get_flag(DONE):
 		_update_quest()
-
-
-func _draw() -> void:
-	# The father's incised repair sketch, above the diagonal brace on the gate.
-	var centre := Vector2(1072, 464)
-	for pass_index in range(2):
-		var colour := Color("e8ac69") if pass_index == 0 else Color("632e22")
-		var hub := centre + Vector2(0, 1.6 if pass_index == 0 else 0.0)
-		draw_arc(hub, 4, 0, TAU, 18, colour, 1.8, true)
-		for blade in range(4):
-			var axis := Vector2.RIGHT.rotated(blade * PI / 2)
-			var tip := hub + axis * 26
-			draw_polyline(PackedVector2Array([hub + axis * 5, tip, tip + axis.orthogonal() * 14, hub + axis * 5]), colour, 1.7, true)
-			for knot in [9, 21]:
-				var pin: Vector2 = hub + axis * float(knot)
-				draw_line(pin - axis.orthogonal() * 3, pin + axis.orthogonal() * 3, colour, 1.6, true)
 
 
 func _make_spot(label: String, verb: String, where: Vector2, handler: Callable, icon: String) -> YardSpot:
@@ -145,10 +129,10 @@ func _take_feather() -> void:
 	_say("Перо застряло между досками. Стержень тонкий и жёсткий. Как папины спицы для моделей.")
 
 
-func _collect(id: String, label: String, description: String, icon: String) -> bool:
+func _collect(id: String, label: String, description: String, _icon: String) -> bool:
 	if GameState.get_flag(DONE) or InventoryManager.has_item(id):
 		return false
-	InventoryManager.add_item(id, label, description, ART + icon)
+	InventoryManager.add_item(id, label, description, ART + id + ".tres")
 	_refresh_spots()
 	_update_quest()
 	return true
@@ -181,7 +165,7 @@ func _at_wind_toy() -> void:
 	_begin_quest()
 	if not InventoryManager.has_item(THREAD) or not InventoryManager.has_item(FEATHER):
 		_update_quest()
-		_say("Сломана спица. На верстаке есть нитки, у забора блестит перо. Папа вырезал схему на калитке.")
+		_say("Сломана спица. На верстаке есть нитки, у забора блестит перо. Как бы укрепить сгиб?")
 		return
 	if busy:
 		return
@@ -192,13 +176,13 @@ func _at_wind_toy() -> void:
 	])
 	busy = false
 	if answer == "axis":
-		_say("Теперь ось зажата. Распутаю узел… Может, посмотреть рисунок на калитке?")
+		_say("Теперь ось зажата. Распутаю узел… Ось должна ходить свободно, как петля на калитке.")
 		return
 	if answer != "rib":
 		return
 	InventoryManager.remove_item(THREAD)
 	InventoryManager.remove_item(FEATHER)
-	InventoryManager.add_item(GLASS, "Зелёное стёклышко", "Выпало из ступицы. Поднести к окну в спальне.", ART + "glass.tres")
+	InventoryManager.add_item(GLASS, "Зелёное стёклышко", "Выпало из ступицы. Поднести к окну в спальне.", ART + GLASS + ".tres")
 	GameState.set_flag(DONE)
 	diary.update_quest(QUEST, "Вертушка снова крутится. В ступице нашлось зелёное стёклышко.")
 	diary.complete_quest(QUEST)
@@ -213,9 +197,19 @@ func _at_wind_toy() -> void:
 
 
 func _gate() -> void:
+	if busy: return
+	if GameState.get_flag("parents_exposed"):
+		busy = true
+		var answer := await ChapterChoice.choose(self, "За калиткой темно. Уйти из дома?", [
+			{"id":"escape", "text":"Поднять щеколду и бежать"}])
+		if answer == "escape":
+			await _escape()
+		else:
+			busy = false
+		return
 	_begin_quest()
 	GameState.set_flag("yard_gate_seen")
-	_say("На калитке папин рисунок. Спица идёт по сгибу бумаги, нитка держит её за концы. А ось должна крутиться свободно." if not GameState.get_flag(DONE) else "Тук-тук… тук. Задвижка даже не шевельнулась. Звук идёт из дома.")
+	_say("Папа велел не выходить одному. А вот петля свободно крутится на штыре. Вертушка ведь устроена так же!" if not GameState.get_flag(DONE) else "Папа просил не выходить одному. Сначала разберусь, что случилось дома.")
 
 
 func can_talk_to_svetik() -> bool:
@@ -227,3 +221,39 @@ func _unhandled_input(event: InputEvent) -> void:
 		pause_menu.show()
 		get_tree().paused = true
 		get_viewport().set_input_as_handled()
+
+func _escape() -> void:
+	dialogue.show_dialogue("Мама · из дома", "Спи, кораблик, до рассвета… Миша, не оборачивайся!")
+	await dialogue.dialogue_closed
+	player.can_move = false
+	player.interaction_prompt.hide()
+	var fade := ColorRect.new()
+	fade.color = Color("15121d")
+	fade.modulate.a = 0
+	$UILayer.add_child(fade)
+	fade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var gate := preload("res://scripts/core/hinges.gd").new()
+	$Background.add_child(gate)
+	gate.setup($Background.texture,Rect2(1011,409,188,176),false)
+	gate.swing(true)
+	var run := create_tween().set_parallel()
+	run.tween_method(player.scripted_step, float(player.position.x), 1106.0, 0.3)
+	run.tween_property(player,"floor_y",575.0,0.87).set_delay(0.3)
+	run.tween_property(player,"scale",Vector2.ONE*0.49,0.87).set_delay(0.3)
+	run.tween_property(fade, "modulate:a", 1.0, 0.94).set_delay(0.61)
+	run.tween_property(player, "modulate:a", 0.0, 0.32).set_delay(0.94)
+	player.scripted_pose = true
+	player.sprite.hide()
+	player.walk_sprite.show()
+	player.walk_sprite.position.y = -162.0
+	player.walk_sprite.play("walk_right")
+	await run.finished
+	GameState.finish_diary_quest("Пока дверь открыта")
+	GameState.set_flag("prologue_one_complete")
+	var ending := Button.new()
+	ending.text = "За калиткой я всё-таки оглянулся.\nВ окне горел свет. Две руки махали мне вслед.\nЯ побежал дальше.\n\nКонец пролога\n\nВернуться в меню"
+	ending.flat = true
+	fade.add_child(ending)
+	ending.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	ending.grab_focus()
+	ending.pressed.connect(func(): get_tree().change_scene_to_file("res://scenes/ui/MainMenu.tscn"))

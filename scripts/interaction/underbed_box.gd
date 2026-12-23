@@ -41,12 +41,14 @@ func interact() -> void:
 		"bent_fork": "Погнутая вилка",
 		"diary": "Дневник"
 	})
+	if GameState.get_flag("burned_ruler"):
+		options.append({"id":"hook","text":"Зацепить ручку ремнём от ранца"})
 	if options.is_empty():
 		room.dialogue_manager.show_dialogue("Михаил", "Надо поискать что-нибудь подходящее.")
 		return
 	var id := await ChapterChoice.choose(self, "Чем достать коробку?", options)
 	match id:
-		"ruler":
+		"ruler", "hook":
 			GameState.set_flag("underbed_box_retrieved")
 			_update_box(true)
 			await room.say("Михаил", "Так... Кажется, получится. Ещё немного... Есть!")

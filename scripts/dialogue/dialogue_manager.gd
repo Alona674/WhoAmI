@@ -180,7 +180,9 @@ func _open_chat() -> void:
 	if svetik != null and not svetik.visible:
 		temporarily_summoned_svetik = true
 		svetik.show()
-	show_dialogue("Светик", "Ну что, Миша, будем вести себя прилично? Только не говори, что да.", true)
+	SvetikWorld.prepare_task()
+	var reminder := SvetikWorld.instruction()
+	show_dialogue("Светик", reminder if reminder else "Ну что, Миша, будем вести себя прилично? Только не говори, что да.", true)
 
 
 func _input(event: InputEvent) -> void:
