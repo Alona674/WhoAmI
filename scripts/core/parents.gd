@@ -11,6 +11,11 @@ class RoomSpot extends InteractableBase:
 var busy := false
 var reflection := Sprite2D.new()
 var reflecting := false
+var chest := Sprite2D.new()
+var bed_spot: RoomSpot
+var mirror := Polygon2D.new()
+const MIRROR_CENTER := Vector2(1623, 330)
+const CHEST_QUEST := "Чужая смена"
 @onready var clockwork := AudioStreamPlayer.new()
 var light := PointLight2D.new()
 
@@ -18,39 +23,40 @@ func _ready() -> void:
 	GameState.next_spawn_point = ""
 	$Svetik.visible = can_talk_to_svetik()
 	_spot(524, "Музыкальная шкатулка", "Завести", _music)
-	var chest := Sprite2D.new()
 	chest.texture = preload("res://art/paper/trunk.tres")
-	chest.position = Vector2(986,568)
-	chest.scale = Vector2(0.35,0.22)
-	chest.modulate = Color("bca59b")
+	chest.position = Vector2(851,615)
+	chest.scale = Vector2(0.48,0.40)
+	chest.visible = GameState.get_flag("parents_chest_pulled") or GameState.get_flag("drawer_key")
 	chest.z_index = -2
 	preload("res://scripts/core/paper_stage.gd").apply_cutout(chest)
 	add_child(chest)
-	_spot(986,"Сундук под кроватью","Проверить пружины",_chest)
+	bed_spot = _spot(986, "Кровать", "Заглянуть под кровать", _chest)
+	_refresh_bed()
+	if not GameState.get_flag("drawer_key") and GameState.diary_active_quests.any(func(q): return q.title == CHEST_QUEST):
+		_chest_goal()
 	_spot(651,"Запертая тумбочка","Осмотреть замок",_drawer)
 	_spot(1210, "Две подушки", "Осмотреть", _bed)
 	_spot(1623, "Овальное зеркало", "Заглянуть", _mirror)
 	SvetikWorld.restore_room(self)
-	var frame := Polygon2D.new()
-	frame.position = Vector2(1623,330)
+	# The glass reflects the opposite dresser, including the music box and lamp.
+	mirror.position = MIRROR_CENTER
+	mirror.z_index = -1
 	var oval := PackedVector2Array()
-	for i in 64:
-		oval.append(Vector2.from_angle(TAU*i/64) * Vector2(61,148))
-	frame.polygon = oval
-	frame.color = Color("373343")
-	frame.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
+	for i in 96:
+		oval.append(Vector2.from_angle(TAU*i/96) * Vector2(68,158))
+	mirror.polygon = oval
+	mirror.texture = $Background.texture
+	mirror.color = Color("a6bace")
+	mirror.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
+	add_child(mirror)
+	mirror.add_child(reflection)
+	reflection.modulate = Color("cad7e4")
 	for x in [-42, -31, 26]:
 		var sheen := Line2D.new()
 		sheen.points = PackedVector2Array([Vector2(x+52,-150), Vector2(x-52,150)])
 		sheen.width = 3 if x == -31 else 12
-		sheen.default_color = Color("dcc5ac18")
-		frame.add_child(sheen)
-	frame.z_index = -1
-	add_child(frame)
-	frame.add_child(reflection)
-	reflection.texture = preload("res://art/paper/front.tres")
-	reflection.scale = Vector2.ONE * 0.52
-	reflection.modulate = Color("a6c5d6b3")
+		sheen.default_color = Color("dceafa20")
+		mirror.add_child(sheen)
 	add_child(clockwork)
 	var radial := GradientTexture2D.new()
 	radial.fill = GradientTexture2D.FILL_RADIAL
@@ -68,10 +74,18 @@ func _ready() -> void:
 		_tune()
 
 func _process(_delta: float) -> void:
-	reflection.position = Vector2(0 if reflecting else (player.position.x-1623)*0.75, 58)
-	if not reflecting:
-		reflection.texture = player.walk_sprite.sprite_frames.get_frame_texture("walk_right",player.walk_sprite.frame) if player.walk_sprite.visible else player.front_texture
-		reflection.flip_h = player.walk_sprite.flip_h
+	var offset: float = player.position.x - MIRROR_CENTER.x
+	var uv := PackedVector2Array()
+	var center := Vector2(625 + clampf(offset * 0.21, -64, 64), 332)
+	for point in mirror.polygon:
+		uv.append(center + point * Vector2(-1.85, 1.85))
+	mirror.uv = uv
+	var walking: bool = player.walk_sprite.visible and not reflecting
+	var source: Node2D = player.walk_sprite if walking else player.sprite
+	reflection.texture = player.walk_sprite.sprite_frames.get_frame_texture(player.walk_sprite.animation, player.walk_sprite.frame) if walking else player.front_texture
+	reflection.scale = source.scale * 0.78
+	reflection.position = Vector2(0 if reflecting else offset * 0.78, 180 + source.position.y * 0.78)
+	reflection.flip_h = walking and player.walk_sprite.flip_h
 
 func _tune() -> void:
 	clockwork.stream = preload("res://audio/foley/box.wav")
@@ -173,7 +187,7 @@ func can_talk_to_svetik() -> bool:
 	return GameState.svetik_has_appeared or GameState.bedroom_intro_completed
 
 
-func _spot(x: float, title: String, verb: String, callback: Callable) -> void:
+func _spot(x: float, title: String, verb: String, callback: Callable) -> RoomSpot:
 	var spot := RoomSpot.new()
 	spot.name = title
 	spot.position = Vector2(x, 500.0)
@@ -190,9 +204,11 @@ func _spot(x: float, title: String, verb: String, callback: Callable) -> void:
 	var shape := RectangleShape2D.new()
 	shape.size = Vector2(130.0, 260.0)
 	var collision := CollisionShape2D.new()
+	collision.name = "CollisionShape2D"
 	collision.shape = shape
 	spot.add_child(collision)
 	add_child(spot)
+	return spot
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -206,13 +222,66 @@ func _say(speaker: String, words: String, chat := false) -> void:
 	dialogue.show_dialogue(speaker, words, chat)
 	await dialogue.dialogue_closed
 
+func _refresh_bed() -> void:
+	if chest.visible:
+		bed_spot.position.x = chest.position.x
+		bed_spot.get_node("CollisionShape2D").shape.size.x = 190
+		bed_spot.interaction_name = "Сундук"
+		bed_spot.interaction_action = "Осмотреть" if GameState.get_flag("drawer_key") else "Проверить пружины"
+	elif GameState.get_flag("parents_chest_seen"):
+		bed_spot.interaction_action = "Достать сундук"
+
+func _chest_goal() -> void:
+	var goal := "Загляни под кровать со стороны тумбочки."
+	if chest.visible:
+		goal = "Настрой пружины вытащенного сундука и забери ключ."
+	elif GameState.get_flag("parents_chest_seen"):
+		goal = "Подцепи ручку сундука линейкой. Поищи её на письменном столе в своей комнате."
+		if GameState.get_flag("burned_ruler"):
+			goal = "Зацепи ручку сундука ремнём от ранца."
+		elif GameState.has_item("ruler"):
+			goal = "Вернись к кровати родителей и подцепи ручку сундука линейкой."
+		elif ChapterItems.taken("ruler"):
+			goal = "Подбери оставленную линейку и вернись к кровати родителей."
+	GameState.objective(CHEST_QUEST, goal)
+
+func _retrieve() -> void:
+	if not GameState.get_flag("parents_chest_seen"):
+		await _say("Михаил · про себя", "Под кроватью что-то блестит… Там сундук! На ручке цветок. Рукой не дотянусь.")
+		GameState.set_flag("parents_chest_seen")
+		_refresh_bed()
+	_chest_goal()
+	var strap := GameState.get_flag("burned_ruler")
+	if not strap and not GameState.has_item("ruler"):
+		await _say("Михаил", "Линейкой я бы подцепил ручку. Где я её оставил?" if ChapterItems.taken("ruler") else "У меня на столе длинная линейка. Ею я и подцеплю ручку.")
+		return
+	var tool := "Зацепить ремнём от ранца" if strap else "Подцепить линейкой"
+	if await ChapterChoice.choose(self, "Как достать сундук?", [{"id":"pull","text":tool}]) != "pull":
+		return
+	player.can_move = false
+	chest.show()
+	var pull := create_tween().set_parallel(true).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	pull.tween_property(chest, "position", chest.position, 0.68).from(Vector2(965,555))
+	pull.tween_property(chest, "modulate", Color.WHITE, 0.55).from(Color(0.35,0.25,0.25,0))
+	await pull.finished
+	GameState.set_flag("parents_chest_pulled")
+	_refresh_bed()
+	_chest_goal()
+	await _say("Михаил", "Есть! Крышку держат пружины. Надо выставить их по меткам.")
+
 func _chest() -> void:
 	if busy: return
 	busy = true
+	if not chest.visible:
+		await _retrieve()
+	if not chest.visible:
+		busy = false
+		return
 	if GameState.get_flag("drawer_key"):
 		await _say("Михаил","Внутри только вмятина от ключа.")
 	elif await GameState.minigame("chest")=="win":
 		GameState.set_flag("drawer_key")
+		_refresh_bed()
 		await _say("Михаил","Крошечный ключ с цветком. На тумбочке такой же.")
 		GameState.objective("Чужая смена","Открой тумбочку под шкатулкой ключом из сундука.")
 	busy = false
@@ -221,8 +290,8 @@ func _drawer() -> void:
 	if busy: return
 	busy = true
 	if not GameState.get_flag("drawer_key"):
-		await _say("Михаил","Заперто. На замке цветок. Такой же выжжен на сундуке под кроватью.")
-		GameState.objective("Чужая смена","Загляни под левый край кровати. Настрой пружины сундука и забери ключ.")
+		await _say("Михаил", "На замке такой же цветок, как на ручке сундука." if GameState.get_flag("parents_chest_seen") else "Заперто. На замке цветок… А на полу царапины. Тянутся к кровати.")
+		_chest_goal()
 	else:
 		await _say("Распоряжение · дом у ручья","С рассвета принять дежурство в доме. Мальчику сообщить, что отец вернулся ночью. О происшествии в лесу первым не заговаривать.")
 		await _say("Приписка другим почерком","Прежнюю связку ключей сдать. Домашние имена и привычки уточнять только после того, как ребёнок уснёт.")

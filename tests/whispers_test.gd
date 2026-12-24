@@ -117,11 +117,29 @@ func _run():
 	for x in [524,651,986]:
 		current_scene.player.position.x=x
 		await settle()
-		check(current_scene.player.current_interactable!=null and current_scene.player.current_interactable.name=={524:"Музыкальная шкатулка",651:"Запертая тумбочка",986:"Сундук под кроватью"}[x],"furniture "+str(x))
+		check(current_scene.player.current_interactable!=null and current_scene.player.current_interactable.name=={524:"Музыкальная шкатулка",651:"Запертая тумбочка",986:"Кровать"}[x],"furniture "+str(x))
 	current_scene._drawer()
 	await drive()
 	check(not gs.get_flag("order_read"),"locked drawer")
+	check(not current_scene.chest.visible and not gs.get_flag("parents_chest_seen"),"hidden before looking")
 	current_scene._chest()
+	await drive()
+	check(gs.get_flag("parents_chest_seen") and not current_scene.chest.visible,"seen but out of reach")
+	check(gs.save_game() and gs.load_game(),"save discovered chest")
+	await scene_changed
+	await settle()
+	check(not current_scene.chest.visible and current_scene.bed_spot.interaction_action=="Достать сундук","hidden after reload")
+	gs.add_item("ruler")
+	current_scene._chest()
+	current_scene.get_node("UILayer").get_child(-1)._on_option_pressed("")
+	await settle()
+	check(not current_scene.busy and not current_scene.chest.visible and not paused,"cancel pull")
+	current_scene._chest()
+	current_scene.get_node("UILayer").get_child(-1)._on_option_pressed("pull")
+	await create_timer(0.85).timeout
+	current_scene.dialogue.hide_dialogue()
+	await create_timer(0.35,true).timeout
+	check(current_scene.chest.visible and gs.has_item("ruler") and gs.get_flag("parents_chest_pulled"),"pulled with reusable ruler")
 	var chest=current_scene.get_child(-1)
 	for i in 4:
 		if chest.closed: break
@@ -131,6 +149,12 @@ func _run():
 			press(chest,KEY_UP)
 	await drive()
 	check(gs.get_flag("drawer_key"),"springs")
+	await enter("parents")
+	check(current_scene.chest.visible and current_scene.bed_spot.position.x==current_scene.chest.position.x,"pulled chest stays on floor")
+	check(current_scene.bed_spot.interaction_name=="Сундук" and current_scene.bed_spot.interaction_action=="Осмотреть","retrieved chest prompt")
+	current_scene.player.position.x=1623
+	await settle()
+	check(current_scene.mirror.texture!=null and abs(current_scene.reflection.position.x)<1,"room and player in mirror")
 	current_scene._drawer()
 	await drive()
 	check(gs.get_flag("order_read"),"secret order")

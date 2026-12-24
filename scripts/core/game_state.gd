@@ -218,7 +218,9 @@ func _valid_chapter_flags(saved_flags: Dictionary) -> bool:
 		if not task is Dictionary or not task.get("game") in ["soap","dirty_sock","toy_robot","memory","jump_rope"]:
 			return false
 		if not _integer_in_range(task.get("refusals",0),0,2): return false
-		if not _integer_in_range(task.get("step"),-1,2) or not _integer_in_range(task.get("goal"),3,5) or not _integer_in_range(task.get("effect"),0,4):
+		var memory_goal: bool = task.game == "memory" and _integer_in_range(task.get("goal"),1,1)
+		if not memory_goal and not _integer_in_range(task.get("goal"),3,5): return false
+		if not _integer_in_range(task.get("step"),-1,2) or not _integer_in_range(task.get("effect"),0,4):
 			return false
 	var drops = saved_flags.get("chapter_item_drops", {})
 	if not drops is Dictionary:
@@ -305,6 +307,8 @@ func _apply_progress(save_data: Dictionary) -> void:
 		flags.get("chapter_item_drops", {}).erase(obsolete)
 	if flags.get("svetik_task", {}).get("game") == "soap":
 		flags.svetik_task.game = "memory"
+	if flags.get("svetik_task", {}).get("game") == "memory":
+		flags.svetik_task.goal = 1
 	# Older saves could keep or drop an already opened box.
 	if get_flag("secret_box_open"):
 		consume_secret_box()

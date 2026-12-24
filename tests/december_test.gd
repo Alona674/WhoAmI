@@ -113,7 +113,7 @@ func _run():
 	world.finish_task()
 	world.play("memory")
 	panel = current_scene.get_child(-1)
-	check(panel.tiles.size()==3 and panel.showing>3.5,"three objects")
+	check(panel.tiles.size()==6 and panel.showing>3.5 and panel.goal==1,"six objects in one round")
 	key(panel,KEY_ESCAPE)
 	await process_frame
 	gs.add_item("evil_blaster")

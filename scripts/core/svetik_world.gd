@@ -125,7 +125,7 @@ func challenge(room: Node, effect: int, step := -1) -> String:
 	var planned: bool = suggestion.get("session") == GameState.journal_session and suggestion.get("game") in pool
 	var game: String = suggestion.game if planned else pool.pick_random()
 	var goal := clampi(int(suggestion.goal),3,5) if planned else randi_range(3,5)
-	if game == "memory": goal = 3
+	if game == "memory": goal = 1
 	var words: String = suggestion.line.left(78) if planned else GAMES[game][3]
 	suggestion.clear()
 	GameState.flags.svetik_task = {"game":game, "effect":effect, "goal":goal, "step":step}
@@ -155,6 +155,7 @@ func item_changed() -> void:
 	if task().is_empty() or task().game in available():
 		return
 	task().game = "memory"
+	task().goal = 1
 	update_task()
 	GameState.tip("Светик изменил условие!  " + instruction())
 
@@ -301,7 +302,7 @@ func play(game: String) -> void:
 	var panel = load("res://scripts/UI/trial.gd").new()
 	panel.game = game
 	panel.goal = int(task().goal) if match_task else 4
-	if game == "memory": panel.goal = 3
+	if game == "memory": panel.goal = 1
 	panel.refusals = int(task().get("refusals",0)) if match_task else 0
 	room.add_child(panel)
 	if match_task:

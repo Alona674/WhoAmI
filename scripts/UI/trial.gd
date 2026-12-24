@@ -10,7 +10,7 @@ const TIPS := {
 	"jump_rope":"Пробел, когда бегунок в зелёной зоне. С каждым прыжком быстрее!",
 	"dirty_sock":"Зажми левую кнопку мыши и потри каждую кляксу носком.",
 	"toy_robot":"Запомни сигналы. Когда робот остановится, повтори их стрелками.",
-	"memory":"Запомни три вещи. Какая пропала? Нажми её прежний номер (1–3)."
+	"memory":"Запомни шесть вещей. Нажми прежний номер пропавшей вещи (1–6)."
 }
 var game := ""
 var goal := 4
@@ -34,7 +34,13 @@ var phase := 0.0
 var cooldown := 0.0
 var missed := false
 var sequence := []
-var order := ["teddy","old_key","dirty_sock","yard_dark_feather","pencil"]
+const MEMORY_POOL := [
+	"teddy", "old_key", "dirty_sock", "pencil", "yard_dark_feather", "toy_robot",
+	"toy_car", "chess_king", "greed_book", "medallion", "jump_rope", "old_button",
+	"paperclip", "secret_box", "flower", "jug", "yard_red_thread", "evil_blaster"
+]
+const COUNT := 6
+var order: Array = []
 var missing := 0
 var remaining := []
 var jump_from := 0.0
@@ -60,7 +66,8 @@ func _ready() -> void:
 		sequence.append(randi_range(0,3))
 		dirt.append(1.0)
 	if game == "memory":
-		for i in 3: _tile(order[i], 125)
+		goal = 1
+		for i in COUNT: _tile(MEMORY_POOL[i], 138)
 		_deal()
 	elif game == "toy_robot":
 		_tile(game, 204)
@@ -79,15 +86,25 @@ func _tile(id: String, width: int) -> void:
 	tiles.append(icon)
 
 func _deal() -> void:
-	order.shuffle()
-	missing = randi_range(0,2)
-	remaining = [0,1,2]
+	# Exclude the previous hand even after closing the panel or loading a save.
+	var previous = GameState.flags.get("last_memory_items", [])
+	var pool := MEMORY_POOL.filter(func(id): return not (previous is Array and id in previous))
+	if pool.size() < COUNT: pool = MEMORY_POOL.duplicate()
+	pool.shuffle()
+	order = pool.slice(0, COUNT)
+	GameState.flags.last_memory_items = order.duplicate()
+	missing = randi_range(0, COUNT - 1)
+	remaining = range(COUNT)
 	remaining.erase(missing)
-	showing = 4.2 - refusals*0.45
-	for i in 3:
+	showing = 5.5 - refusals * 0.45
+	for i in COUNT:
 		var tile := tiles[i]
 		tile.texture = load("res://art/paper/"+order[i]+".tres")
 		tile.material = ChapterItems.mat_for(tile.texture)
+
+func _memory_x(index: int) -> float:
+	var count := COUNT if showing > 0 else COUNT - 1
+	return (index - (count - 1) * 0.5) * 181.0
 
 func _spot(i: int) -> Vector2:
 	return Vector2((i - (goal-1)*0.5)*155, 66 if i%2 else -75)
@@ -124,10 +141,10 @@ func _process(delta: float) -> void:
 		phase = fposmod(phase+delta*speed(), 2)
 	var origin := page.size*0.5
 	if game == "memory":
-		for i in 3:
+		for i in COUNT:
 			var tile := tiles[i]
-			var x := (i-1)*206.0 if showing > 0 else (remaining.find(i)-0.5)*206.0
-			tile.position = origin + Vector2(x-62,-110+6*sin(3*age+i))
+			var x := _memory_x(i if showing > 0 else remaining.find(i))
+			tile.position = origin + Vector2(x-69,-112+6*sin(3*age+i))
 			var alpha := clampf(showing*4.5,0.0,1.0) if showing > 0 else (0.0 if i == missing else 1.0)
 			tile.modulate.a = alpha
 	elif game == "toy_robot":
@@ -171,7 +188,7 @@ func _input(event: InputEvent) -> void:
 			score = 0 if missed else score+1
 			cooldown = 0.68 if missed or score == goal else 0.14
 		"memory":
-			if key < KEY_1 or key > KEY_3: return
+			if key < KEY_1 or key > KEY_6: return
 			missed = key-KEY_1 != missing
 			if not missed: score += 1
 			cooldown = 0.65
@@ -234,8 +251,8 @@ func _paint() -> void:
 				page.draw_circle(Vector2(x,111),58,MINT if i==lit else Color("624336"))
 				_line(ARROWS[i],128,55,Color("28202b") if i==lit else GOLD,x)
 		"memory":
-			for i in (3 if showing > 0 else 2):
-				var x := (i-1)*206.0 if showing > 0 else (i-0.5)*206.0
+			for i in (COUNT if showing > 0 else COUNT - 1):
+				var x := _memory_x(i)
 				page.draw_rect(Rect2(x-74,-121,148,150),Color("49323b"))
 				if showing > 0: _line(str(i+1),103,34,GOLD,x)
 	var hint := "Запоминай…" if showing>0 else "Твой ход"

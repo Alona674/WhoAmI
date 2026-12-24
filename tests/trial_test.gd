@@ -39,7 +39,7 @@ func _run():
 		check(world.task().game == game, "challenge " + game)
 		await enter(str(world.GAMES[game][0]).to_lower())
 		check(current_scene.get_node("Player").controls_reversed, "debuff survives travel")
-		if game == "jump_rope":
+		if game in ["jump_rope","memory"]:
 			check(state.save_game(),"save debuff")
 			state.reset_progress()
 			check(state.load_game(),"reload debuff")
@@ -64,7 +64,12 @@ func _run():
 			key(panel,KEY_SPACE)
 			check(panel.missed and panel.score == 0,"fall")
 			await create_timer(1).timeout
-		for i in 3:
+		if game == "memory":
+			var first: Array = panel.order.duplicate()
+			panel._deal()
+			check(first.size()==6 and panel.order.size()==6 and first.all(func(id):return not id in panel.order),"fresh hand")
+			check(panel.remaining.size()==5 and world.task().goal==1,"one disappearance")
+		for i in panel.goal:
 			panel.showing = 0
 			match game:
 				"jump_rope":
