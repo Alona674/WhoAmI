@@ -116,8 +116,10 @@ func open_diary() -> void:
 		open_button.hide()
 	history_page_index = maxi(0, history_pages.size() - 1)
 	quest_page_index = 0
+	focus_quest = GameState.featured
 	show()
 	_update_pages()
+	quest_text.scroll_to_line(0)
 
 	if not GameState.diary_svetik_intro_seen:
 		page_scene_playing = true
@@ -186,7 +188,7 @@ func preview_task(title: String) -> void:
 	locked_player.can_move = false
 	show()
 	quest_text.text = "[font_size=37][b]"+entry.title+"[/b][/font_size]\n\n"+entry.description
-	history_text.text = "Дневник остался на кровати в моей комнате.\n\nE   Закрыть"
+	history_text.text = "Дневник остался на кровати в моей комнате.\n\nW   Закрыть"
 	for tab in tabs: tab.hide()
 
 func close_diary() -> void:
@@ -337,12 +339,15 @@ func play_svetik_page_scene() -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if not visible and not GameState.get_flag("bedroom_diary_taken"):
-		return
 	if event.is_action_pressed("open_diary") and not event.is_echo():
 		if _is_editing_text() or (not visible and _is_dialogue_active()):
 			return
-		toggle_diary()
+		if not visible and not GameState.get_flag("bedroom_diary_taken"):
+			if not GameState.can_save() or not active_quests.any(func(q): return q.title == GameState.featured):
+				return
+			preview_task(GameState.featured)
+		else:
+			toggle_diary()
 		get_viewport().set_input_as_handled()
 		return
 

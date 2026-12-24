@@ -576,24 +576,13 @@ func _process(delta: float) -> void:
 		pending_checkpoint = ""
 	notice_delay -= delta
 	if notice_delay > 0 or notices.is_empty() or ui.has_node("SideTip"): return
-	featured = notices.pop_front()
+	var title: String = notices.pop_front()
 	for q in diary_active_quests:
-		if q.title == featured:
-			tip(featured + "\nR    Открыть задание")
+		if q.title == title:
+			featured = title
+			tip(featured + "\nW    Открыть задание")
 			notice_delay = 5.7
 			return
-
-func _unhandled_input(event: InputEvent) -> void:
-	if not (event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_R): return
-	if get_tree().paused or not can_save() or diary_active_quests.is_empty(): return
-	var book = get_tree().current_scene.get_node_or_null("UILayer/Diary")
-	if not book or book.visible: return
-	get_viewport().set_input_as_handled()
-	if not get_flag("bedroom_diary_taken") and not diary_svetik_intro_seen:
-		book.preview_task(featured)
-		return
-	book.focus_quest = featured
-	book.open_diary()
 
 func hp() -> int:
 	return int(flags.get("hp",3))

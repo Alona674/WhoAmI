@@ -99,8 +99,10 @@ func _run():
 	var open := InputEventAction.new()
 	open.action = "open_diary"
 	open.pressed = true
+	# Previous rooms may already have announced a quest.
+	state.featured = ""
 	book._input(open)
-	check(not book.visible,"no W before diary pickup")
+	check(not book.visible,"no W before diary pickup without an announced task")
 	state.set_flag("bedroom_diary_taken")
 	state.diary_svetik_intro_seen = true
 	book.add_history_entry("Первый лист")

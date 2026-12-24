@@ -154,17 +154,33 @@ func _run():
 	paper.age=1
 	press(paper,KEY_ENTER)
 	check(gs.skill("pencil")==1 and not paused,"pencil win")
-	gs.diary_svetik_intro_seen=true
-	gs.set_flag("bedroom_diary_taken")
+	gs.notices.clear()
+	gs.notice_delay=0
+	var tip=current_scene.get_node_or_null("UILayer/SideTip")
+	if tip: tip.free()
+	gs.objective("Первое","Старая цель")
+	gs.notices.clear()
 	gs.objective("Последнее","Открой и прочитай")
-	gs.featured="Последнее"
+	await settle()
+	var book=current_scene.get_node("UILayer/Diary")
+	tip=current_scene.get_node_or_null("UILayer/SideTip")
+	check(tip and "W    Открыть задание" in tip.text and gs.featured=="Последнее","W in quest notice")
 	var shortcut:=InputEventKey.new()
 	shortcut.physical_keycode=KEY_R
 	shortcut.pressed=true
-	gs._unhandled_input(shortcut)
-	var book=current_scene.get_node("UILayer/Diary")
-	check(book.visible and "Открой и прочитай" in book.quest_text.text,"R opens task")
-	book.close_diary()
+	root.push_input(shortcut)
+	check(not book.visible,"R no longer opens task")
+	shortcut.physical_keycode=KEY_W
+	root.push_input(shortcut)
+	check(book.visible and book.preview and "Открой и прочитай" in book.quest_text.text,"W previews task before pickup")
+	root.push_input(shortcut)
+	check(not book.visible and current_scene.player.can_move,"W closes preview")
+	gs.diary_svetik_intro_seen=true
+	gs.set_flag("bedroom_diary_taken")
+	root.push_input(shortcut)
+	check(book.visible and not book.preview and book.quest_text.text.find("Открой и прочитай")>=0 and book.quest_text.text.find("Открой и прочитай")<book.quest_text.text.find("Старая цель"),"W opens announced task first")
+	root.push_input(shortcut)
+	check(not book.visible and current_scene.player.can_move,"W closes diary")
 	gs.reset_progress()
 	check(gs.flags.get("chat",[]).is_empty(),"new story clears memory")
 	quit(1 if failed else 0)
