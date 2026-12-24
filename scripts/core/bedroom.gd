@@ -82,11 +82,11 @@ func teddy_interacted() -> void:
 
 	busy = true
 
-	await say("Михаил", "Это Тедди. Это мой друг, с ним весело играть в шахматы. Я всегда побеждаю!")
+	await say("Михаил", "У Тедди опять мокрая лапа. Хотя я его на улицу не брал.")
 
 	if can_talk_to_svetik():
-		await say("Светик", "Ха, какая рухлядь. Миша, тебе стоит завести новых друзей.")
-		await say("Михаил", "Но ведь мы с ним с самого детства.")
+		await say("Светик", "Капитан, а у этого матроса тоже есть трон?")
+		await say("Михаил", "Я ему в шкафу целый трон устроил. На всякий случай.")
 
 	# Добавляем Тедди в инвентарь.
 	InventoryManager.add_item(
@@ -124,7 +124,10 @@ func wardrobe_closed() -> void:
 	arrival.set_parallel().tween_property(mama, "modulate:a", 1.0, 0.45).set_delay(0.15)
 	await arrival.tween_property(mama, "position", Vector2(stop_x, floor_y), 0.76).finished
 
-	await say("Мама", "Проснулся, соня? Папа ищет короля с вашей партии. Загляни к нему в гостиную и заходи на кухню, поможешь с ужином.")
+	await say("Мама", "Тише, капитан. Я только уложила тебя. Даже не проснулся, пока я несла тебя из гостиной.")
+	await say("Михаил", "Мам, ты меня сюда несла? Мне же двенадцать. Я уже с тебя ростом.")
+	await say("Мама", "А для меня всё маленький. Заглянешь сначала ко мне на кухню? Папа со своими шахматами подождёт.")
+	await say("Михаил · про себя", "Мама обычно зовёт нас обоих. Они опять поссорились?")
 	player.can_move = false
 	mama_sprite.flip_h = true
 	var departure = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
@@ -158,7 +161,7 @@ func wardrobe_closed() -> void:
 	svetik.start_following()
 	player.greet()
 	await say("Михаил", "Эй… Привет. Ты откуда взялся?")
-	await say("Светик", "Нашёл! Я Светик. А ты всегда прячешь шахматы от собственного папы?")
+	await say("Светик", "Я Светик! Обожаю играть. Соберёшь Тедди, робота, скакалку и бластер? Ставлю свой хвост, под кровать ты ещё не заглядывал!")
 	GameState.bedroom_intro_completed = true
 	GameState.svetik_has_appeared = true
 	GameState.finish_diary_quest("Тук-тук… тук")
@@ -167,9 +170,12 @@ func wardrobe_closed() -> void:
 
 	await say(
 		"Михаил",
-		"Я его не прятал. Хотя… что-то такое помню. Надо спросить папу."
+		"Последнее, что помню, я держал короля в руке. А потом услышал стук. Это был ты?"
 	)
 
+	await say("Светик", "В шкафу я. А за окном кто-то другой. Кстати, велели сначала к маме? Я бы заглянул к папе!")
+	GameState.toys()
+	GameState.checkpoint("Знакомство со Светиком")
 	SvetikWorld.prepare_task()
 	GameState.tip("Tab    Поговорить со Светиком")
 	scene_stage = 3

@@ -30,7 +30,25 @@ var left_texture = preload("res://art/characters/Michael_left.png")
 var right_texture = preload("res://art/characters/Michael_right.png")
 
 
+@onready var step_sound := AudioStreamPlayer.new()
+var near_sound: AudioStreamPlayer
+var step_dist := 0.0
+var source_x := -5000.0
+
 func _ready() -> void:
+	step_sound.stream = preload("res://audio/foley/boot.wav")
+	step_sound.volume_db = -14
+	add_child(step_sound)
+	var sources := {"LivingRoom":[230,preload("res://audio/foley/hearth.wav")],"Kitchen":[1460,preload("res://audio/foley/tick.wav")],"Parents":[577,preload("res://audio/foley/tick.wav")]}
+	if get_parent().name in sources and DisplayServer.get_name()!="headless":
+		var pair: Array = sources[get_parent().name]
+		source_x = pair[0]
+		near_sound = AudioStreamPlayer.new()
+		near_sound.stream = pair[1]
+		near_sound.volume_db = -80
+		add_child(near_sound)
+		near_sound.finished.connect(_repeat_nearby)
+		near_sound.play()
 	preload("res://scripts/core/paper_stage.gd").new().mount(self)
 	global_position.y = floor_y
 	if walk_sprite != null:
@@ -113,6 +131,8 @@ func scripted_step(x: float) -> void:
 
 func _physics_process(delta: float) -> void:
 	global_position.y = floor_y
+	if source_x>0:
+		near_sound.volume_db = linear_to_db(maxf(0.0001,clampf(1-absf(global_position.x-source_x)/617,0,1)*0.68))
 	if not can_move:
 		interaction_prompt.hide()
 		velocity = Vector2.ZERO
@@ -123,10 +143,19 @@ func _physics_process(delta: float) -> void:
 
 	var direction := Input.get_axis("move_left", "move_right")
 
+	if SvetikWorld.timed()=="gust":
+		direction += 0.49*sin(float(GameState.flags.seconds)*3.2)
+	if SvetikWorld.timed()=="shuffle" and int(float(GameState.flags.seconds)/2)%2==0:
+		direction *= -1
 	if controls_reversed:
 		direction *= -1.0
 	var previous_x := global_position.x
-	velocity.x = move_toward(velocity.x, direction * speed * speed_multiplier, delta * (2300.0 if direction else 3200.0))
+	var acceleration := 2300.0 if direction else 3200.0
+	if SvetikWorld.timed() == "skates": acceleration = 880.0 if direction else 510.0
+	if SvetikWorld.timed() == "stutter" and fmod(float(GameState.flags.seconds),1.45) < 0.36:
+		direction = 0.0
+		acceleration = 6000.0
+	velocity.x = move_toward(velocity.x, direction * speed * speed_multiplier, delta * acceleration)
 	velocity.y = 0
 
 	move_and_slide()
@@ -140,6 +169,11 @@ func _physics_process(delta: float) -> void:
 
 	var travel := global_position.x - previous_x
 	distance_walked += absf(travel)
+	step_dist += absf(travel)
+	if step_dist >= 93:
+		step_dist = 0
+		step_sound.pitch_scale = randf_range(0.93,1.08)
+		if DisplayServer.get_name()!="headless": step_sound.play()
 	_update_mikhail_animation(travel)
 	_update_interaction_target()
 	
@@ -277,3 +311,10 @@ func _get_prompt_position(target: Area2D) -> Vector2:
 			var shape_rect: Rect2 = child.shape.get_rect()
 			return child.get_global_transform_with_canvas() * Vector2(shape_rect.get_center().x, shape_rect.position.y)
 	return target.get_global_transform_with_canvas().origin
+
+func _repeat_nearby() -> void:
+	if is_inside_tree() and near_sound: near_sound.play()
+
+func _exit_tree() -> void:
+	if is_instance_valid(near_sound): near_sound.stop()
+	if is_instance_valid(step_sound): step_sound.stop()

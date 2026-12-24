@@ -12,9 +12,9 @@ const KNOWN_ITEMS := {
 	"chess_king": {"name": "Шахматный король", "description": "Шахматная фигура из шкафа.", "icon_path": "res://art/paper/chess_king.tres"},
 	"super_weapon": {"name": "Супероружие", "description": "Сокровище из шкафа.", "icon_path": "res://art/paper/super_weapon.tres"},
 	"evil_blaster": {"name": "Супер-пупер бластер", "description": "Сокровище из шкафа.", "icon_path": "res://art/paper/evil_blaster.tres"},
-	"lighter": {"name": "Зажигалка", "description": "Зажигалка из шкафа.", "icon_path": "res://art/paper/lighter.tres"},
+
 	"dirty_sock": {"name": "Грязный носок", "description": "Носок из корзины с бельём.", "icon_path": "res://art/paper/dirty_sock.tres"},
-	"old_key": {"name": "Старый ключ","description": "Старый ключ, найденный в хлебнице. Интересно, от чего он?","icon_path": "res://art/paper/old_key.tres"},
+	"old_key": {"name": "Старый ключ","description": "На головке выбит колос. Проверь ящик под верстаком во дворе.","icon_path": "res://art/paper/old_key.tres"},
 	"kitchen_salt": {"name": "Соль","description": "Обычная соль. Мама искала её для ужина.","icon_path": "res://art/paper/kitchen_salt.tres"},
 	"kitchen_sugar": {"name": "Сахар","description": "Сахар. Светик считает, что с ним ужин будет интереснее.","icon_path": "res://art/paper/kitchen_sugar.tres"}
 }

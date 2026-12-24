@@ -41,7 +41,7 @@ func _run() -> void:
 	require_test(is_equal_approx(tint.color.r, 1.0), "lighting restored")
 	await _load_room("res://scenes/rooms/kitchen.tscn")
 	world.call("run_prank_quest", current_scene)
-	require_test(not game.call("get_flag", "svetik_quest_kitchen"), "wrong room cannot skip")
+	require_test(not game.call("get_flag", "svetik_quest_kitchen"), "starting the next task does not award an early kitchen victory")
 	await _load_room("res://scenes/rooms/corridor.tscn")
 	world.call("run_prank_quest", current_scene)
 	require_test(not game.call("get_flag", "svetik_quest_corridor"), "no early corridor reward")

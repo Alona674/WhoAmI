@@ -52,7 +52,7 @@ func _dress() -> void:
 		return
 	# Node, atlas cell, width, opaque base in texels, local surface, shadow width.
 	for data in [
-		["Chest", "chest", 132, 282, 33, 138],
+		["Chest", "chest", 99, 282, 33, 103],
 		["Scales", "scales", 70, 340, 51, 82],
 		["Jug", "jug", 119, 110, 50, 49],
 		["Salt", "kitchen_salt", 55, 108, 24, 42],

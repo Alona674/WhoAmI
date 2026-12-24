@@ -35,7 +35,33 @@ var completed_quests: Array[Dictionary]:
 var quest_page_index: int = 0
 
 
+var tabs: Array[Button] = []
+
+func _tab(parent: Control, title: String, x: int, width: int, action: Callable) -> void:
+	var button := Button.new()
+	button.text = title
+	button.position = Vector2(x, 6)
+	button.size = Vector2(width, 48)
+	button.add_theme_font_size_override("font_size", 26)
+	for state in ["normal","disabled","pressed","hover","focus"]:
+		var border := StyleBoxFlat.new()
+		border.bg_color = Color("78432728") if state in ["pressed","hover"] else Color.TRANSPARENT
+		border.border_color = Color("673c2aa0")
+		border.set_border_width_all(2)
+		button.add_theme_stylebox_override(state,border)
+	for key in ["font_color","font_pressed_color","font_hover_color","font_focus_color","font_disabled_color"]:
+		button.add_theme_color_override(key, Color("432b29") if key != "font_disabled_color" else Color("674833b8"))
+	button.pressed.connect(action)
+	parent.add_child(button)
+	tabs.append(button)
+
 func _ready() -> void:
+	_tab(left_page,"Текущие задания",96,315,func(): if quest_page_index == 1: turn_quests())
+	_tab(left_page,"Архив",437,175,func(): if quest_page_index == 0: turn_quests())
+	_tab(right_page,"Назад",107,166,turn_history.bind(-1))
+	_tab(right_page,"Вперед",480,166,turn_history.bind(1))
+	quest_text.offset_top = 82
+	history_text.offset_top = 82
 	hide()
 	
 	page_turn.hide()
@@ -71,6 +97,7 @@ func _ready() -> void:
 	_update_pages()
 
 
+var focus_quest := ""
 func open_diary() -> void:
 	if visible or _is_editing_text() or _has_other_modal() or get_tree().paused:
 		return
@@ -104,7 +131,7 @@ func open_diary() -> void:
 			await play_svetik_page_scene()
 
 func _refresh_entry() -> void:
-	if visible and not page_scene_playing and not turning_page:
+	if visible and not preview and not page_scene_playing and not turning_page:
 		_update_pages()
 
 
@@ -146,7 +173,24 @@ func _exit_tree() -> void:
 	_release_player()
 
 
+var preview := false
+func preview_task(title: String) -> void:
+	if visible or _has_other_modal() or _is_editing_text() or get_tree().paused: return
+	var list := active_quests
+	if list.is_empty(): return
+	var entry: Dictionary = list[0]
+	for q in list:
+		if q.title==title: entry = q
+	preview = true
+	locked_player = get_tree().get_first_node_in_group("player")
+	locked_player.can_move = false
+	show()
+	quest_text.text = "[font_size=37][b]"+entry.title+"[/b][/font_size]\n\n"+entry.description
+	history_text.text = "Дневник остался на кровати в моей комнате.\n\nE   Закрыть"
+	for tab in tabs: tab.hide()
+
 func close_diary() -> void:
+	preview = false
 	if page_scene_playing or turning_page:
 		return
 
@@ -183,6 +227,7 @@ func add_quest(title: String, description: String) -> void:
 func update_quest(title: String, description: String) -> void:
 	for quest in active_quests:
 		if quest["title"] == title:
+			if quest["description"] != description: GameState.announce(title)
 			quest["description"] = description
 			_update_pages()
 			return
@@ -201,6 +246,8 @@ func _update_pages() -> void:
 	history_text.text = ""
 	quest_text.text = ""
 
+	for tab in tabs:
+		tab.visible = GameState.diary_svetik_intro_seen
 	# Пока Светик не закончил переделывать дневник,
 	# никаких игровых надписей на страницах нет.
 	if not GameState.diary_svetik_intro_seen:
@@ -208,15 +255,21 @@ func _update_pages() -> void:
 
 	history_page_index = clampi(history_page_index, 0, history_pages.size()-1)
 	var entry := history_pages[history_page_index]
-	var back := "[url=-1]Назад[/url]" if history_page_index > 0 else "     "
-	var forth := "[url=1]Дальше[/url]" if history_page_index + 1 < history_pages.size() else "      "
-	history_text.text = "[center][b]Записки Светика[/b]\n%s    %d / %d    %s[/center]\n\n%s" % [back, history_page_index+1,history_pages.size(),forth,entry.trim_prefix("Черновик · ").replace("[","[lb]")]
-	var tabs := "[b]Сейчас[/b]     [url=1]Архив[/url]" if not quest_page_index else "[url=0]Сейчас[/url]     [b]Архив[/b]"
-	quest_text.text = "[center]" + tabs + "[/center]\n\n"
+	for index in 2:
+		tabs[index].get_theme_stylebox("normal").bg_color = Color("7c423023") if quest_page_index == index else Color.TRANSPARENT
+	tabs[2].disabled = history_page_index == 0
+	tabs[3].disabled = history_page_index+1 >= history_pages.size()
+	history_text.text = "[center][font_size=37][b]Записки Светика[/b][/font_size]   %d / %d[/center]\n\n%s" % [history_page_index+1,history_pages.size(),entry.trim_prefix("Черновик · ").replace("[","[lb]")]
 	var tasks := active_quests if quest_page_index == 0 else completed_quests
+	tasks = tasks.duplicate()
+	if not quest_page_index:
+		for i in tasks.size():
+			if tasks[i].title == focus_quest:
+				tasks.push_front(tasks.pop_at(i))
+				break
 	for q in tasks:
 		var title: String = q.title.replace("Тук-тук… тук", "Огонёк в шкафу")
-		quest_text.text += "[b]" + title + "[/b]\n"
+		quest_text.text += "[font_size=29][b]" + title + "[/b][/font_size]\n"
 		if not quest_page_index:
 			quest_text.text += q.description + "\n"
 		quest_text.text += "\n"

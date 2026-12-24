@@ -5,38 +5,31 @@ const RULER_MATERIAL := preload("res://art/items/bedroom/ruler_cutout.tres")
 
 # Item data is also used for the wardrobe-style loot cards and dropped objects.
 const ITEMS := {
-	"soap": ["Мыло", "Душистый кусок мыла из ванной.", "bathroom"],
-	"toothbrush": ["Зубная щётка", "Щётка с деревянной ручкой.", "bathroom"],
-	"plate": ["Тарелка", "Керамическая тарелка с цветочным узором.", "kitchen"],
-	"ladle": ["Поварёшка", "Большая поварёшка с украшенной ручкой.", "kitchen"],
-	"old_button": ["Старая пуговица", "Потёртая пуговица с узором по краю.", "corridor"],
+
+
+
+
+	"old_button": ["Старая пуговица", "Синяя пуговица с насечками по краю. Такими мы с папой отмечали места на глобусе.", "corridor"],
 	"paperclip": ["Скрепка", "Обычная металлическая скрепка.", "corridor"],
 	"rubber_band": ["Резинка", "Тонкая резинка из заевшего ящика.", "corridor"],
 	"toy_car": ["Игрушечная машинка", "Красная машинка с маленькими колёсами.", "corridor"],
 	"red_drawer_key": ["Красный ключ", "Небольшой красный ключ от ящика комода.", "corridor"],
 	"photo_album": ["Старый фотоальбом", "Семейный альбом в потёртом переплёте.", "corridor"],
 	"secret_box": ["Секретная шкатулка", "На крышке девять поворотных фрагментов.", "bedroom"],
-	"medallion": ["Медальон", "Медальон из тайника в шкатулке.", "bedroom"],
-	"family_drawing": ["Детский рисунок семьи", "Михаил нарисовал себя рядом с мамой и папой.", "bedroom"],
-	"pencil": ["Карандаш", "Красный карандаш с письменного стола.", "bedroom"],
+	"medallion": ["Медальон", "На обороте нацарапано «Капитан сам выбирает берег». В трещине качается крошечный кораблик.", "bedroom"],
+	"family_drawing": ["Детский рисунок семьи", "На обороте контур моей ладони. Такой же на заплатке маминого халата.", "bedroom"],
+	"pencil": ["Карандаш", "Если потереть боком грифеля чистую сторону листа, можно прочесть следы нажима.", "bedroom"],
 	"ruler": ["Линейка", "Длинная деревянная линейка с делениями.", "bedroom"],
 	"bent_fork": ["Погнутая вилка", "Зубцы погнулись, когда Михаил пытался достать коробку.", "bedroom"],
 	"toy_robot": ["Игрушечный робот", "Маленький робот из коробки под кроватью.", "bedroom"],
 	"jump_rope": ["Скакалка", "Плетёная скакалка с деревянными ручками.", "bedroom"],
 }
 
-# The medallion source includes a large transparent border.
 static func icon_texture(id: String, path: String) -> Texture2D:
 	var paper := "res://art/paper/" + id + ".tres"
 	if id.is_valid_identifier() and ResourceLoader.exists(paper):
 		return load(paper)
-	var texture: Texture2D = load(path)
-	if id != "medallion":
-		return texture
-	var cropped := AtlasTexture.new()
-	cropped.atlas = texture
-	cropped.region = Rect2(345, 132, 596, 815)
-	return cropped
+	return load(path)
 
 static func details(id: String) -> Dictionary:
 	var entry: Array = ITEMS[id]

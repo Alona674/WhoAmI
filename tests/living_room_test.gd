@@ -34,6 +34,7 @@ func _run() -> void:
 	room.get_node("Папа").call("interact")
 	ck(bool(dm.get("is_open")) and bool(gs.call("get_flag", "living_king_requested")), "father opens quest")
 	await close_dialogue(dm)
+	await close_dialogue(dm)
 	ck(choice.visible, "father choice visible")
 	choice.call("_on_option_pressed", "return_king")
 	await close_dialogue(dm)

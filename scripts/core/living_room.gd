@@ -30,7 +30,7 @@ func _parents_door() -> void:
 		return
 	busy = true
 	if GameState.get_flag("kitchen_dinner_finished"):
-		await _say("Михаил", "Дверь приоткрыта. Но сперва я хочу узнать, кого папа видел во дворе.")
+		await _say("Михаил", "Ключ у меня. Сначала разберусь со стуком за окном в моей комнате." if GameState.get_flag("room_key") else "Заперто. Ключ звякнул в мамином кармане за ужином.")
 	else:
 		await _say("Михаил", "Заперто. Мама просила не заходить к ним без стука.")
 	busy = false
@@ -38,12 +38,17 @@ func _parents_door() -> void:
 
 
 func _ready() -> void:
+	if not GameState.get_flag("kitchen_mama_intro_done") and not GameState.get_flag("kitchen_dinner_finished"):
+		GameState.set_flag("father_first")
 	var spawn := get_node_or_null(GameState.next_spawn_point) if not GameState.next_spawn_point.is_empty() else null
 	GameState.next_spawn_point = ""
 	if spawn is Marker2D:
 		player.global_position.x = spawn.global_position.x
 	svetik.visible = can_talk_to_svetik()
-	_spot(FATHER_X, "Папа", "Поговорить", _talk_father)
+	if GameState.get_flag("kitchen_dinner_finished") or GameState.get_flag("parents_exposed"):
+		$PapaArt.hide()
+	else:
+		_spot(FATHER_X, "Папа", "Поговорить", _talk_father)
 	_spot(1366.0, "Шахматный столик", "Изучить партию", _board)
 	_spot(1690.0, "Книжный шкаф", "Осмотреть", _bookshelf)
 	_spot(1983.0, "Комната родителей", "Проверить дверь", _parents_door)
@@ -124,62 +129,16 @@ func _king_resolved() -> bool:
 func _offer_prank() -> void:
 	busy = true
 	GameState.set_flag("living_king_prank_offered")
-	diary.add_quest(SVETIK_QUEST, "Светик предлагает сжечь шахматного короля в камине. А можно всё-таки вернуть его папе.")
+	diary.add_quest(SVETIK_QUEST, "Брось белого короля в камин, если решишь принять предложение Светика.")
 	await _say("Светик", "А давай сожжём короля! Проверим, умеет ли папа ставить мат без него?", true)
 	busy = false
 
 
 func _talk_father() -> void:
-	if busy:
-		return
-	busy = true
-	if await GameState.question_parent(false):
-		busy = false
-		return
-	if not GameState.get_flag("living_king_requested") and not _king_resolved():
-		GameState.set_flag("living_king_requested")
-		diary.add_quest(FATHER_QUEST, "Папа потерял короля. Осмотри шахматный столик справа от дивана.")
-		if InventoryManager.has_item(KING):
-			diary.update_quest(FATHER_QUEST, "Король уже у тебя. Реши, вернуть ли его папе.")
-		elif GameState.get_flag("board_seen"):
-			diary.update_quest(FATHER_QUEST, "Проверь шкаф в спальне, где Миша построил трон Тедди.")
-		await _say("Папа", "Помнишь, ты задремал, я отнёс тебя в спальню? Вернулся, а белого короля нет. Ты его не видел?")
-	var options: Array[Dictionary] = [{"id": "", "text": "Уйти"}]
-	if not _king_resolved() and not InventoryManager.has_item(KING):
-		options.push_front({"id": "hint", "text": "Где ты видел короля в последний раз?"})
-	if GameState.get_flag("bird_seen") or GameState.get_flag("yard_bird_started"):
-		options.push_front({"id": "bird", "text": "Спросить о странной птице"})
-	if not _king_resolved() and InventoryManager.has_item(KING):
-		options.push_front({"id": "return_king", "text": "Вернуть папе шахматного короля"})
-	if GameState.get_flag("living_king_burned") and not GameState.get_flag("living_father_told_king"):
-		options.push_front({"id": "tell_king", "text": "Признаться, что король сгорел"})
-	if GameState.get_flag("living_greed_encounter") and not GameState.get_flag("living_father_reassured"):
-		options.push_front({"id": "tell_greed", "text": "Рассказать о голосе в камине"})
-	var answer: String = await _pick("Поговорить с папой", options)
-	match answer:
-		"hint":
-			await _say("Папа", "На столике у дивана. Смотри, на белой клетке что-то осталось." if not GameState.get_flag("board_seen") else "Ты ведь построил Тедди целый дворец в шкафу. Проверь там.")
-		"return_king":
-			if InventoryManager.remove_item(KING):
-				GameState.set_flag("living_king_returned")
-				GameState.change_fragment_relationship(-2)
-				diary.update_quest(FATHER_QUEST, "Михаил вернул шахматного короля.")
-				diary.complete_quest(FATHER_QUEST)
-				diary.update_quest(SVETIK_QUEST, "Не вышло. Михаил вернул короля папе.")
-				diary.complete_quest(SVETIK_QUEST)
-				GameState.journal_event("Миша вернул шахматного короля папе, хотя мог его сжечь.")
-				await _say("Папа", "Молодчина. Завтра дам тебе реванш. На этот раз не буду подыгрывать.")
-		"tell_king":
-			GameState.set_flag("living_father_told_king")
-			await _say("Папа", "Эх, Миша. Это, конечно, самый верный способ убрать короля с доски. Давай в следующий раз по правилам?")
-		"tell_greed":
-			GameState.set_flag("living_father_reassured")
-			await _say("Михаил", "Пап, там в камине кто-то был. Страшный.")
-			await _say("Папа", "Иди сюда. Всё хорошо, я рядом. Главное, не бойся своего воображения.")
-		"bird":
-			await _say("Папа", "Чёрная, с длинным хвостом? Похоже на ворону. Они передразнивают звуки. Вчера одна у калитки так стучала, что я трижды ходил открывать.")
-	busy = false
+	await preload("res://scripts/core/father.gd").talk(self)
 
+func father_line(who:String,line:String) -> void:
+	await _say(who,line)
 
 func _bookshelf() -> void:
 	if busy:
@@ -207,6 +166,7 @@ func _fireplace() -> void:
 	if GameState.get_flag("living_fork_in_fire"):
 		actions.append({"id":"try_fork", "text":"Попытаться достать вилку"})
 	for item in InventoryManager.items:
+		if item.id == "evil_blaster" and GameState.get_flag("escape_plan"): continue
 		actions.append({"id":item.id, "text":"В огонь — " + str(item.name)})
 	if actions.is_empty():
 		await _say("Михаил", "Здесь можно сжечь что-нибудь ненужное. Главное, не пожалеть потом.")
@@ -227,7 +187,7 @@ func _fireplace() -> void:
 				# Older saves already consumed the book before the wager existed.
 				await _burn(BOOK)
 		elif answer == "try_fork":
-			await _say("Михаил", "Ай, горячо… Эх, походу, её уже не вернуть.")
+			await _say("Михаил", "Ай, горячо… Похоже, её уже не вернуть.")
 		elif not answer.is_empty() and InventoryManager.remove_item(answer):
 			await _burn(answer)
 	busy = false
@@ -275,7 +235,7 @@ func _burn(item: String) -> void:
 			flare.tween_property($FireSilhouette, "position:y", 334.0, 0.68).from(510.0)
 			await _say("Алчность", "Ты сжёг мою книгу. Я заберу твою тень в залог. Хочешь её назад? Принеси мне две свои тени сразу. И ни одной чужой.")
 			GameState.set_flag("greed_pledge")
-			diary.add_quest(WAGER, "Алчность требует две мои тени сразу. На шахматном столике остался след сажи.")
+			diary.add_quest(WAGER, "Осмотри след сажи на шахматном столике, чтобы узнать, как получить две тени.")
 			flare.kill()
 			retreat.kill()
 			hearth.haunted = false
@@ -356,12 +316,23 @@ func _board() -> void:
 	if busy:
 		return
 	busy = true
+	if not (_in_debt() and not GameState.get_flag("greed_clue")):
+		var pick := await ChapterChoice.choose(self,"Шахматный столик", [{"id":"play","text":"Сыграть по правилам Светика"},{"id":"look","text":"Осмотреть доску"}])
+		if pick == "play":
+			await GameState.minigame("chess")
+		if pick != "look":
+			busy = false
+			return
+	GameState.set_flag("board_seen")
 	if _in_debt() and not GameState.get_flag("greed_clue"):
 		svetik.begin_scripted_scene(Vector2(1480, 355))
 		await _say("Михаил", "На белой клетке восковая пешка. От окна у неё одна тень. Светик, подлети поближе… Ой, теперь две!")
 		svetik.end_scripted_scene()
 		GameState.set_flag("greed_clue")
 		diary.update_quest(WAGER, "Два огонька дают две тени. Позови Алчность у камина и попроси Светика помочь.")
+	elif GameState.has_item(KING):
+		diary.update_quest(FATHER_QUEST, "Отдай белого короля папе.")
+		await _say("Михаил", "Пустая клетка. Король в кармане. Какой же ход сделать?")
 	elif _king_resolved():
 		await _say("Михаил", "Король снова дома. Теперь мой ход." if GameState.get_flag("living_king_returned") else "Папа поставил на место короля напёрсток. Всё равно хочет играть.")
 	else:

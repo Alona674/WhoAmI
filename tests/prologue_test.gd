@@ -22,7 +22,14 @@ func advance(options: Array) -> void:
 		await process_frame
 		var dm := current_scene.get_node("DialogueManager")
 		var last := current_scene.get_node("UILayer").get_child(-1)
-		if last.has_method("_on_option_pressed") and last.visible and not options.is_empty():
+		var panel = current_scene.get_child(-1)
+		if panel.get_script() == preload("res://scripts/UI/forest_memory.gd"):
+			if panel.age > 0.25:
+				var next := InputEventKey.new()
+				next.pressed = true
+				next.physical_keycode = KEY_E
+				panel._input(next)
+		elif last.has_method("_on_option_pressed") and last.visible and not options.is_empty():
 			last.call("_on_option_pressed", options.pop_front())
 		elif dm.get("is_open"):
 			dm.call("hide_dialogue")
@@ -53,7 +60,7 @@ func dinner(spice: String) -> void:
 	await advance(["continue", "kitchen_" + spice])
 	check(state.call("get_flag", "kitchen_seasoning_delivered"), "deliver " + spice)
 	var player := current_scene.get_node("Player") as CharacterBody2D
-	player.position.x = 1294
+	player.position.x = 1454
 	for i in range(5):
 		await physics_frame
 	check(player.get("current_interactable") == current_scene.get_node("DinnerTrigger"), "table reachable")
@@ -86,7 +93,26 @@ func _run() -> void:
 		else:
 			await dinner("sugar")
 			await window("hush")
-		check(not state.call("get_flag", "prologue_one_complete") and state.call("get_flag", "parents_unlocked"), "bedroom unlocked before ending")
+		check(not state.get_flag("parents_unlocked"),"bedroom still locked")
+		await enter("kitchen")
+		var w := root.get_node("SvetikWorld")
+		w.local_reply("Приглуши свет")
+		check(not state.get_flag("heist_dark"),"explain the plan")
+		w.local_reply("Хочу стащить ключ")
+		check(state.get_flag("heist_dark"),"persuade Svetik")
+		current_scene.mama_interacted()
+		current_scene.get_node("UILayer").get_child(-1)._on_option_pressed("take")
+		await process_frame
+		var pocket = current_scene.get_child(-1)
+		for loot in [1,0]:
+			var index = pocket.slots.find(loot)
+			pocket.cursor = pocket.POINTS[index]
+			pocket.held = pocket._nearest()
+			for i in 35:
+				pocket._drag(pocket.cursor-Vector2(0,10))
+				if pocket.held < 0 or pocket.closed: break
+		await advance([])
+		check(state.get_flag("pocket_note") and state.get_flag("parents_unlocked"), "key and secret note")
 		await enter("living_room")
 		current_scene.call("_parents_door")
 		await scene_changed
@@ -104,19 +130,45 @@ func _run() -> void:
 		await process_frame
 		check(current_scene.name == "Parents" and state.call("get_flag","rocket") == early, "restored choice")
 		for room in (["kitchen","living_room"] if early else ["living_room","kitchen"]):
-			await enter(room)
-			current_scene.call("mama_interacted" if room == "kitchen" else "_talk_father")
+			await enter("kitchen")
+			current_scene.call("mama_interacted" if room == "kitchen" else "_father")
 			await advance(["help" if early else "probe"])
 			check(state.call("get_flag","helped_asked_mom" if room == "kitchen" else "helped_asked_dad") == early, "parent response")
 		await enter("parents")
 		current_scene.call("_mirror")
-		await advance([])
+		await advance(["wait"])
+		check(not state.get_flag("parents_exposed") and current_scene.player.can_move, "can postpone escape and keep exploring")
+		current_scene.call("_mirror")
+		await advance(["listen"])
 		check(state.call("get_flag","parents_exposed"), "both parents exposed")
-		await enter("yard")
+		await enter("corridor")
+		await advance(["rival" if early else "seam"])
+		check(state.get_flag("escaped_grip") and current_scene.player.can_move, "break free")
+		current_scene.get_node("Door").interact()
+		await advance([])
+		check(not state.get_flag("latch_open") and current_scene.name=="corridor","no escape without blaster")
+		state.add_item("evil_blaster")
+		state.set_flag("live_blaster")
+		current_scene.get_node("Door").interact()
+		await advance_door()
+		check(state.get_flag("latch_open") and current_scene.name=="Yard", "blast mandatory lock")
+		current_scene.dialogue.typing_speed = 0.001
 		current_scene.call("_gate")
 		current_scene.get_node("UILayer").get_child(-1).call("_on_option_pressed","escape")
+		for frame in 100:
+			await process_frame
+			if current_scene.dialogue.is_open: break
 		current_scene.get_node("DialogueManager").call("hide_dialogue")
-		await create_timer(2.0).timeout
-		check(state.call("get_flag","prologue_one_complete"), "escaped through gate")
+		await create_timer(4.0).timeout
+		check(state.get_flag("gate_cut") and state.call("get_flag","prologue_one_complete"), "escaped through gate")
 		check(not str(state.get("diary_active_quests")).contains("По ту сторону"), "mystery resolved")
 	quit(1 if failed else 0)
+
+func advance_door() -> void:
+	for i in 250:
+		await process_frame
+		if current_scene == null: continue
+		if current_scene.name == "Yard": return
+		var dm = current_scene.get_node("DialogueManager")
+		if dm.is_open: dm.hide_dialogue()
+	check(false, "exit timeout")

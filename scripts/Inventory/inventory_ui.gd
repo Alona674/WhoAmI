@@ -138,18 +138,34 @@ func _on_item_card_pressed(index: int) -> void:
 	if index >= 0 and index < current_items.size():
 		description_label.text = current_items[index]["description"]
 		drop_button.disabled = false
-		var usable: bool = current_items[index].id in ["jump_rope", "soap", "toy_robot"]
+		var usable: bool = current_items[index].id in ["jump_rope", "dirty_sock", "toy_robot","evil_blaster","pencil","teddy"]
+		if current_items[index].id == "evil_blaster":
+			description_label.text = "Светик зарядил бластер. Выстрелами можно сбить оба замка." if GameState.get_flag("live_blaster") else ("Направь луч в три мишени." if GameState.get_flag("escape_plan") else "Игрушка из шкафа. Интересно, можно ли её зарядить?")
 		inspect_button.visible = usable or current_items[index].id in ["secret_box", "photo_album"]
 		inspect_button.text = "Использовать" if usable else "Осмотреть"
-		if usable:
-			description_label.text += " " + str(SvetikWorld.GAMES[current_items[index].id][1]) + " можно сыграть."
+		if usable and current_items[index].id != "evil_blaster":
+			description_label.text += " Играть можно в любой комнате."
 
 
 func _inspect_selected() -> void:
 	if selected_index < 0:
 		return
 	var game: String = InventoryManager.items[selected_index].id
-	if game in ["jump_rope", "soap", "toy_robot"]:
+	if game in ["teddy","pencil"]:
+		toggle_inventory()
+		await GameState.minigame(game)
+		return
+	if game == "evil_blaster":
+		if not GameState.get_flag("escape_plan"):
+			description_label.text = "Щёлк! Пока стрелять нечем."
+			return
+		if not GameState.svetik_has_appeared:
+			description_label.text = "Внутри пусто. А если поймать туда огонёк из шкафа?"
+			return
+		toggle_inventory()
+		get_tree().current_scene.add_child(load("res://scripts/UI/ricochet.gd").new())
+		return
+	if game in ["jump_rope", "dirty_sock", "toy_robot"]:
 		toggle_inventory()
 		SvetikWorld.play(game)
 		return
@@ -176,6 +192,9 @@ func _on_item_card_gui_input(event: InputEvent, index: int) -> void:
 
 
 func _on_drop_button_pressed() -> void:
+	if selected_index>=0 and InventoryManager.items[selected_index].id=="evil_blaster" and GameState.get_flag("escape_plan"):
+		description_label.text = "Без него не выбраться. Оставлю при себе."
+		return
 	if selected_index < 0:
 		return
 

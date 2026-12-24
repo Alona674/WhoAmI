@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://scripts/core/family_motion.gd" id="motion"]
 [ext_resource type="Script" path="res://scripts/interaction/dinner_table.gd" id="table"]
 [ext_resource type="Script" uid="uid://c8rrokge5yrwg" path="res://scripts/core/kitchen.gd" id="1_kitchen"]
-[ext_resource type="Texture2D" path="res://art/paper/kitchen_fix.png" id="2_bg"]
+[ext_resource type="Texture2D" path="res://art/paper/cook_final.png" id="2_bg"]
 [ext_resource type="PackedScene" uid="uid://bu8vxbbtt4e44" path="res://scenes/characters/player.tscn" id="3_player"]
 [ext_resource type="Texture2D" path="res://art/characters/mikhail_walk/mikhail_walk_07.png" id="4_wjo8k"]
 [ext_resource type="Texture2D" path="res://art/characters/mikhail_walk/mikhail_walk_08.png" id="5_prl6a"]
@@ -31,7 +31,6 @@
 [ext_resource type="Texture2D" path="res://art/paper/kitchen_sugar.tres" id="21_4a0ue"]
 [ext_resource type="PackedScene" path="res://scenes/characters/svetik.tscn" id="svetik_companion"]
 
-[ext_resource type="Script" path="res://scripts/interaction/dish_cabinet.gd" id="dish_cabinet"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_t325g"]
 animations = [{
@@ -142,18 +141,6 @@ shape = SubResource("RectangleShape2D_hm2ep")
 layer = 2
 script = ExtResource("14_33dcn")
 
-[node name="EndButton" parent="DialogueManager/DialogueBox" parent_id_path=PackedInt32Array(1471203884, 1197078297) index="3"]
-layout_mode = 0
-
-[node name="WriteButton" parent="DialogueManager/DialogueBox" parent_id_path=PackedInt32Array(1471203884, 1197078297) index="4"]
-layout_mode = 0
-
-[node name="MessageInput" parent="DialogueManager/DialogueBox" parent_id_path=PackedInt32Array(1471203884, 1197078297) index="5"]
-layout_mode = 0
-
-[node name="SendButton" parent="DialogueManager/DialogueBox" parent_id_path=PackedInt32Array(1471203884, 1197078297) index="6"]
-layout_mode = 0
-
 [node name="UILayer" type="CanvasLayer" parent="." unique_id=1811753013]
 
 [node name="PauseMenu" parent="UILayer" unique_id=1076747997 instance=ExtResource("14_pause")]
@@ -205,7 +192,7 @@ color = Color(0, 0, 0, 0.39215687)
 [node name="Svetik" parent="." unique_id=1956267928 instance=ExtResource("svetik_companion")]
 
 [node name="Chest" type="Area2D" parent="." unique_id=805968481]
-position = Vector2(1344, 358)
+position = Vector2(1276, 358)
 script = ExtResource("19_nsrbe")
 item_id = "chest"
 interaction_name = "Хлебница"
@@ -333,21 +320,8 @@ interaction_name = "Семейный ужин"
 interaction_action = "Сесть за стол"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="DinnerTrigger" unique_id=1677729196]
-position = Vector2(1294, 503)
+position = Vector2(1454, 503)
 shape = SubResource("RectangleShape2D_nsrbe")
 debug_color = Color(0.8549829, 0.00078722654, 0.8893967, 0.41960785)
 
-[node name="DishCabinet" type="Area2D" parent="."]
-position = Vector2(623, 494)
-script = ExtResource("dish_cabinet")
-interaction_name = "Шкаф с посудой"
-interaction_action = "Открыть"
-cabinet_title = "Шкаф с посудой"
-door_rect = Rect2(568, 393, 135, 144)
-paired = false
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="DishCabinet"]
-shape = SubResource("chapter_reach")
-
 [editable path="Player"]
-[editable path="DialogueManager"]

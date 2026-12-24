@@ -29,6 +29,9 @@ func _ready() -> void:
 	_http.request_completed.connect(_on_request_completed)
 
 
+func cancel_chat() -> void:
+	_http.cancel_request()
+
 func send_chat(message: String) -> void:
 	var scene_root := get_tree().current_scene
 	var payload := {
@@ -71,14 +74,6 @@ func _on_request_completed(result: int, response_code: int, _headers: PackedStri
 				should_spawn = true
 				spawn_id = act.get("id", "ai_item")
 				spawn_name = act.get("name", "Загадочный артефакт")
-			# Тут же обрабатываем яркость от автора, если она пришла
-			elif type == "set_brightness":
-				var val = act.get("value", 1.0)
-				var room = get_tree().current_scene
-				if room:
-					var tween = create_tween()
-					tween.tween_property(room, "modulate", Color(val, val, val, 1.0), 1.5)
-
 		var final_clean_text: String = text_reply
 		
 		# 1. Если ИИ выдал технический блок в любом формате, отрезаем всё, что после реплики

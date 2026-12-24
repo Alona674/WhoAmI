@@ -11,14 +11,24 @@ class RoomSpot extends InteractableBase:
 var busy := false
 var reflection := Sprite2D.new()
 var reflecting := false
-var clockwork := AudioStreamPlayer.new()
+@onready var clockwork := AudioStreamPlayer.new()
 var light := PointLight2D.new()
 
 func _ready() -> void:
 	GameState.next_spawn_point = ""
 	$Svetik.visible = can_talk_to_svetik()
-	_spot(577, "Музыкальная шкатулка", "Завести", _music)
-	_spot(1120, "Две подушки", "Осмотреть", _bed)
+	_spot(524, "Музыкальная шкатулка", "Завести", _music)
+	var chest := Sprite2D.new()
+	chest.texture = preload("res://art/paper/trunk.tres")
+	chest.position = Vector2(986,568)
+	chest.scale = Vector2(0.35,0.22)
+	chest.modulate = Color("bca59b")
+	chest.z_index = -2
+	preload("res://scripts/core/paper_stage.gd").apply_cutout(chest)
+	add_child(chest)
+	_spot(986,"Сундук под кроватью","Проверить пружины",_chest)
+	_spot(651,"Запертая тумбочка","Осмотреть замок",_drawer)
+	_spot(1210, "Две подушки", "Осмотреть", _bed)
 	_spot(1623, "Овальное зеркало", "Заглянуть", _mirror)
 	SvetikWorld.restore_room(self)
 	var frame := Polygon2D.new()
@@ -27,7 +37,14 @@ func _ready() -> void:
 	for i in 64:
 		oval.append(Vector2.from_angle(TAU*i/64) * Vector2(61,148))
 	frame.polygon = oval
-	frame.clip_children = CanvasItem.CLIP_CHILDREN_ONLY
+	frame.color = Color("373343")
+	frame.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
+	for x in [-42, -31, 26]:
+		var sheen := Line2D.new()
+		sheen.points = PackedVector2Array([Vector2(x+52,-150), Vector2(x-52,150)])
+		sheen.width = 3 if x == -31 else 12
+		sheen.default_color = Color("dcc5ac18")
+		frame.add_child(sheen)
 	frame.z_index = -1
 	add_child(frame)
 	frame.add_child(reflection)
@@ -57,21 +74,9 @@ func _process(_delta: float) -> void:
 		reflection.flip_h = player.walk_sprite.flip_h
 
 func _tune() -> void:
-	var stream := AudioStreamWAV.new()
-	stream.format = AudioStreamWAV.FORMAT_16_BITS
-	stream.mix_rate = 22050
-	var samples := PackedByteArray()
-	var notes := [659.26, 587.33, 493.88, 392.0, 440.0, 493.88, 0.0]
-	samples.resize(notes.size()*17640)
-	for i in notes.size():
-		var freq: float = notes[i]
-		for j in 8820:
-			var t := j/22050.0
-			var a := TAU*freq*t
-			var amp := minf(1, t*180) * exp(-10*t) * minf(1,(0.4-t)*100)
-			samples.encode_s16((i*8820+j)*2, int(5200*amp*(sin(a)+0.28*sin(a*2.01))))
-	clockwork.stream = stream
-	clockwork.play()
+	clockwork.stream = preload("res://audio/foley/box.wav")
+	clockwork.volume_db = -9
+	if DisplayServer.get_name()!="headless": clockwork.play()
 	var glow := create_tween().set_loops(6)
 	glow.tween_property(light, "energy", 0.64, 0.06)
 	glow.tween_property(light, "energy", 0.0, 0.34)
@@ -79,7 +84,13 @@ func _tune() -> void:
 func _bed() -> void:
 	if busy: return
 	busy = true
-	await _say("Михаил · про себя", "Мамина подушка пахнет папиным табаком. Папина — маминым мылом. Они поменялись местами?")
+	await _say("Михаил · про себя", "Под каждой подушкой по листку. Мама записала «Держал за руку семь минут». А папа — «Улыбнулся ей четыре раза. Мне два».")
+	if GameState.has_item("pencil"):
+		await _say("Михаил", "Закрашу оборот боком грифеля… «Сегодня очередь папы. Мама заперла дверь». Они делят мои дни!")
+		GameState.set_flag("ledger_copy")
+	if not GameState.get_flag("ledger"):
+		GameState.set_flag("ledger")
+		GameState.journal_event("Миша нашёл под подушками счёт его улыбок. Взрослые решили, что у кого больше, тот и победил.")
 	busy = false
 
 func _music() -> void:
@@ -88,7 +99,9 @@ func _music() -> void:
 	_tune()
 	if not GameState.get_flag("music_clue"):
 		await _say("Михаил", "Здесь отломан зубчик. Поэтому в конце тишина. А мама в эту паузу всегда поёт «котлета».")
-		await _say("Светик", "А если в тишину спеть что-нибудь своё? Такое, чего они точно не знают.")
+		await _say("Светик", "Видел? У шкатулки зубчик сломан, а в зеркале он цел. И отражение всё ещё поёт.")
+		await _say("Михаил", "Как мальчик за окном… Я слышал его сквозь стекло. А если они так же слышат меня?")
+		await _say("Светик", "Проверим! Выдумай другую концовку и шепни её зеркалу. Ни слова маме с папой.")
 		GameState.set_flag("music_clue")
 		GameState.objective(GameState.LAST, "Подойди к зеркалу справа от кровати. Шепни отражению новую концовку песни.")
 		GameState.tip("Зеркало    Справа от кровати")
@@ -112,39 +125,49 @@ func _mirror() -> void:
 			GameState.set_flag("song_test")
 			GameState.testimony_goal()
 			await _say("Михаил · шёпотом", "В окошке ждёт ракета…" if word == "rocket" else "В окошке ждёт табуретка…")
-			await _say("Михаил", "Теперь спрошу их по одному. И ни слова про зеркало.")
+			await _say("Михаил", "Попрошу каждого шепнуть ответ на ухо. Тогда второй не услышит.")
 	elif GameState.get_flag("asked_mom") and GameState.get_flag("asked_dad"):
-		await _reveal()
+		var decision := await ChapterChoice.choose(self, "За стеклом что-то движется. После этого начнётся побег.", [
+			{"id":"wait", "text":"Сначала закончу свои дела"},
+			{"id":"listen", "text":"Всмотреться в отражение"}])
+		if decision == "listen":
+			await _reveal()
 	else:
-		await _say("Михаил", "Надо услышать обоих. Мама на кухне, папа в гостиной.")
+		await _say("Михаил", "Надо услышать обоих. Оба за кухонным столом.")
 	busy = false
 
 func _reveal() -> void:
 	player.can_move = false
 	reflecting = true
-	if clockwork.playing:
-		await clockwork.finished
-	reflection.texture = preload("res://art/paper/wave.tres")
-	var flash := create_tween().set_loops(2)
-	flash.tween_property(reflection,"modulate", Color("ffe6ae"),0.3)
-	flash.tween_property(reflection,"modulate", Color("a6c5d6b3"),0.45)
-	await _say("Михаил · про себя", "Я не поднимал руку. Тихо… Там, за стеклом, кто-то разговаривает.")
-	var word := "ракета" if GameState.get_flag("rocket") else "табуретка"
-	await _say("Мамин голос из зеркала", "«В окошке ждёт " + word + "». Так правильно? Можно я теперь останусь его мамой?")
-	await _say("Папин голос из зеркала", "Ты забыла, что было вчера. Его мама бы помнила. Мы можем только повторять за ним.")
-	await _say("Михаил", "Вы заняли их места?.. А мои мама и папа где?")
-	await _say("Мамин голос из зеркала", "Мы не твои родители, Мишенька. Я не знаю, где они.")
-	if GameState.get_flag("helped_asked_mom"):
-		await _say("Мамин голос из зеркала", "Я бы сейчас обняла тебя. Ты разжал мне пальцы, а я даже не могу…")
-	await _say("Папин голос из зеркала", "Запри его. Нет… Это не я сказал.")
-	await _say("Папин голос из зеркала", "Миш, помнишь, ты закрыл книгу? Сделай то же с дверью. С той стороны. Беги!" if GameState.get_flag("helped_asked_dad") else "Миша, пока я ещё могу тебя отпустить, беги!")
-	reflection.texture = preload("res://art/paper/front.tres")
-	await _say("Светик", "Через гостиную в коридор. Дальше во двор, к калитке. Я с тобой.")
+	if not clockwork.playing: _tune()
+	await _say("Михаил · про себя", "За стеклом сосны. Я знаю эту тропу…")
+	player.can_move = false
+	var scene := preload("res://scripts/UI/forest_memory.gd").new()
+	add_child(scene)
+	await scene.finished
+	await _say("Михаил","Мы с папой вырезали того медвежонка до похода. Я спрятал его у корней сосны. Как он оказался дома?")
+	await _say("Светик","Может, папа вернулся за ним?")
+	await _say("Михаил","Я тоже так думал. А теперь они оба помнят слово, которое я придумал сегодня. И оба сушили сапоги, которых не было.")
+	if GameState.get_flag("order_read"):
+		await _say("Михаил","В тумбочке было написано «принять дежурство». С того утра папа больше ни разу не позвал меня в лес.")
+	if GameState.get_flag("pocket_note"):
+		await _say("Михаил","А та бумажка у мамы… Зачем ей подсказка, как меня зовут?")
+	await _say("Михаил","Они похожи на маму и папу. Но это не они. Я хочу уйти, пока меня не заперли.")
+	await _say("Светик","Тогда нам нужно что-то для защиты. В твоём шкафу был бластер. Дай мне три точных попадания, и я заряжу его. Стреляй только по замкам!")
+	if not GameState.has_item("evil_blaster") and ChapterItems.taken("evil_blaster"):
+		await _say("Светик","А где игрушка? Ладно, соберу из света такую же. Загляни в свой шкаф.")
+	GameState.plan_escape()
 	reflecting = false
 	GameState.set_flag("parents_exposed")
+	GameState.flags.erase("bruise")
+	SvetikWorld.end_trick()
+	# The adults have left their rooms. Keep only objectives the player can still reach.
+	GameState.diary_active_quests = GameState.diary_active_quests.filter(func(q):
+		return q.title not in ["Пропавший король","Шах и пепел","Уговор со Светиком","Три шалости Светика"])
+	GameState.flags.erase("svetik_task")
 	GameState.finish_diary_quest(GameState.LAST)
-	GameState.objective("Пока дверь открыта", "Выйди через гостиную в коридор, потом во двор. Подними засов калитки.")
-	GameState.journal_event("Миша услышал, что это не его родители. Мы не знаем, где настоящие. Я пойду с ним.")
+	GameState.objective("Пока дверь открыта", "Выйди в коридор. Для побега нужен заряженный бластер из твоей спальни.")
+	GameState.journal_event("Миша вспомнил утро после встречи с медведем. Он уверен, что это не его родители. Мы не знаем, где настоящие. Я пойду с ним.")
 
 func can_talk_to_svetik() -> bool:
 	return GameState.svetik_has_appeared or GameState.bedroom_intro_completed
@@ -182,3 +205,30 @@ func _unhandled_input(event: InputEvent) -> void:
 func _say(speaker: String, words: String, chat := false) -> void:
 	dialogue.show_dialogue(speaker, words, chat)
 	await dialogue.dialogue_closed
+
+func _chest() -> void:
+	if busy: return
+	busy = true
+	if GameState.get_flag("drawer_key"):
+		await _say("Михаил","Внутри только вмятина от ключа.")
+	elif await GameState.minigame("chest")=="win":
+		GameState.set_flag("drawer_key")
+		await _say("Михаил","Крошечный ключ с цветком. На тумбочке такой же.")
+		GameState.objective("Чужая смена","Открой тумбочку под шкатулкой ключом из сундука.")
+	busy = false
+
+func _drawer() -> void:
+	if busy: return
+	busy = true
+	if not GameState.get_flag("drawer_key"):
+		await _say("Михаил","Заперто. На замке цветок. Такой же выжжен на сундуке под кроватью.")
+		GameState.objective("Чужая смена","Загляни под левый край кровати. Настрой пружины сундука и забери ключ.")
+	else:
+		await _say("Распоряжение · дом у ручья","С рассвета принять дежурство в доме. Мальчику сообщить, что отец вернулся ночью. О происшествии в лесу первым не заговаривать.")
+		await _say("Приписка другим почерком","Прежнюю связку ключей сдать. Домашние имена и привычки уточнять только после того, как ребёнок уснёт.")
+		if not GameState.get_flag("order_read"):
+			GameState.add_diary_quest("Чужая смена","Изучи распоряжение в тумбочке.")
+			GameState.set_flag("order_read")
+			GameState.finish_diary_quest("Чужая смена")
+			GameState.journal_event("За двумя замками прятали распоряжение. Зачем папе учить домашние имена?")
+	busy = false

@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://bp70bp8c6owfi"]
 
 [ext_resource type="Script" uid="uid://0jthas5v584n" path="res://scripts/core/bathroom.gd" id="1_room"]
-[ext_resource type="Texture2D" path="res://art/paper/bath_fix.png" id="2_bg"]
+[ext_resource type="Texture2D" path="res://art/paper/bath_final.png" id="2_bg"]
 [ext_resource type="PackedScene" uid="uid://bu8vxbbtt4e44" path="res://scenes/characters/player.tscn" id="3_player"]
 [ext_resource type="PackedScene" uid="uid://b1d7m4myvd8ma" path="res://scenes/ui/DialogueManager.tscn" id="4_dialogue"]
 [ext_resource type="Script" uid="uid://ceu0h1yy7x0j0" path="res://scripts/dialogue/dialogue_manager.gd" id="5_dialogue"]
@@ -23,7 +23,6 @@
 [ext_resource type="Texture2D" path="res://art/rooms/bathroom/paper.png" id="26_mg5fj"]
 [ext_resource type="Texture2D" path="res://art/rooms/bathroom/towel.png" id="27_xv5l2"]
 [ext_resource type="Texture2D" path="res://art/rooms/bathroom/wisp.png" id="28_mej02"]
-[ext_resource type="Script" uid="uid://dmooqdafx4ejb" path="res://scripts/interaction/cabinet.gd" id="cabinet"]
 [ext_resource type="Script" uid="uid://byku8vb135aw5" path="res://scripts/UI/container_panel.gd" id="container"]
 [ext_resource type="PackedScene" uid="uid://bpngtabee34q0" path="res://scenes/ui/interaction_prompt.tscn" id="interaction_prompt"]
 [ext_resource type="Shader" uid="uid://b75gx3h2ff0cv" path="res://scripts/effects/room_floor.gdshader" id="room_floor"]
@@ -181,21 +180,6 @@ position = Vector2(0, -120)
 
 [node name="Svetik" parent="." unique_id=1068596790 instance=ExtResource("svetik")]
 position = Vector2(1515, 330)
-
-[node name="BathCabinet" type="Area2D" parent="." unique_id=609650322]
-position = Vector2(818, 525)
-script = ExtResource("cabinet")
-door_rect = Rect2(711, 190, 218, 312)
-cabinet_title = "Бельевой шкаф"
-item_ids = Array[String](["soap", "toothbrush"])
-interaction_name = "Бельевой шкаф"
-interaction_action = "Открыть"
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="BathCabinet" unique_id=123807402]
-shape = SubResource("item_shape")
-
-[node name="InteractionPromptAnchor" type="Marker2D" parent="BathCabinet" unique_id=132343542]
-position = Vector2(0, -155)
 
 [node name="brush" type="Sprite2D" parent="." unique_id=1423148086]
 visible = false

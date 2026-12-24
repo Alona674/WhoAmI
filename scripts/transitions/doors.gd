@@ -61,6 +61,15 @@ func interact_with_door() -> void:
 	# Если указана сцена, переходим в неё.
 	if target_scene != "":
 		interaction_in_progress = true
+		if name == "Door" and get_parent().name == "corridor" and GameState.get_flag("parents_exposed") and not GameState.get_flag("latch_open"):
+			if not GameState.ready_to_run():
+				interaction_in_progress = false
+				GameState.plan_escape()
+				get_parent().get_node("DialogueManager").show_dialogue("Михаил","Замок заклинило. Нужен заряженный бластер. Игрушка в шкафу или у меня в рюкзаке.")
+				return
+			await GameState.shot(get_parent(),Vector2(181,330))
+			GameState.set_flag("latch_cut")
+			await get_parent().release_latch(true)
 		var previous_spawn_point: String = GameState.next_spawn_point
 		GameState.next_spawn_point = target_spawn_point
 		var error := get_tree().change_scene_to_file(target_scene)

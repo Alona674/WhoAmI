@@ -9,11 +9,12 @@ static func owned(labels: Dictionary) -> Array[Dictionary]:
 			options.append({"id": id, "text": labels[id]})
 	return options
 
-static func choose(source: Node, title: String, options: Array[Dictionary]) -> String:
+static func choose(source: Node, title: String, options: Array[Dictionary], cancelable := true) -> String:
 	var window = preload("res://scenes/ui/ChoiceWindow.tscn").instantiate()
 	window.process_mode = Node.PROCESS_MODE_ALWAYS
 	source.get_tree().current_scene.get_node("UILayer").add_child(window)
-	options.append({"id": "", "text": "Отмена"})
+	if cancelable:
+		options.append({"id": "", "text": "Отмена"})
 	var tree := source.get_tree()
 	var paused := tree.paused
 	tree.paused = true

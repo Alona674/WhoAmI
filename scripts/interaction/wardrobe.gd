@@ -15,23 +15,16 @@ var wardrobe_items: Array[Dictionary] = [
 	{
 		"id": "super_weapon",
 		"name": "Супероружие",
-		"description": "Сокровище из шкафа.",
+		"description": "Папина вилка. Годится, чтобы подцепить ручку коробки под кроватью.",
 		"texture": preload("res://art/paper/super_weapon.tres"),
 		"icon_path": "res://art/paper/super_weapon.tres"
 	},
 	{
 		"id": "evil_blaster",
 		"name": "Супер-пупер бластер",
-		"description": "Сокровище из шкафа.",
+		"description": "Сквозь ствол виден свет. Покажу Светику, когда он появится.",
 		"texture": preload("res://art/paper/evil_blaster.tres"),
 		"icon_path": "res://art/paper/evil_blaster.tres"
-	},
-	{
-		"id": "lighter",
-		"name": "Зажигалка",
-		"description": "Зажигалка из шкафа.",
-		"texture": preload("res://art/paper/lighter.tres"),
-		"icon_path": "res://art/paper/lighter.tres"
 	}
 ]
 

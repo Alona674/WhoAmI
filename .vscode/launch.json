@@ -1,0 +1,14 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Светик",
+            "type": "debugpy",
+            "request": "launch",
+            "cwd": "${workspaceFolder}/svetik-server",
+            "python": "${workspaceFolder}/svetik-server/.venv/Scripts/python.exe",
+            "program": "${workspaceFolder}/svetik-server/server.py",
+            "console": "internalConsole"
+        }
+    ]
+}

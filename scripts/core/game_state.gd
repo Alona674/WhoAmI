@@ -84,6 +84,7 @@ func add_diary_quest(title: String, description: String) -> void:
 		if quest.get("title", "") == title:
 			return
 	diary_active_quests.append({"title": title, "description": description})
+	announce(title)
 
 
 func finish_diary_quest(title: String) -> void:
@@ -91,6 +92,7 @@ func finish_diary_quest(title: String) -> void:
 		if diary_active_quests[index].get("title", "") == title:
 			diary_completed_quests.append(diary_active_quests[index])
 			diary_active_quests.remove_at(index)
+			checkpoint(title)
 			return
 
 
@@ -105,9 +107,10 @@ func can_save() -> bool:
 	return room != null and player != null and player.can_move and not room.get("busy")
 
 
-func save_game() -> bool:
+func save_game(path := SAVE_PATH) -> bool:
 	if not can_save():
 		return false
+	if not flags.has("run_id"): flags.run_id = str(Time.get_unix_time_from_system())
 	var player = get_tree().get_first_node_in_group("player")
 	var current_scene := get_tree().current_scene
 	var save_data: Dictionary = {
@@ -133,7 +136,7 @@ func save_game() -> bool:
 	}
 
 	# Keep the previous slot intact until the whole file is written.
-	var temporary := SAVE_PATH + ".tmp"
+	var temporary := path + ".tmp"
 	var file := FileAccess.open(temporary, FileAccess.WRITE)
 	if file == null:
 		return false
@@ -141,17 +144,17 @@ func save_game() -> bool:
 	file.flush()
 	var error := file.get_error()
 	file.close()
-	if written and error == OK and DirAccess.rename_absolute(temporary, SAVE_PATH) == OK:
+	if written and error == OK and DirAccess.rename_absolute(temporary, path) == OK:
 		return true
 	DirAccess.remove_absolute(temporary)
 	return false
 
 
-func load_game() -> bool:
-	if not has_save():
+func load_game(path := SAVE_PATH) -> bool:
+	if not FileAccess.file_exists(path):
 		return false
 	var json := JSON.new()
-	if json.parse(FileAccess.get_file_as_string(SAVE_PATH)) != OK or not json.data is Dictionary:
+	if json.parse(FileAccess.get_file_as_string(path)) != OK or not json.data is Dictionary:
 		return false
 	var data: Dictionary = json.data
 	if not _valid_save(data):
@@ -193,12 +196,28 @@ func _valid_save(data: Dictionary) -> bool:
 
 
 func _valid_chapter_flags(saved_flags: Dictionary) -> bool:
+	if not _integer_in_range(saved_flags.get("hp",3),1,3): return false
+	if not saved_flags.get("stances",[]) is Array or not saved_flags.get("stances",[]).all(func(x): return x is String): return false
+	for key in saved_flags:
+		if str(key).begins_with("skill_") and not _integer_in_range(saved_flags[key],0,4): return false
+	if not saved_flags.get("chat",[]) is Array or not saved_flags.get("chat",[]).all(func(x): return x is String): return false
 	if not _integer_in_range(saved_flags.get("corridor_middle_pulls", 0), 0, 5):
 		return false
+	if not _integer_in_range(saved_flags.get("light_stage",0),0,2): return false
+	if not _integer_in_range(saved_flags.get("bumps",0),0,2147483647): return false
+	if not saved_flags.get("asked_stop",false) is bool or not saved_flags.get("relent",false) is bool: return false
+	if not saved_flags.get("trick","") in ["","skates","invert","stutter","gust","shuffle"]:
+		return false
+	for field in ["seconds","bruise"]:
+		var duration = saved_flags.get(field,0)
+		if typeof(duration) not in [TYPE_FLOAT,TYPE_INT] or not is_finite(duration) or duration < 0 or duration > 32:
+			return false
+	if saved_flags.has("trick") and not saved_flags.has("seconds"): return false
 	if saved_flags.has("svetik_task"):
 		var task = saved_flags.svetik_task
-		if not task is Dictionary or not task.get("game") in ["soap","toy_robot","memory","jump_rope"]:
+		if not task is Dictionary or not task.get("game") in ["soap","dirty_sock","toy_robot","memory","jump_rope"]:
 			return false
+		if not _integer_in_range(task.get("refusals",0),0,2): return false
 		if not _integer_in_range(task.get("step"),-1,2) or not _integer_in_range(task.get("goal"),3,5) or not _integer_in_range(task.get("effect"),0,4):
 			return false
 	var drops = saved_flags.get("chapter_item_drops", {})
@@ -266,13 +285,26 @@ func reset_progress() -> void:
 
 func _apply_progress(save_data: Dictionary) -> void:
 	journal_session += 1
+	pending_checkpoint = ""
+	notices.clear()
+	featured = ""
+	losing = false
+	SvetikWorld.suggestion.clear()
 	# Восстанавливаем сюжетные данные
 	flags = save_data.get("flags", {})
+	if not flags.has("run_id"): flags.run_id = str(Time.get_unix_time_from_system())
+	notice_delay = 0
 
 	inventory.clear()
 	for item in save_data.get("inventory", []):
 		inventory.append(str(item))
 	inventory_details = save_data.get("inventory_details", {})
+	for obsolete in ["soap", "toothbrush", "plate", "ladle", "lighter"]:
+		inventory.erase(obsolete)
+		inventory_details.erase(obsolete)
+		flags.get("chapter_item_drops", {}).erase(obsolete)
+	if flags.get("svetik_task", {}).get("game") == "soap":
+		flags.svetik_task.game = "memory"
 	# Older saves could keep or drop an already opened box.
 	if get_flag("secret_box_open"):
 		consume_secret_box()
@@ -307,6 +339,18 @@ func _apply_progress(save_data: Dictionary) -> void:
 		"diary_svetik_intro_seen", false
 	)
 	_load_diary_content(save_data.get("diary", {}))
+	if not get_flag("escape_plan") and not get_flag("parents_exposed"):
+		diary_active_quests = diary_active_quests.filter(func(q): return q.title!="Поймать блик")
+		flags.erase("blaster_offer")
+	if get_flag("parents_unlocked"): set_flag("room_key")
+	if get_flag("kitchen_dinner_finished") and not get_flag("room_key"):
+		objective("Пока они спорят","На кухне попроси Светика через Tab приглушить свет ради ключа. Подойди к маме и нажми E.")
+	if get_flag("parents_exposed") or get_flag("escape_plan"):
+		plan_escape()
+		if get_flag("latch_open") and not get_flag("latch_cut") and not get_flag("prologue_one_complete"):
+			flags.erase("latch_open")
+	if flags.has("svetik_task"):
+		SvetikWorld.update_task()
 	advance_mystery()
 	inventory_updated.emit()
 
@@ -422,15 +466,20 @@ func objective(title: String, goal: String) -> void:
 	add_diary_quest(title, goal)
 	for q in diary_active_quests:
 		if q.title == title:
+			if q.description != goal: announce(title)
 			q.description = goal
 	journal_changed.emit()
 
 func advance_mystery() -> void:
 	if not get_flag("echo_seen") or not get_flag("kitchen_dinner_finished") or get_flag("parents_unlocked"):
 		return
+	if get_flag("prologue_one_complete"): set_flag("room_key")
 	set_flag("prologue_one_complete", false)
-	set_flag("parents_unlocked")
 	finish_diary_quest("По ту сторону")
+	if not get_flag("room_key") and not get_flag("song_test"):
+		objective("Пока они спорят","На кухне уговори Светика приглушить свет через Tab. Подойди к маме и вытащи ключ из кармана.")
+		return
+	set_flag("parents_unlocked")
 	objective("Последняя нота", "Зайди в спальню родителей через дальнюю дверь гостиной. Проверь музыкальную шкатулку.")
 
 const LAST := "Последняя нота"
@@ -439,11 +488,11 @@ func testimony_goal() -> void:
 	if get_flag("asked_mom") and get_flag("asked_dad"):
 		objective(LAST, "Вернись в спальню родителей. Посмотри в овальное зеркало, когда шкатулка замолчит.")
 	elif get_flag("asked_mom"):
-		objective(LAST, "Спроси папу в гостиной, как кончалась песенка. Не называй слова.")
+		objective(LAST, "Спроси папу за кухонным столом, как кончалась песенка. Не называй слова.")
 	elif get_flag("asked_dad"):
 		objective(LAST, "Спроси маму на кухне, как кончалась песенка. Не называй слова.")
 	else:
-		objective(LAST, "Расспроси маму на кухне и папу в гостиной по отдельности. Не подсказывай концовку.")
+		objective(LAST, "Расспроси маму на кухне и папу за кухонным столом по отдельности. Не подсказывай концовку.")
 
 func _line(who: String, line: String) -> void:
 	var dm = get_tree().current_scene.get_node("DialogueManager")
@@ -454,42 +503,221 @@ func question_parent(mother: bool) -> bool:
 	var voice := "Мама" if mother else "Папа"
 	var key := "asked_mom" if mother else "asked_dad"
 	if get_flag("parents_exposed"):
-		await _line(voice, "Мишенька, вернись за стол. Мы ещё не… Беги, пока я могу тебя отпустить!" if mother else "Я должен закрыть калитку. Дай мне минуту, Миш. Я нарочно буду долго искать ключ.")
 		return true
 	if get_flag("asked_mom") and get_flag("asked_dad") and not get_flag("return_hint_" + key):
 		set_flag("return_hint_" + key)
-		await _line(voice, "Слышишь? Это из нашей комнаты. Закрой за собой дверь, пожалуйста.")
+		await _line(voice, "Останься. Слышишь шкатулку? Если я замолчу, она заговорит моим голосом." if mother else "Не открывай дверь в нашу комнату. Он там всё за мной повторяет.")
 		return true
 	if not get_flag("song_test") or get_flag(key):
 		return false
 	var last := "ракета" if get_flag("rocket") else "табуретка"
 	var other := get_flag("asked_dad" if mother else "asked_mom")
-	await _line("Михаил", "Мам, а кто у нас в окошке ждёт? Помнишь?" if mother else "Пап, как мама всегда заканчивает песню про кораблик?")
 	if mother:
-		await _line(voice, "Ну как же! Кто в окошке ждёт? Конечно, " + last + "! Ты ещё в кроватке смеялся, когда я так пела.")
-		await _line("Михаил", "Мам, у тебя пальцы совсем белые. Что ты так сжала?")
-		await _line(voice, "Ложку. Горячая… Мишенька, а где ложка? Я же до сих пор чувствую её в руке.")
+		await _line("Михаил", "Мам, шепни, чтобы папа не услышал. Кто в окошке ждёт?")
+		await _line(voice, "Конечно, " + last + "! Ты ещё на мосту попросил меня так петь, пока мы сушили твои сапоги.")
+		await _line("Михаил · про себя", "Тогда у меня не было сапог. Один я утопил, второй пустил вниз по течению, чтобы первому не было скучно.")
+		await _line(voice, "Дай руку. Я держала вот так. Вот так. Вот так…")
+		await _line("Михаил", "Мам, ты мне больно делаешь.")
 	else:
-		await _line(voice, "«В окошке ждёт " + last + "». Ты однажды даже нарисовал её на моём шахматном столике.")
-		await _line("Михаил", "Пап, ты уже в третий раз читаешь одну и ту же строчку.")
-		await _line(voice, "Знаю. Не могу перевернуть страницу. Миш, если я снова начну читать, просто отойди.")
-	var response := await ChapterChoice.choose(get_tree().current_scene, "Мама не разжимает кулаки" if mother else "Папа снова открывает ту же страницу", [
-		{"id":"help","text":"Осторожно разжать её пальцы" if mother else "Закрыть книгу и взять папу за руку"},
-		{"id":"probe","text":"Сказать, что я только что придумал это слово"}])
+		await _line("Михаил", "Пап, скажи мне на ухо, кто ждёт в окошке в конце песни?")
+		await _line(voice, "«В окошке ждёт " + last + "». Это я сочинил. Помнишь, сушил твои сапоги на мосту и пел?")
+		await _line("Михаил · про себя", "Оба сапога тогда уплыли. Почему он заглядывает в книгу?")
+		await _line(voice, "А дальше… Дальше мы с тобой идём домой. Мы с тобой. Мы с тобой.")
+		await _line("Михаил", "Пап, ты ногтем уже страницу насквозь протёр.")
+	var response := await ChapterChoice.choose(get_tree().current_scene, "Её пальцы сжимаются" if mother else "На странице проступает моё имя", [
+		{"id":"help","text":"Разжать её пальцы и обнять" if mother else "Закрыть книгу и взять его за руку"},
+		{"id":"probe","text":"Спросить, откуда он знает новое слово" if not mother else "Спросить, откуда она знает новое слово"}])
 	if response == "help":
 		set_flag("helped_" + key)
-		await _line(voice, "Спасибо, Мишенька. Уже не жжёт. Только не отпускай пока." if mother else "Спасибо. Строчки так и бегают перед глазами, а твои пальцы я чувствую.")
+		await _line(voice, "Ты сам меня обнял. Я ему расскажу. Ты сам меня выбрал." if mother else "Первый раз ты сам протянул мне руку. Ей не давай, хорошо?")
 	elif response == "probe":
-		await _line("Михаил", "Вчера этого слова в песне не было. Я придумал его минуту назад.")
-		await _line(voice, "Да, минуту назад. Ты тогда ещё в кроватке лежал…" if mother else "Минуту назад. Помню. Краска на столике до сих пор не высохла.")
-	await _line(voice, "Спи, кораблик, до рассвета. Кто в окошке ждёт…")
+		await _line("Михаил", "Я только что придумал это слово. Шепнул его зеркалу.")
+		await _line(voice, "Да, только что. На мосту. Шесть лет назад. Мишенька, почему я помню два разных дня сразу?" if mother else "Так вот откуда у меня на странице мокрые следы. Миша, больше ничего туда не говори.")
+	else:
+		await _line("Михаил · про себя", "Тихонько отойду, пока меня не держат.")
 	set_flag(key)
-	if other:
-		journal_event("Миша придумал слово «" + last + "». Оба взрослых помнят его с самого детства. Мише страшно.")
 	testimony_goal()
 	if other:
-		await _line("Михаил · про себя", "Слово одно и то же. Даже запнулись одинаково. Я ведь прошептал его только своему отражению…")
-		await _line("Светик", "В спальне снова играет шкатулка. Пойдём. Я посвечу тебе из кармана.")
+		journal_event("Оба помнят слово «" + last + "» и сушили давно утонувшие сапоги. Миша проверил их по отдельности.")
+		await _line("Михаил · про себя", "Оба знают моё слово. И оба придумали одни и те же сапоги. Как будто кто-то рассказал им половину истории.")
+		await _line("Светик", "Оба попались! Давай ещё раз заглянем в то зеркало. Оно же первое услышало твоё слово.")
 	else:
-		await _line("Михаил · про себя", "Я же только что это придумал. Совпадение? Спрошу ещё кое-кого.")
+		await _line("Михаил · про себя", "Может, мой шёпот было слышно через стену? Спрошу ещё раз, пока они не успели сговориться.")
 	return true
+
+
+const AUTO := "user://checkpoint.json"
+var pending_checkpoint := ""
+var notices: Array[String] = []
+var featured := ""
+var notice_delay := 0.0
+var losing := false
+
+func announce(title: String) -> void:
+	if not notices.has(title): notices.append(title)
+
+func checkpoint(title: String) -> void:
+	if get_flag("prologue_one_complete"): return
+	pending_checkpoint = title
+	flags.erase("heal_wait")
+
+func _process(delta: float) -> void:
+	if losing or get_tree().paused or not can_save(): return
+	var room := get_tree().current_scene
+	var dm = room.get_node_or_null("DialogueManager")
+	if not dm or dm.is_open or dm.closing: return
+	var ui := room.get_node_or_null("UILayer")
+	if not ui: return
+	for child in ui.get_children():
+		if child is Control and child.visible and child.name in ["Diary","Inventory","LootPanel","ChoiceWindow"]: return
+	if pending_checkpoint and hp() > 0:
+		flags.checkpoint = pending_checkpoint
+		if not save_game(AUTO): tip("Не удалось создать контрольную точку")
+		pending_checkpoint = ""
+	notice_delay -= delta
+	if notice_delay > 0 or notices.is_empty() or ui.has_node("SideTip"): return
+	featured = notices.pop_front()
+	for q in diary_active_quests:
+		if q.title == featured:
+			tip(featured + "\nR    Открыть задание")
+			notice_delay = 5.7
+			return
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not (event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_R): return
+	if get_tree().paused or not can_save() or diary_active_quests.is_empty(): return
+	var book = get_tree().current_scene.get_node_or_null("UILayer/Diary")
+	if not book or book.visible: return
+	get_viewport().set_input_as_handled()
+	if not get_flag("bedroom_diary_taken") and not diary_svetik_intro_seen:
+		book.preview_task(featured)
+		return
+	book.focus_quest = featured
+	book.open_diary()
+
+func hp() -> int:
+	return int(flags.get("hp",3))
+
+func skill(game: String) -> int:
+	return clampi(int(flags.get("skill_"+game,0)),0,4)
+
+func train(game: String) -> void:
+	flags.erase("heal_wait")
+	flags["skill_"+game] = mini(4,skill(game)+1)
+
+func hurt(game: String) -> void:
+	if losing: return
+	flags.hp = maxi(0,hp()-1)
+	flags["skill_"+game] = maxi(0,skill(game)-1)
+	if hp() == 0:
+		losing = true
+		if game == "jump_rope" and get_tree().paused:
+			await get_tree().create_timer(0.78,true).timeout
+		losing = false
+		defeat("Миша выбился из сил. Светик больше не смеётся.",game)
+	else:
+		tip("Миша    Здоровье %d / 3" % hp())
+
+func defeat(reason: String, game := "") -> void:
+	if losing: return
+	losing = true
+	var panel = load("res://scripts/UI/after_dark.gd").new()
+	panel.mode = "lost"
+	panel.message = reason
+	get_tree().current_scene.add_child(panel)
+	await panel.done
+	var old_skill := skill(game)
+	var fallback := SAVE_PATH
+	for path in [AUTO,fallback]:
+		if not FileAccess.file_exists(path): continue
+		var data = JSON.parse_string(FileAccess.get_file_as_string(path))
+		if data is Dictionary and data.get("flags",{}) is Dictionary and data.get("flags",{}).get("run_id") == flags.get("run_id") and load_game(path):
+			flags.hp = 3
+			if game: flags["skill_"+game] = old_skill
+			return
+	flags.hp = 3
+	losing = false
+	get_tree().paused = false
+	get_tree().reload_current_scene()
+
+func resume_game() -> bool:
+	if FileAccess.file_exists(AUTO) and (not has_save() or FileAccess.get_modified_time(AUTO) > FileAccess.get_modified_time(SAVE_PATH)):
+		if load_game(AUTO): return true
+	return load_game() or load_game(AUTO)
+
+func toys() -> void:
+	if not svetik_has_appeared or get_flag("toys_done"): return
+	var missing: Array[String] = []
+	for key in ["jump_rope","toy_robot","teddy","evil_blaster"]:
+		if has_item(key) or get_flag("collected_"+key): set_flag("found_"+key)
+		if not get_flag("found_"+key): missing.append({"jump_rope":"скакалка","toy_robot":"робот","teddy":"Тедди","evil_blaster":"бластер"}[key])
+	var title := "Во что сыграем?"
+	if missing.is_empty():
+		set_flag("toys_done")
+		finish_diary_quest(title)
+		change_fragment_relationship(2)
+		journal_event("Миша собрал все четыре игрушки. Придётся уступить ему первый ход!")
+	else:
+		objective(title,"Осталось найти в спальне — "+", ".join(missing)+". Загляни под кровать и в шкаф. Тедди ждёт на постели.")
+
+func minigame(mode: String) -> String:
+	var panel = load("res://scripts/UI/after_dark.gd").new()
+	panel.mode = mode
+	get_tree().current_scene.add_child(panel)
+	var result: String = await panel.done
+	return result
+
+func plan_escape() -> void:
+	set_flag("escape_plan")
+	if not has_item("evil_blaster"):
+		flags.erase("live_blaster")
+		var drops: Dictionary = flags.get("chapter_item_drops",{})
+		drops.erase("evil_blaster")
+		flags.erase("collected_evil_blaster")
+		flags.erase("burned_evil_blaster")
+		objective("Поймать блик","Найди бластер в шкафу своей спальни. Светик восстановил игрушку, если она пропала.")
+	elif not get_flag("live_blaster"):
+		objective("Поймать блик","Открой Q и используй бластер. Попади светом в три цели, поворачивая зеркала.")
+	else:
+		ready_to_run()
+
+func ready_to_run() -> bool:
+	return get_flag("live_blaster") and has_item("evil_blaster")
+
+func shot(room: Node, target: Vector2) -> void:
+	var actor = room.get_node("Player")
+	actor.can_move = false
+	var gun := Sprite2D.new()
+	gun.texture = preload("res://art/paper/evil_blaster.tres")
+	gun.material = ChapterItems.mat_for(gun.texture)
+	gun.position = actor.position+Vector2(0,-153)
+	gun.scale = Vector2.ONE * (95.0/gun.texture.get_width())
+	gun.z_index = 25
+	gun.rotation = gun.position.angle_to_point(target)
+	gun.flip_v = target.x < gun.position.x
+	room.add_child(gun)
+	var ray := Line2D.new()
+	ray.z_index = 24
+	ray.points = PackedVector2Array([gun.position,target])
+	ray.default_color = Color("9bfff2")
+	ray.width = 8
+	room.add_child(ray)
+	var sparks := CPUParticles2D.new()
+	sparks.position = target
+	sparks.amount = 25
+	sparks.lifetime = 0.42
+	sparks.one_shot = true
+	sparks.spread = 180
+	sparks.initial_velocity_min = 90
+	sparks.initial_velocity_max = 209
+	sparks.scale_amount_min = 3
+	sparks.scale_amount_max = 7
+	sparks.color = Color("ffc483")
+	sparks.z_index = 25
+	room.add_child(sparks)
+	var blast := room.create_tween()
+	blast.tween_property(ray,"width",0.0,0.29).from(14)
+	blast.tween_interval(0.20)
+	await blast.finished
+	for node in [ray,gun,sparks]: node.queue_free()
+	actor.can_move = true

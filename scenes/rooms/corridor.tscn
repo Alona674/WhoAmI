@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://blpaawsoj6qqk"]
 
 [ext_resource type="Shader" path="res://scripts/effects/room_floor.gdshader" id="room_floor"]
-[ext_resource type="Texture2D" path="res://art/paper/hall_fix.png" id="1_l4eda"]
+[ext_resource type="Texture2D" path="res://art/paper/hall_final.png" id="1_l4eda"]
 [ext_resource type="Script" uid="uid://c1bt346yx8dph" path="res://scripts/core/corridor.gd" id="1_u6nsy"]
 [ext_resource type="PackedScene" uid="uid://bu8vxbbtt4e44" path="res://scenes/characters/player.tscn" id="2_u6nsy"]
 [ext_resource type="PackedScene" uid="uid://hisq1d0ohn27" path="res://scenes/ui/PauseMenu.tscn" id="4_a5ngl"]

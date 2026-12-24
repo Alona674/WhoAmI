@@ -10,6 +10,8 @@ var busy: bool = false
 
 func _ready() -> void:
 	SvetikWorld.restore_room(self)
+	var robe := preload("res://scripts/interaction/keepsake.gd").new()
+	robe.mount(self,"Халат",Vector2(145,410),_robe)
 	if GameState.next_spawn_point != "":
 		var spawn_point = get_node_or_null(GameState.next_spawn_point)
 		if spawn_point != null:
@@ -91,3 +93,16 @@ func inspect_basket() -> void:
 			await say("Михаил", "Это войдёт в мои сокровища. Кто знает, когда это может пригодиться.")
 	busy = false
 	player.can_move = true
+
+func _robe() -> void:
+	if busy: return
+	busy = true
+	await say("Михаил","Мамин халат. Я раньше засовывал в этот карман обе ноги, пока она несла меня на спине.")
+	if GameState.has_item("family_drawing"):
+		await say("Михаил · про себя","Приложу рисунок… Ладошка как раз помещается на заплатке. А швы свежие. Кто-то пытался пришить карман повыше.")
+		if not GameState.get_flag("pocket"):
+			GameState.set_flag("pocket")
+			GameState.journal_event("Миша сравнил ладонь на рисунке с карманом халата. За ночь его перешили под совсем маленького мальчика.")
+	else:
+		await say("Михаил · про себя","На кармане остался контур ладошки. Такой же папа обводил на моём рисунке.")
+	busy = false

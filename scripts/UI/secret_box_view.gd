@@ -30,6 +30,15 @@ func _solve() -> void:
 		return
 	GameState.consume_secret_box()
 	ChapterItems.take("medallion")
+	GameState.checkpoint("Шкатулка Михаила")
+	if DisplayServer.get_name()!="headless":
+		var tune := AudioStreamPlayer.new()
+		tune.stream = preload("res://audio/foley/box.wav")
+		tune.volume_db = -10
+		tune.process_mode = PROCESS_MODE_ALWAYS
+		get_tree().current_scene.add_child(tune)
+		tune.finished.connect(tune.queue_free)
+		tune.play()
 	board.hide()
 	instructions.hide()
 	var opening := create_tween()
@@ -38,6 +47,7 @@ func _solve() -> void:
 	opening.tween_callback(_show_open_box)
 
 func _show_open_box() -> void:
+	instructions.hide()
 	box.texture = preload("res://art/paper/box_open.png")
 	box.position = Vector2(180, 0)
 	box.size = Vector2(400, 580)

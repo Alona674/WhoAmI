@@ -11,6 +11,7 @@ signal dialogue_closed
 @onready var message_input: LineEdit = $DialogueBox/MessageInput
 @onready var send_button: Button = $DialogueBox/SendButton
 
+var pages: Array[String] = []
 var prank_button: Button
 var player: CharacterBody2D
 var is_open: bool = false
@@ -109,6 +110,33 @@ func _start_dialogue(speaker: String, text: String, allow_chat: bool = false) ->
 
 
 func _set_dialogue_text(text: String) -> void:
+	pages.clear()
+	# Leave room for two lines above the actions, even for long server replies.
+	if chat_enabled:
+		var font := text_label.get_theme_font("font")
+		var line := ""
+		var page := ""
+		for word in text.replace("\n"," ").split(" ", false):
+			var chunk := String(word)
+			while chunk.length() > 65:
+				if not line.is_empty(): pages.append((page+" "+line).strip_edges())
+				pages.append(chunk.left(65))
+				chunk = chunk.substr(65)
+				page = ""
+				line = ""
+			if font.get_string_size(line+" "+chunk,HORIZONTAL_ALIGNMENT_LEFT,-1,31).x > 1660:
+				if page.is_empty():
+					page = line
+				else:
+					pages.append(page+"\n"+line)
+					page = ""
+				line = ""
+			line = (line+" "+chunk).strip_edges()
+		pages.append((page+"\n"+line).strip_edges())
+		text = pages.pop_front()
+	_type_page(text)
+
+func _type_page(text: String) -> void:
 	text_label.text = text
 	text_label.visible_characters = 0
 	typing = true
@@ -116,7 +144,7 @@ func _set_dialogue_text(text: String) -> void:
 	if typing_tween:
 		typing_tween.kill()
 	typing_tween = create_tween()
-	typing_tween.tween_property(text_label, "visible_characters", text.length(), text.length() * typing_speed)
+	typing_tween.tween_property(text_label, "visible_characters", text.length(), minf(text.length() * typing_speed, 2.4 if chat_enabled else 6.0))
 	typing_tween.tween_callback(_on_typing_finished)
 
 
@@ -126,7 +154,9 @@ func _on_typing_finished() -> void:
 	typing = false
 	if chat_enabled:
 		end_button.show()
+		write_button.text = "Написать сообщение" if pages.is_empty() else "Читать дальше"
 		write_button.show()
+		if not pages.is_empty(): return
 		prank_button.text = SvetikWorld.prank_quest_label(get_tree().current_scene)
 		prank_button.visible = not prank_button.text.is_empty()
 	else:
@@ -137,6 +167,8 @@ func hide_dialogue() -> void:
 	if closing or not is_open:
 		return
 	closing = true
+	if waiting_for_chat: SvetikClient.cancel_chat()
+	message_input.clear()
 	is_open = false
 	waiting_for_chat = false
 	typing = false
@@ -160,7 +192,7 @@ func hide_dialogue() -> void:
 		temporarily_summoned_svetik = false
 	# Record ownership before listeners advance the scene or release its lock.
 	var room := get_tree().current_scene
-	var allow_interrupt: bool = not chat_enabled and room != null and room.get("busy") != true
+	var allow_interrupt: bool = speaker_label.text != "Светик" and not chat_enabled and room != null and room.get("busy") != true
 	var last_line := text_label.text
 	dialogue_closed.emit()
 	if allow_interrupt and is_inside_tree() and room == get_tree().current_scene:
@@ -171,6 +203,12 @@ func _open_chat() -> void:
 	if is_open or closing:
 		return
 	var room := get_tree().current_scene
+	if room == null or room.get("busy") == true:
+		return
+	for path in ["UILayer/ChoiceWindow","UILayer/ContainerPanel","UILayer/Diary","UILayer/DinnerTransition"]:
+		var panel := room.get_node_or_null(path) as CanvasItem
+		if panel and panel.is_visible_in_tree():
+			return
 	if room.has_method("can_talk_to_svetik") and not room.can_talk_to_svetik():
 		return
 	var current_player = get_tree().get_first_node_in_group("player")
@@ -182,7 +220,27 @@ func _open_chat() -> void:
 		svetik.show()
 	SvetikWorld.prepare_task()
 	var reminder := SvetikWorld.instruction()
-	show_dialogue("Светик", reminder if reminder else "Ну что, Миша, будем вести себя прилично? Только не говори, что да.", true)
+	if not reminder or GameState.get_flag("parents_exposed"):
+		reminder = "Ну что, Миша, будем вести себя прилично? Только не говори, что да."
+		if GameState.get_flag("escape_plan") and GameState.has_item("evil_blaster") and not GameState.get_flag("live_blaster"):
+			reminder = "Достань бластер через Q! Попадёшь моим лучом в три цели, сделаю его настоящим."
+		if GameState.get_flag("kitchen_dinner_finished"):
+			reminder = "Они просили не подходить к окну. Так чего мы ждём?" if not GameState.get_flag("echo_seen") else "Спорим, в их спальне найдётся что-то поинтереснее запретов?"
+		if GameState.get_flag("song_test"): reminder = "Пусть сами назовут слово. Не подсказывай, даже если попросят."
+		if GameState.get_flag("parents_exposed"): reminder = "Не жди их разрешения. Выход слева в коридоре, потом к калитке!"
+		if not SvetikWorld.timed().is_empty(): reminder = "Уже сдаёшься? Можешь попросить меня перестать."
+	var past: Array = GameState.flags.get("chat",[])
+	if not past.is_empty() and SvetikWorld.timed().is_empty() and SvetikWorld.instruction().is_empty():
+		reminder = "Слушаю. Продолжим?" if not GameState.get_flag("offended") else "Я всё ещё здесь. И всё ещё немного дуюсь."
+		if GameState.get_flag("resume_chat") and not GameState.get_flag("offended"):
+			reminder = "Мы остановились на твоём «"+str(past[-2]).trim_prefix("Миша: ").left(54)+"». Что дальше?" if past.size()>=2 else "Я слушаю."
+		GameState.set_flag("resume_chat",not GameState.get_flag("resume_chat"))
+	if GameState.get_flag("escape_plan"):
+		reminder = "Заряди игрушку через Q. Потом стреляй в замки." if GameState.has_item("evil_blaster") else "Хватай бластер в шкафу твоей спальни! Я прикрою."
+		if GameState.ready_to_run(): reminder = "Целься в замок левой двери. Потом в щеколду калитки!"
+	if get_tree().current_scene.name=="Kitchen" and GameState.get_flag("kitchen_dinner_finished") and not GameState.get_flag("room_key") and not GameState.get_flag("parents_exposed"):
+		reminder = "Я держу полумрак. Иди к маме!" if GameState.get_flag("heist_dark") else "Могу приглушить свет. Только объясни, зачем тебе темнота."
+	show_dialogue("Светик", reminder, true)
 
 
 func _input(event: InputEvent) -> void:
@@ -218,16 +276,23 @@ func _input(event: InputEvent) -> void:
 
 func _on_write_pressed() -> void:
 	prank_button.hide()
+	if not pages.is_empty():
+		write_button.hide()
+		_type_page(pages.pop_front())
+		return
+	end_button.hide()
 	message_input.show()
 	send_button.show()
 	write_button.hide()
 	message_input.grab_focus()
 
 
+var question := ""
 func _send_message() -> void:
 	var message := message_input.text.strip_edges()
 	if message.is_empty() or waiting_for_chat:
 		return
+	question = message
 	waiting_for_chat = true
 	message_input.clear()
 	message_input.hide()
@@ -236,7 +301,11 @@ func _send_message() -> void:
 	text_label.text = "Светик думает..."
 	text_label.visible_characters = -1
 	continue_hint.hide()
-	SvetikClient.send_chat(message)
+	var local := SvetikWorld.local_reply(message)
+	if not local.is_empty():
+		_on_chat_reply(local,[])
+	else:
+		SvetikClient.send_chat(message)
 
 
 func _on_message_submitted(_text: String) -> void:
@@ -244,9 +313,12 @@ func _on_message_submitted(_text: String) -> void:
 
 
 func _on_chat_reply(text: String, actions: Array) -> void:
-	if not is_open or not waiting_for_chat:
+	if not is_open or not waiting_for_chat or not chat_enabled:
 		return
 	waiting_for_chat = false
+	if question and not text.begins_with("Не получается связаться"):
+		SvetikWorld.remember(question,text)
+		question = ""
 	SvetikWorld.apply_actions(actions)
 	speaker_label.text = "Светик"
 	_set_dialogue_text(text)

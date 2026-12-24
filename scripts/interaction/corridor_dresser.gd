@@ -35,8 +35,12 @@ func _open_bottom() -> void:
 			"red_drawer_key", "spare":
 				GameState.set_flag("corridor_bottom_unlocked")
 			"paperclip":
-				dialogue.show_dialogue("Михаил", "Не-а. Скрепка тут не поможет. Нужен настоящий ключ")
-				return
+				if GameState.has_item("bent_fork"):
+					GameState.set_flag("corridor_bottom_unlocked")
+					GameState.journal_event("Миша отжал язычок погнутой вилкой и скрепкой. Замок сдался без ключа!")
+				else:
+					dialogue.show_dialogue("Михаил", "Нужен ещё крючок. Подойдёт погнутая вилка. Или поищу красный ключ в комоде у спальни.")
+					return
 			_:
 				return
 	_loot("Нижний ящик комода", ["photo_album"])

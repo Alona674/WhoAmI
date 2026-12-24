@@ -31,7 +31,7 @@ func _run():
 	state.svetik_has_appeared = true
 	state.set_flag("controls_tutorial_completed")
 	world.prank_cooldown = true
-	for game in ["jump_rope","soap","toy_robot","memory"]:
+	for game in ["jump_rope","dirty_sock","toy_robot","memory"]:
 		if game != "memory": state.add_item(game)
 		await enter("kitchen")
 		world.suggestion = {"game":game, "session":state.journal_session, "line":"А слабо?", "goal":3}
@@ -72,7 +72,7 @@ func _run():
 					key(panel, KEY_SPACE)
 				"toy_robot": key(panel,panel.KEYS[panel.sequence[i]])
 				"memory": key(panel,KEY_1+panel.missing)
-				"soap":
+				"dirty_sock":
 					for j in 14:
 						var rub := InputEventMouseMotion.new()
 						rub.position = panel.page.size/2 + panel._spot(i) + Vector2(30 if j%2 else -30,0)
